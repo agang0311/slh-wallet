@@ -61,7 +61,9 @@ export function same(a, b) {
         d |= a[i] ^ b[i];
     return d === 0;
 }
-export function abortIfNeeded(signal) { signal?.throwIfAborted(); }
+export function abortIfNeeded(signal) {
+  if (signal?.aborted) throw signal.reason ?? new Error('RPC_ABORTED');
+}
 /** Unambiguous typed snapshot for mutation checks, NOT a consensus serializer. */
 export function stable(value) {
     if (value === null)

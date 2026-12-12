@@ -1,0 +1,21 @@
+PASS SHA-256, ZIP and 15 documents. Publisher authentication BLOCKED (unsigned).
+PASS rejected one-bit change in SHA256SUMS.txt
+PASS rejected one-bit change in slh-wallet-cold.html
+PASS rejected one-bit change in slh-wallet-hot.html
+PASS rejected one-bit change in slh-wallet-tn10.zip
+PASS rejected one-bit change in slh-wallet.html
+desktop PASS on matching HTML
+candidate-desktop PASS on matching HTML
+android-file PASS on matching HTML
+android-content FAIL on matching HTML
+android-download FAIL on matching HTML
+tn10-read PASS on matching HTML
+candidate-tn10-read PASS on matching HTML
+PASS three-node Full recheck 07ad3f50b5ca9b5e62b520a271b0c8d705f3bded710e02325a361052049cd836
+PASS three-node Full recheck 9ff251faf0db635a4b9e00d2a6616769df213cf52ea136cad80bef32641beb58
+PASS three-node Full recheck 553c4195f7effba541b74e3d520f110f584338de0f8c666bc4affa0d6577aa98
+PASS tests 144 records
+PASS rerun 144 records
+PASS candidate-exports 6 records
+PASS browser-exports 6 records
+PASS candidate consistency checks. Release BLOCKED. Manifest SHA-256 3172bef3591edf4746947a5757328e49a9dab5de0c5c520635cd010d24f8a2b0

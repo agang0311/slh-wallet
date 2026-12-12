@@ -1,0 +1,41 @@
+2026-12-12T17:38:08.391934+00:00
+gpg (GnuPG) 2.4.7
+https://raw.githubusercontent.com/ProtonMail/gopenpgp/dcc4859aba4cd912c7562a534912fc8fc688e04b/crypto/testdata/signature/publicKey1 d598885f9a716f71e8732641b8b735f729fc103dc64ab4317e951bec2d3fe370
+https://raw.githubusercontent.com/ProtonMail/gopenpgp/dcc4859aba4cd912c7562a534912fc8fc688e04b/crypto/testdata/signature/detachedSigSignedTwice 2604da4d4c33bda000df92d6fa172545d339abc75580790e28b97962c64e6d1d
+gpg: keybox '/root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/tmpi5_ss2jq/home/pubring.kbx' created
+gpg: /root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/tmpi5_ss2jq/home/trustdb.gpg: trustdb created
+gpg: key C90B672FE1186DE9: public key "test <test@a.it>" imported
+gpg: no gpg-agent running in this session
+gpg: Total number processed: 1
+gpg:               imported: 1
+gpg: Signature made Fri Apr 23 10:39:04 2021 UTC
+gpg:                using EDDSA key C90B672FE1186DE9
+gpg: Good signature from "test <test@a.it>" [unknown]
+gpg: asserted signer 'E8A5269B512A83504BFF14C1C90B672FE1186DE9'
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: E8A5 269B 512A 8350 4BFF  14C1 C90B 672F E118 6DE9
+PASS public test signature
+gpg: keybox '/root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/tmplhka16hy/home/pubring.kbx' created
+gpg: /root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/tmplhka16hy/home/trustdb.gpg: trustdb created
+gpg: key C90B672FE1186DE9: public key "test <test@a.it>" imported
+gpg: no gpg-agent running in this session
+gpg: Total number processed: 1
+gpg:               imported: 1
+gpg: Signature made Fri Apr 23 10:39:04 2021 UTC
+gpg:                using EDDSA key C90B672FE1186DE9
+gpg: BAD signature from "test <test@a.it>" [unknown]
+PASS rejected tampered message
+gpg: keybox '/root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/tmp694094yq/home/pubring.kbx' created
+gpg: /root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/tmp694094yq/home/trustdb.gpg: trustdb created
+gpg: key C90B672FE1186DE9: public key "test <test@a.it>" imported
+gpg: no gpg-agent running in this session
+gpg: Total number processed: 1
+gpg:               imported: 1
+gpg: Signature made Fri Apr 23 10:39:04 2021 UTC
+gpg:                using EDDSA key C90B672FE1186DE9
+gpg: Good signature from "test <test@a.it>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: E8A5 269B 512A 8350 4BFF  14C1 C90B 672F E118 6DE9
+PASS rejected wrong signer

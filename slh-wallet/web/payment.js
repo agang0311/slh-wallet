@@ -6,22 +6,17 @@ import {encodeAddress, addressToSpk, spkToAddress} from '../../base/src/address.
 import {parseSompi, sompiToKas, kasToSompi} from '../../base/src/amount.js';
 import {referenceTxId} from '../../base/src/transaction.js';
 import {quoteMass} from '../../base/src/mass.js';
-import {template, slots, redeemBytes} from 'wallet:template';
-
-export const SIGNATURE_BYTES = 7856;
-export const REDEEM_OFFSET = 3 + SIGNATURE_BYTES + 5; // PUSHDATA2 + signature + PUSHDATA4
-export const WITNESS_BYTES = REDEEM_OFFSET + redeemBytes;
-
-export const BUDGET = 400; // Deliberate reserve, not an estimate from a script engine.
+import {template, slots} from 'wallet:template';
+import {BUDGET,MAX_SOMPI,MAX_COINS,feeSompi,canSpendMax,maxShape,SIGNATURE_BYTES,REDEEM_OFFSET,WITNESS_BYTES} from './policy.js';
+export {BUDGET,SIGNATURE_BYTES,REDEEM_OFFSET,WITNESS_BYTES};
 const native = '00'.repeat(20), prefix = 'kaspatest';
 const network = 'testnet-10', contract = 'slh-pay-v2';
-const MAX_SOMPI = 29_000_000_000n * 100_000_000n; // protocol amount range
 const unpack = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 export function redeem(pk) {
   check(pk.length === 32, 'KEY');
   const script = unpack(template);
   for (const [position, half] of slots) script.set(pk.subarray(half, half + 16), position);
-  check(script.length === redeemBytes && redeemBytes > 65535, 'TEMPLATE');
+  check(script.length === WITNESS_BYTES-REDEEM_OFFSET && script.length > 65535, 'TEMPLATE');
   return script;
 }
 export function watchOf(pk) {
@@ -32,17 +27,13 @@ export function watchOf(pk) {
 export function readWatch(obj) {
   check(obj?.contract === contract,'VERSION');
   check(obj.network === network && typeof obj.pk === 'string' && /^[a-f0-9]{64}$/.test(obj.pk), 'WATCH');
+  exact(obj,'address contract experimental network pk spk'+(Object.hasOwn(obj,'status')?' status':''));
+  check(obj.experimental===true && (!Object.hasOwn(obj,'status') || obj.status==='EXPERIMENTAL / TESTNET-10 ONLY / MANUAL OFFLINE EXPORT (NO AUTO-BROADCAST)'),'WATCH');
   const watch = watchOf(bytes(obj.pk));
   check(watch.address === obj.address && watch.spk === obj.spk, 'WATCH');
   return watch;
 }
 const amount = value => { const n = parseSompi(value); check(n > 0n && n <= MAX_SOMPI,'AMOUNT'); return n; };
-function feeSompi(fee) {
-  let cost;
-  try { cost = kasToSompi(fee); } catch { throw new Error('FEE'); }
-  check(cost > 0n && cost <= 25000000n, 'FEE');
-  return cost;
-}
 export function maxPayment(coin,fee) {
   check(coin,'COIN');
   const available = amount(coin.amount) - feeSompi(fee);
@@ -52,14 +43,23 @@ export function maxPayment(coin,fee) {
 const indexOf = n => { check(typeof n === 'bigint' && n >= 0n && n <= 0xffffffffn,'INDEX'); return Number(n); };
 export function readCoins(data, watch) {
   const rest = Array.isArray(data);
-  if (!rest) check(data.network === network && data.address === watch.address && data.spk === watch.spk, 'OWN');
+  if (!rest) {
+    const {utxos,...descriptor}=data;
+    check(readWatch(descriptor).pk===watch.pk,'OWN');
+  }
   const rows = rest ? data : data.utxos;
-  check(Array.isArray(rows) && rows.length <= 1000, 'SNAPSHOT');
+  check(Array.isArray(rows) && rows.length<=MAX_COINS,'LIMIT');
   const seen = new Set();
   return rows.map(row => {
     const op = rest ? row.outpoint : row, entry = rest ? row.utxoEntry : row;
     check(row.address === undefined || row.address === watch.address, 'OWN');
-    check(entry.covenantId == null && entry.covenant == null && !entry.isCoinbase, 'COIN');
+    if(rest) {
+      allowed(row,['address','outpoint','utxoEntry']); allowed(op,['transactionId','index']);
+      allowed(entry,['amount','scriptPublicKey','blockDaaScore','isCoinbase','covenantId']);
+      allowed(entry.scriptPublicKey,['scriptPublicKey','version']);
+    } else allowed(row,['transactionId','index','amount','spk','isCoinbase','covenantId']);
+    check(entry.covenantId==null || (typeof entry.covenantId==='string' && /^[a-f0-9]{64}$/.test(entry.covenantId)),'COIN');
+    check(entry.isCoinbase===undefined || typeof entry.isCoinbase==='boolean','COIN');
     const script = rest ? entry.scriptPublicKey : null;
     if (rest) check((script.version === undefined || script.version === 0n) && typeof script.scriptPublicKey === 'string', 'OWN');
     const spk = rest ? '0000' + script.scriptPublicKey : entry.spk;
@@ -68,11 +68,16 @@ export function readCoins(data, watch) {
     check(typeof transactionId === 'string' && /^[a-f0-9]{64}$/.test(transactionId), 'INDEX');
     const key = `${transactionId}:${index}`;
     check(!seen.has(key), 'DUPLICATE'); seen.add(key);
-    return {transactionId, index, amount:amount(entry.amount).toString(), spk};
+    return {transactionId,index,amount:amount(entry.amount).toString(),spk,isCoinbase:entry.isCoinbase??false,covenantId:entry.covenantId??null};
   });
 }
+function allowed(obj,keys) {
+  check(obj && typeof obj==='object' && !Array.isArray(obj) && Object.keys(obj).every(k=>keys.includes(k)),'SHAPE');
+}
 function exact(obj, keys) {
-  check(obj && !Array.isArray(obj) && Object.keys(obj).sort().join(' ') === keys, 'SHAPE');
+  const fields=keys.split(' ');
+  allowed(obj,fields);
+  check(Object.keys(obj).length===fields.length,'SHAPE');
 }
 // Strict shell for the CLI's unsigned.json. Only canonical plain v1 payments are admitted.
 export function readDraft(tx, watch) {
@@ -103,6 +108,7 @@ function draftDigest(i, outputs) {
 }
 export function plan(watch, {coin, recipient, payment, fee, sequence}) {
   check(coin && coin.spk === watch.spk, 'OWN');
+  check(!coin.isCoinbase && coin.covenantId==null,'COIN');
   const {transactionId, index} = coin;
   check(typeof transactionId === 'string' && /^[a-f0-9]{64}$/.test(transactionId) &&
     Number.isInteger(index) && index >= 0 && index <= 0xffffffff, 'INDEX');
@@ -115,6 +121,8 @@ export function plan(watch, {coin, recipient, payment, fee, sequence}) {
   check(pay > 0n,'AMOUNT');
   const total = amount(coin.amount), cost = feeSompi(fee), change = total - pay - cost;
   check(change >= 0n, 'CHANGE');
+  check(cost>=maxShape().relayFloor,'FLOOR');
+  check(change===0n || canSpendMax(change,cost),'DUST');
   const i = {transactionId,index,amount:total.toString(),sequence,spk:watch.spk,signatureScript:'',computeBudget:BUDGET};
   const outputs = [{amount:pay.toString(),spk:'0000'+dest.script,covenant:null}];
   if (change > 0n) outputs.push({amount:change.toString(),spk:watch.spk,covenant:null});
@@ -133,7 +141,8 @@ export function witness(pk, signature) {
   return hex(cat(Uint8Array.of(0x4d),le(BigInt(signature.length),2),signature,Uint8Array.of(0x4e),le(BigInt(script.length),4),script));
 }
 export function exportSigned(p, watch, sig) {
-  const signed = structuredClone(p.tx), [i] = signed.inputs;
+  const signed = {...p.tx, inputs:p.tx.inputs.map(i=>({...i})), outputs:p.tx.outputs.map(o=>({...o}))};
+  const [i] = signed.inputs;
   i.signatureScript = witness(bytes(watch.pk), sig);
   check(i.signatureScript.length === WITNESS_BYTES * 2,'SIGN');
   const rpc = {version:1,lockTime:0n,subnetworkId:native,gas:0n,payload:'',storageMass:p.mass.storageMass,verboseData:null,

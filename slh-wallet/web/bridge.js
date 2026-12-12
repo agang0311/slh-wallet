@@ -22,7 +22,7 @@ export function requirePage(topLevel = __SOLO__) {
   } else if (window === window.top || parent !== window.top || location.href !== 'about:srcdoc') {
     stop('Open the combined HTML file directly.');
   }
-  if (!window.structuredClone || !Object.hasOwn || !window.HTMLDialogElement?.prototype.showModal) {
+  if (!Object.hasOwn || !window.HTMLDialogElement?.prototype.showModal) {
     stop('Update your browser to enable local file processing and dialogs.');
   }
 }

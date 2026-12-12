@@ -1,0 +1,39 @@
+{
+  "started": "2026-12-12T17:50:00.389Z",
+  "status": "PASS",
+  "checks": {
+    "fileStartup-cold": true,
+    "fileStartup-hot": true,
+    "fileStartup": true,
+    "offlineStartup": true,
+    "connectCsp": true,
+    "generateAndBackup": true,
+    "restoreNewPassword": true,
+    "manualLock": true,
+    "wrongPassword": true,
+    "tamperedFile": true,
+    "unlockFromBlob": true,
+    "drafts": true,
+    "cancelSigning": true,
+    "unlockReview": true,
+    "changeApproval": true,
+    "singleApproval": true,
+    "readyForRealBackground": true,
+    "realBackgroundLock": true
+  },
+  "sha256": {
+    "slh-wallet-hot.html": "f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f",
+    "slh-wallet-cold.html": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953",
+    "slh-wallet.html": "6c1fe9ca2bcd251e69df8c3b1174377944459a2631785e5d130ab5af8d05f4f4"
+  },
+  "limits": [
+    "Synthetic in-page File imports and captured download Blobs",
+    "No OS save/reopen assertion",
+    "No live RPC or submission"
+  ],
+  "browser": "Chrome/97.0.4692.70",
+  "android": "13",
+  "model": "XT2301-5",
+  "testUrlScheme": "file",
+  "finished": "2026-12-12T17:50:23.682Z"
+}

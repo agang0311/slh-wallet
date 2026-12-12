@@ -29,7 +29,5 @@ export function bindAmount(selected,click,changed=()=>{}) {
 
 export function changeRows(p,address) {
   if (p.change===0n) return [['Change','None · Full input less fee']];
-  const rows=[['Change',sompiToKas(p.change)+' TKAS'],['Change address · This wallet',address]];
-  if (p.change < p.mass.relayFloor) rows.push(['Small change','This output may not cover the fee to spend it later.']);
-  return rows;
+  return [['Change',sompiToKas(p.change)+' TKAS'],['Change address · This wallet',address]];
 }

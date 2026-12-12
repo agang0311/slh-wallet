@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "started": "2026-12-12T17:50:40.528Z",
+  "os": "Linux 6.12.117+deb13-cloud-amd64 x64",
+  "node": "v22.23.2",
+  "protocol": "file:",
+  "headless": true,
+  "network": "offline with read-only mock WebSocket",
+  "simulated": [
+    "worker without SubtleCrypto",
+    "document visibility",
+    "page clock",
+    "file chooser selection"
+  ],
+  "checks": {
+    "coldStartupAndEnforcedCsp": "PASS",
+    "generate24ChecksumBackupAndSave": "PASS",
+    "restoreNewFilePasswordAndManualLock": "PASS",
+    "cancelRestoreAndClearSecrets": "PASS",
+    "differentBip39Passphrase": "PASS",
+    "workerFallbackWithoutSubtleCrypto": "PASS",
+    "wrongPasswordAndModifiedCiphertext": "PASS",
+    "wrongWatchIdentity": "PASS",
+    "backgroundWhileUnlocking": "PASS",
+    "reopenAndUnlockSavedFile": "PASS",
+    "hotCspFeeEstimateAndPageEleven": "PASS",
+    "coldSnapshotClassificationAndPageEleven": "PASS",
+    "twoIndependentHotDrafts": "PASS",
+    "duplicateOutpointAcrossDrafts": "PASS",
+    "rejectMalformedAndOversizedDrafts": "PASS",
+    "rejectDustChangeAndOverCap": "PASS",
+    "rejectInvalidAmountIndexAndSequence": "PASS",
+    "approveTwoOutputsWithChange": "PASS",
+    "approveSingleOutputMax": "PASS",
+    "hotRejectsChangedSignatureAndRpcMass": "PASS",
+    "hotReviewAndRecheck_signed_2outputs": "PASS",
+    "hotReviewAndRecheck_rpc_2outputs": "PASS",
+    "hotReviewAndRecheck_signed_1outputs": "PASS",
+    "hotReviewAndRecheck_rpc_1outputs": "PASS",
+    "pickerBackgroundResumesLockedReview": "PASS",
+    "signerRebuildRejectsChangedPayment": "PASS",
+    "cancelWhileSigning": "PASS",
+    "backgroundWhileSigning": "PASS",
+    "timeoutWhileSigning": "PASS",
+    "idleTimeout": "PASS",
+    "combinedWorkerShutdownAndPublicHandoff": "PASS"
+  },
+  "privateExports": 2,
+  "playwright": "1.63.0",
+  "chromium": "156.0.8078.149",
+  "sha256": {
+    "slh-wallet-cold.html": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953",
+    "slh-wallet-hot.html": "f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f",
+    "slh-wallet.html": "6c1fe9ca2bcd251e69df8c3b1174377944459a2631785e5d130ab5af8d05f4f4"
+  },
+  "mock": {
+    "reads": 11,
+    "estimates": 1,
+    "sinks": 4,
+    "connections": 11,
+    "submissions": 0,
+    "denied": 0
+  },
+  "payments": [
+    {
+      "outputs": 2,
+      "inputSompi": "100000000",
+      "paymentSompi": "30000000",
+      "changeSompi": "50000000",
+      "feeSompi": "20000000"
+    },
+    {
+      "outputs": 1,
+      "inputSompi": "55000000",
+      "paymentSompi": "35000000",
+      "changeSompi": "0",
+      "feeSompi": "20000000"
+    }
+  ],
+  "passed": 31,
+  "finished": "2026-12-12T17:51:14.862Z"
+}

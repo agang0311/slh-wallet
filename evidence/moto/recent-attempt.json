@@ -1,0 +1,77 @@
+{
+  "started": "2026-12-12T18:37:53.432Z",
+  "browser": "Chrome/158.0.8127.107",
+  "scheme": "content:",
+  "checks": {
+    "startup": true,
+    "newLockedAccount": true,
+    "chromeDownload": true,
+    "closeAllTestColdTabs": true,
+    "freshTab": true
+  },
+  "startup": {
+    "legacy": {
+      "foreground": false,
+      "state": "complete",
+      "secure": true,
+      "subtle": true,
+      "worker": true,
+      "frame": false,
+      "started": true,
+      "selfCheck": true,
+      "online": false,
+      "error": false,
+      "guard": false
+    },
+    "combined": {
+      "foreground": false,
+      "state": "complete",
+      "secure": true,
+      "subtle": true,
+      "worker": true,
+      "frame": true,
+      "started": true,
+      "selfCheck": true,
+      "online": false,
+      "error": false,
+      "guard": false
+    },
+    "hot": {
+      "foreground": false,
+      "state": "complete",
+      "secure": true,
+      "subtle": true,
+      "worker": true,
+      "frame": false,
+      "started": false,
+      "online": true,
+      "error": false,
+      "guard": false
+    },
+    "cold": {
+      "foreground": true,
+      "state": "complete",
+      "secure": true,
+      "subtle": true,
+      "worker": true,
+      "frame": false,
+      "started": true,
+      "selfCheck": true,
+      "online": false,
+      "error": false,
+      "guard": false
+    }
+  },
+  "sha256": {
+    "legacy": "d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff",
+    "combined": "6c1fe9ca2bcd251e69df8c3b1174377944459a2631785e5d130ab5af8d05f4f4",
+    "hot": "f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f",
+    "cold": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953"
+  },
+  "model": "XT2301-5",
+  "android": "13",
+  "status": "FAIL",
+  "failed": "androidFilePicker",
+  "removedDisposableDownload": true,
+  "finished": "2026-12-12T18:38:23.338Z"
+}

@@ -1,0 +1,179 @@
+test_offline_template_with_gpg_stub (__main__.ReleaseTests.test_offline_template_with_gpg_stub) ... PASS stub only, no real signing. Refused bad fingerprint and bad manifest before invocation
+ok
+test_packer (__main__.ReleaseTests.test_packer) ... pack.mjs ff052ae1cb947541a0e9c05fe838ac176878b560f366062f6a11debd461c94e5
+template-slots.mjs 36c4b6cf0238479bf463b865cd3bdd72df982fbe02f1299ae06ea800c67cc997
+PASS rejected absent node_modules
+PASS rejected legacy fallback with a complete install
+PASS rejected missing local hashes with ancestor installed
+PASS rejected linked dependency
+PASS rejected altered binary fixture
+PASS patched packer reproduces all v0.1.0 HTML
+2026-12-12T18:44:33.784753+00:00 $ npm run --prefix slh-wallet/web build
+
+> slh-wallet@0.1.0 build
+> node pack.mjs
+
+file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:35
+  throw Error('Expected local locked packages. Run npm ci --prefix slh-wallet/web --ignore-scripts', {cause});
+        ^
+
+Error: Expected local locked packages. Run npm ci --prefix slh-wallet/web --ignore-scripts
+    at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:35:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  [cause]: Error: ENOENT: no such file or directory, open '/tmp/tmpgrjamdxi/source/slh-wallet/web/node_modules/@esbuild/linux-x64/package.json'
+      at readFileSync (node:fs:440:20)
+      at read (file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:14:22)
+      at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:24:29
+      at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/tmpgrjamdxi/source/slh-wallet/web/node_modules/@esbuild/linux-x64/package.json'
+  }
+}
+
+Node.js v22.23.2
+2026-12-12T18:44:33.913504+00:00 exit 1
+2026-12-12T18:44:33.913726+00:00 $ npm ci --prefix slh-wallet/web --ignore-scripts --no-audit --no-fund
+
+added 7 packages in 4s
+2026-12-12T18:44:37.615102+00:00 exit 0
+2026-12-12T18:44:37.615316+00:00 $ npm run --prefix slh-wallet/web build
+
+> slh-wallet@0.1.0 build
+> node pack.mjs
+
+file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:35
+  throw Error('Expected local locked packages. Run npm ci --prefix slh-wallet/web --ignore-scripts', {cause});
+        ^
+
+Error: Expected local locked packages. Run npm ci --prefix slh-wallet/web --ignore-scripts
+    at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:35:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  [cause]: Error: ENOENT: no such file or directory, open '/tmp/tmpgrjamdxi/source/slh-wallet/web/node_modules/@esbuild/linux-x64/package.json'
+      at readFileSync (node:fs:440:20)
+      at read (file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:14:22)
+      at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:24:29
+      at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/tmpgrjamdxi/source/slh-wallet/web/node_modules/@esbuild/linux-x64/package.json'
+  }
+}
+
+Node.js v22.23.2
+2026-12-12T18:44:37.741499+00:00 exit 1
+2026-12-12T18:44:37.741805+00:00 $ npm run --prefix slh-wallet/web build
+
+> slh-wallet@0.1.0 build
+> node pack.mjs
+
+file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:35
+  throw Error('Expected local locked packages. Run npm ci --prefix slh-wallet/web --ignore-scripts', {cause});
+        ^
+
+Error: Expected local locked packages. Run npm ci --prefix slh-wallet/web --ignore-scripts
+    at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:35:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  [cause]: Error: ENOENT: no such file or directory, open '/tmp/tmpgrjamdxi/source/slh-wallet/web/node_modules/@noble/hashes/package.json'
+      at readFileSync (node:fs:440:20)
+      at read (file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:14:22)
+      at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:24:29
+      at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/tmpgrjamdxi/source/slh-wallet/web/node_modules/@noble/hashes/package.json'
+  }
+}
+
+Node.js v22.23.2
+2026-12-12T18:44:37.863632+00:00 exit 1
+2026-12-12T18:44:37.863878+00:00 $ npm run --prefix slh-wallet/web build
+
+> slh-wallet@0.1.0 build
+> node pack.mjs
+
+file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:35
+  throw Error('Expected local locked packages. Run npm ci --prefix slh-wallet/web --ignore-scripts', {cause});
+        ^
+
+Error: Expected local locked packages. Run npm ci --prefix slh-wallet/web --ignore-scripts
+    at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:35:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  [cause]: Error: node_modules/@noble/hashes
+      at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:26:93
+      at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+}
+
+Node.js v22.23.2
+2026-12-12T18:44:37.984958+00:00 exit 1
+2026-12-12T18:44:37.985251+00:00 $ npm run --prefix slh-wallet/web build
+
+> slh-wallet@0.1.0 build
+> node pack.mjs
+
+file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:48
+  if (createHash('sha256').update(data).digest('hex')!==expected) throw Error('V2 public template or fixture changed');
+                                                                        ^
+
+Error: V2 public template or fixture changed
+    at file:///tmp/tmpgrjamdxi/source/slh-wallet/web/pack.mjs:48:73
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.2
+2026-12-12T18:44:38.172624+00:00 exit 1
+2026-12-12T18:44:38.174412+00:00 $ npm run --prefix slh-wallet/web build
+
+> slh-wallet@0.1.0 build
+> node pack.mjs
+
+d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff  slh-wallet-cold.html
+d7ad7b93c0c5ddc6e626a010b35331b8e6e569abbf562da3faab2b1676019932  slh-wallet-hot.html
+64ad8c96a88d441cdc38966192ab53884ed64fe3289c42ad9beee418a9f90e7f  slh-wallet.html
+2026-12-12T18:44:38.493985+00:00 exit 0
+
+ok
+test_pipeline_with_synthetic_pages (__main__.ReleaseTests.test_pipeline_with_synthetic_pages) ... PASS synthetic pages, divergence blocked
+PASS synthetic pages, identical pair accepted
+ok
+test_project_license (__main__.ReleaseTests.test_project_license) ... ok
+test_rehashed_zip (__main__.ReleaseTests.test_rehashed_zip) ... PASS rejected rehashed ZIP HTML
+PASS rejected rehashed ZIP structure
+PASS rejected rehashed ZIP with altered README.md
+PASS rejected rehashed ZIP with altered ../unexpected.txt
+PASS rejected rehashed ZIP with altered SHA256SUMS.txt
+ok
+test_source (__main__.ReleaseTests.test_source) ... 2026-12-12T18:44:38.593531+00:00 web tests ['slh-wallet/web/journal-ui.test.mjs', 'slh-wallet/web/journal.test.mjs', 'slh-wallet/web/policy.test.mjs', 'slh-wallet/web/vault.test.mjs']
+ok
+test_unsigned (__main__.ReleaseTests.test_unsigned) ... PASS SHA-256, ZIP and 16 documents. Publisher authentication BLOCKED (unsigned).
+PASS rejected altered slh-wallet-cold.html
+PASS rejected altered slh-wallet-hot.html
+PASS rejected altered slh-wallet.html
+PASS rejected altered slh-wallet-tn10.zip
+PASS rejected altered SHA256SUMS.txt
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.935s
+
+OK

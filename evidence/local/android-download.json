@@ -1,0 +1,10 @@
+{
+  "started": "2026-12-12T17:54:57.387Z",
+  "sha256": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953",
+  "status": "FAIL",
+  "operation": "native wallet download",
+  "reopen": "NOT_RUN",
+  "clicked": true,
+  "fileInDownloads": false,
+  "finished": "2026-12-12T17:55:10.506Z"
+}

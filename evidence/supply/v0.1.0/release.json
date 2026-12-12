@@ -1,0 +1,57 @@
+{
+  "assets": {
+    "SHA256SUMS.txt": {
+      "browser_download_url": "https://github.com/agang0311/slh-wallet/releases/download/v0.1.0/SHA256SUMS.txt",
+      "digest": "sha256:bda5e4feef96d0d8191e11ebf63a50d94ab10ecef41c8899f51c19f6a93a86b8",
+      "id": 870939964,
+      "size": 255,
+      "updated_at": "2026-12-12T16:51:41Z"
+    },
+    "slh-wallet-cold.html": {
+      "browser_download_url": "https://github.com/agang0311/slh-wallet/releases/download/v0.1.0/slh-wallet-cold.html",
+      "digest": "sha256:d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff",
+      "id": 870939554,
+      "size": 620746,
+      "updated_at": "2026-12-12T16:51:34Z"
+    },
+    "slh-wallet-hot.html": {
+      "browser_download_url": "https://github.com/agang0311/slh-wallet/releases/download/v0.1.0/slh-wallet-hot.html",
+      "digest": "sha256:d7ad7b93c0c5ddc6e626a010b35331b8e6e569abbf562da3faab2b1676019932",
+      "id": 870939736,
+      "size": 265529,
+      "updated_at": "2026-12-12T16:51:36Z"
+    },
+    "slh-wallet-tn10.zip": {
+      "browser_download_url": "https://github.com/agang0311/slh-wallet/releases/download/v0.1.0/slh-wallet-tn10.zip",
+      "digest": "sha256:fd3ddd5c2d9073f64658b4844dc4bc739b5d8a35cea317acc52ec93d5b151e1d",
+      "id": 870939357,
+      "size": 397607,
+      "updated_at": "2026-12-12T16:51:31Z"
+    },
+    "slh-wallet.html": {
+      "browser_download_url": "https://github.com/agang0311/slh-wallet/releases/download/v0.1.0/slh-wallet.html",
+      "digest": "sha256:64ad8c96a88d441cdc38966192ab53884ed64fe3289c42ad9beee418a9f90e7f",
+      "id": 870939854,
+      "size": 901648,
+      "updated_at": "2026-12-12T16:51:39Z"
+    }
+  },
+  "draft": false,
+  "html_url": "https://github.com/agang0311/slh-wallet/releases/tag/v0.1.0",
+  "id": 479649795,
+  "observed": "2026-12-12T17:25:58.707717+00:00",
+  "prerelease": false,
+  "published_at": "2026-12-12T16:51:42Z",
+  "ref": {
+    "sha": "30692b81e03c81949403ab679d00d8ab6933f73e",
+    "type": "tag",
+    "url": "https://api.github.com/repos/agang0311/slh-wallet/git/tags/30692b81e03c81949403ab679d00d8ab6933f73e"
+  },
+  "tag_name": "v0.1.0",
+  "tag_signature": "unsigned",
+  "target": {
+    "sha": "ddcbd75a68aef9519fa0681788bb233b4ea3e520",
+    "type": "commit",
+    "url": "https://api.github.com/repos/agang0311/slh-wallet/git/commits/ddcbd75a68aef9519fa0681788bb233b4ea3e520"
+  }
+}

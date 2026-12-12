@@ -1,5 +1,5 @@
 // Kaspa JSON wRPC: KCI transport shape + Kaswin lossless framing/error boundaries.
-import {check} from './bytes.js';
+import {check,abortIfNeeded} from './bytes.js';
 import {parseJson, jsonText} from './json.js';
 
 export const READ_METHODS = Object.freeze(['getServerInfo', 'getInfo', 'getBlockDagInfo', 'getSink',
@@ -74,7 +74,9 @@ export class JsonRpcClient {
   handleMessage(raw) {
     try {
       check(typeof raw === 'string' && raw.length <= this.maxFrameChars, 'RPC_FRAME');
-      const m = parseJson(raw);
+      const readingCoins=[...this.pending.values()].some(p=>p.method==='getUtxosByAddresses');
+      if (readingCoins && raw.length>8*1024*1024) throw new Error('LIMIT');
+      const m = parseJson(raw,readingCoins?160000:2_000_000);
       check(m && typeof m === 'object' && !Array.isArray(m), 'RPC_MESSAGE');
       if (m.id != null) {
         const p = this.pending.get(m.id);
@@ -97,7 +99,7 @@ export class JsonRpcClient {
     } catch (e) { this.close(e); }
   }
   call(method, params = {}, timeoutMs = this.timeoutMs, {signal} = {}) {
-    check(this.allowed.has(method), 'RPC_METHOD'); timeout(timeoutMs); signal?.throwIfAborted();
+    check(this.allowed.has(method), 'RPC_METHOD'); timeout(timeoutMs); abortIfNeeded(signal);
     check(this.next < Number.MAX_SAFE_INTEGER, 'RPC_ID_EXHAUSTED');
     const id = ++this.next, payload = jsonText({id, method, params});
     if ((method === 'subscribe' || method === 'unsubscribe') && Object.hasOwn(params, 'VirtualChainChanged')) {
@@ -116,7 +118,7 @@ export class JsonRpcClient {
       this.connect().then(() => {
         if (done) return;
         try {
-          signal?.throwIfAborted(); check(this.ws?.readyState === 1, 'NODE_DISCONNECTED'); this.ws.send(payload);
+          abortIfNeeded(signal); check(this.ws?.readyState === 1, 'NODE_DISCONNECTED'); this.ws.send(payload);
         } catch (e) { finish(e); }
       }, e => finish(e));
     });

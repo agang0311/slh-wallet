@@ -1,0 +1,74 @@
+{
+  "CHANGELOG.md": {
+    "matches": true,
+    "sha256": "d944fc595594fb7f972649fb297ad257e283162560fe839e84f53cbc27938459"
+  },
+  "README.md": {
+    "matches": true,
+    "sha256": "e54665efbfbbb836b7d7b3883f7032d5c06e87e800ca563888cb7aeebc0e1632"
+  },
+  "SECURITY.md": {
+    "matches": true,
+    "sha256": "65dc5161abf8c26f7475ca0ee725d9d58cdeab522113e74f623f4b204130340f"
+  },
+  "SHA256SUMS.txt": {
+    "matches": true,
+    "sha256": "bda5e4feef96d0d8191e11ebf63a50d94ab10ecef41c8899f51c19f6a93a86b8"
+  },
+  "USER-GUIDE.md": {
+    "matches": true,
+    "sha256": "86133d8a2398bc06cc66902edfc7453608f1987d302550ed94df14ecb86a6afc"
+  },
+  "base/licenses/rusty-kaspa-ISC.txt": {
+    "matches": true,
+    "sha256": "fb06b99a835c4cdade7f2f180fd87c0198d552cf1e0cd14c34716411b009a92f"
+  },
+  "docs/BUILD.md": {
+    "matches": true,
+    "sha256": "6ec2b6e672aef039f793f4aa97d8867d58b9ad6d9ed89ecbe375f47bf18a977e"
+  },
+  "docs/PROTOCOL.md": {
+    "matches": true,
+    "sha256": "302f086adc4e3e81c0aebe57268f1999b5370f23f27dde4c14e22487b9bcc700"
+  },
+  "docs/TN10.md": {
+    "matches": true,
+    "sha256": "dfbf971b06586cb822febdfdf5dcde6a9420e0bb328dad11669812a525772735"
+  },
+  "docs/VAULT.md": {
+    "matches": true,
+    "sha256": "c9f878d200ea4e602ae8ca21171a84e4d79b4e27da815526cff07f624b8e15e3"
+  },
+  "slh-wallet-cold.html": {
+    "matches": true,
+    "sha256": "d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff"
+  },
+  "slh-wallet-cold.html.sha256": {
+    "matches": true,
+    "sha256": "fbb98f67888878a6a57053d51b27a601987832093957a4e2d539edc7624f70db"
+  },
+  "slh-wallet-hot.html": {
+    "matches": true,
+    "sha256": "d7ad7b93c0c5ddc6e626a010b35331b8e6e569abbf562da3faab2b1676019932"
+  },
+  "slh-wallet-hot.html.sha256": {
+    "matches": true,
+    "sha256": "c18d5a5c7b7f14f52d0544da46df0a9a9c6d6253ecc9682ffd2692e15bda0fd8"
+  },
+  "slh-wallet.html": {
+    "matches": true,
+    "sha256": "64ad8c96a88d441cdc38966192ab53884ed64fe3289c42ad9beee418a9f90e7f"
+  },
+  "slh-wallet.html.sha256": {
+    "matches": true,
+    "sha256": "86fa47708e1c1fd2ad35e28e67bbbe2197958dece1e636bdf68fb93ab939ab8b"
+  },
+  "slh-wallet/SHA256SUMS.txt": {
+    "matches": true,
+    "sha256": "bda5e4feef96d0d8191e11ebf63a50d94ab10ecef41c8899f51c19f6a93a86b8"
+  },
+  "slh-wallet/web/README.md": {
+    "matches": true,
+    "sha256": "86133d8a2398bc06cc66902edfc7453608f1987d302550ed94df14ecb86a6afc"
+  }
+}

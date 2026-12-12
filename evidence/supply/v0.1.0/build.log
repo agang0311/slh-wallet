@@ -1,0 +1,143 @@
+2026-12-12T17:26:14.508790+00:00 Linux x86_64 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
+2026-12-12T17:26:14.508873+00:00 $ node --version
+v22.23.2
+2026-12-12T17:26:14.512179+00:00 exit 0
+2026-12-12T17:26:14.512271+00:00 $ npm --version
+10.9.8
+2026-12-12T17:26:14.648989+00:00 exit 0
+2026-12-12T17:26:14.649099+00:00 $ python3 --version
+Python 3.13.5
+2026-12-12T17:26:14.655024+00:00 exit 0
+2026-12-12T17:26:14.655114+00:00 $ npm ci --prefix slh-wallet/web --ignore-scripts --no-audit --no-fund
+
+added 7 packages in 4s
+2026-12-12T17:26:18.667688+00:00 exit 0
+2026-12-12T17:26:18.667828+00:00 $ npm ls --prefix slh-wallet/web --all --json
+{
+  "version": "0.1.0",
+  "name": "slh-wallet",
+  "dependencies": {
+    "@noble/ciphers": {
+      "version": "2.5.0",
+      "resolved": "https://registry.npmjs.org/@noble/ciphers/-/ciphers-2.5.0.tgz",
+      "overridden": false
+    },
+    "@noble/hashes": {
+      "version": "2.5.0",
+      "resolved": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.5.0.tgz",
+      "overridden": false
+    },
+    "@noble/post-quantum": {
+      "version": "0.8.0",
+      "resolved": "https://registry.npmjs.org/@noble/post-quantum/-/post-quantum-0.8.0.tgz",
+      "overridden": false,
+      "dependencies": {
+        "@noble/curves": {
+          "version": "2.5.0",
+          "resolved": "https://registry.npmjs.org/@noble/curves/-/curves-2.5.0.tgz",
+          "overridden": false,
+          "dependencies": {
+            "@noble/hashes": {
+              "version": "2.5.0"
+            }
+          }
+        },
+        "@noble/hashes": {
+          "version": "2.5.0"
+        }
+      }
+    },
+    "esbuild": {
+      "version": "0.28.2",
+      "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+      "overridden": false,
+      "dependencies": {
+        "@esbuild/aix-ppc64": {},
+        "@esbuild/android-arm": {},
+        "@esbuild/android-arm64": {},
+        "@esbuild/android-x64": {},
+        "@esbuild/darwin-arm64": {},
+        "@esbuild/darwin-x64": {},
+        "@esbuild/freebsd-arm64": {},
+        "@esbuild/freebsd-x64": {},
+        "@esbuild/linux-arm": {},
+        "@esbuild/linux-arm64": {},
+        "@esbuild/linux-ia32": {},
+        "@esbuild/linux-loong64": {},
+        "@esbuild/linux-mips64el": {},
+        "@esbuild/linux-ppc64": {},
+        "@esbuild/linux-riscv64": {},
+        "@esbuild/linux-s390x": {},
+        "@esbuild/linux-x64": {
+          "version": "0.28.2",
+          "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
+          "overridden": false
+        },
+        "@esbuild/netbsd-arm64": {},
+        "@esbuild/netbsd-x64": {},
+        "@esbuild/openbsd-arm64": {},
+        "@esbuild/openbsd-x64": {},
+        "@esbuild/openharmony-arm64": {},
+        "@esbuild/sunos-x64": {},
+        "@esbuild/win32-arm64": {},
+        "@esbuild/win32-ia32": {},
+        "@esbuild/win32-x64": {}
+      }
+    },
+    "qr": {
+      "version": "0.7.2",
+      "resolved": "https://registry.npmjs.org/qr/-/qr-0.7.2.tgz",
+      "overridden": false
+    }
+  }
+}
+2026-12-12T17:26:19.110841+00:00 exit 0
+2026-12-12T17:26:19.110967+00:00 $ npm test --prefix slh-wallet/web
+
+> slh-wallet@0.1.0 test
+> node --test vault.test.mjs
+
+TAP version 13
+# Subtest: wallet file round trip and password buffer cleanup
+ok 1 - wallet file round trip and password buffer cleanup
+  ---
+  duration_ms: 2151.277889
+  type: 'test'
+  ...
+# Subtest: authentication covers public metadata and ciphertext
+ok 2 - authentication covers public metadata and ciphertext
+  ---
+  duration_ms: 4618.756589
+  type: 'test'
+  ...
+# Subtest: file format rejects duplicates, unsupported parameters and noncanonical encodings
+ok 3 - file format rejects duplicates, unsupported parameters and noncanonical encodings
+  ---
+  duration_ms: 544.698666
+  type: 'test'
+  ...
+# Subtest: only whole minutes from 1 through 60 are allowed
+ok 4 - only whole minutes from 1 through 60 are allowed
+  ---
+  duration_ms: 0.254762
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7418.994273
+2026-12-12T17:26:26.688049+00:00 exit 0
+2026-12-12T17:26:26.688151+00:00 $ npm run --prefix slh-wallet/web build
+
+> slh-wallet@0.1.0 build
+> node pack.mjs
+
+d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff  slh-wallet-cold.html
+d7ad7b93c0c5ddc6e626a010b35331b8e6e569abbf562da3faab2b1676019932  slh-wallet-hot.html
+64ad8c96a88d441cdc38966192ab53884ed64fe3289c42ad9beee418a9f90e7f  slh-wallet.html
+2026-12-12T17:26:27.100489+00:00 exit 0

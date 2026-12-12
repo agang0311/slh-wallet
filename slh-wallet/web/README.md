@@ -1,14 +1,14 @@
 # SLH Wallet user guide
 
-**Version 0.1.0 · Kaspa Testnet 10 · Experimental**
+**Version 0.1.1 · Kaspa Testnet 10 · Unsigned experimental candidate**
 
 Use two devices if possible. Use only test funds and a fresh test backup. Keep the signing device disconnected, with browser extensions, cloud keyboards, clipboard synchronization and screen sharing disabled. An infected browser can steal secrets even without a network connection.
 
 ## Open the wallet
 
-Download the HTML assets from the [v0.1.0 release](https://github.com/agang0311/slh-wallet/releases/tag/v0.1.0). If you chose the ZIP, extract it first. Compare the HTML files with `SHA256SUMS.txt` obtained through a trusted channel. A checksum from the same compromised download location cannot authenticate the page.
+Use the reviewed candidate files. If you chose the ZIP, extract it first. Compare the HTML files with `SHA256SUMS.txt` obtained through a trusted channel. A checksum from the same compromised download location cannot authenticate the page.
 
-Use a current desktop browser to open the local file directly. A website, embedded preview or URL containing a query or fragment will be refused. On Android, save to Downloads and use the system file manager to open the file in a browser. Only selected system `content:` providers are supported. Some browsers disable workers, downloads or local crypto features. iOS Quick Look may only preview HTML. Desktop browser flows and Android and iOS device compatibility for this release are **NOT_RUN**.
+Use a current browser to open the local file directly. A website, embedded preview or URL containing a query or fragment will be refused. On the Moto X40 running Android 13, select the downloaded HTML and choose **Open with → Chrome**. Chrome 158 passed the local `content:` checks. After saving the encrypted file, close the test tab, open the HTML again and select **Open wallet file**. If Recents is empty, use **Downloads** in the Android file picker. Unlock and compare the entire address before receiving any funds. File managers and browser versions vary. The older ZUI browser failed our native download check on this device. See [validation](../../docs/VALIDATION.md) for the tested scope.
 
 ## What to keep
 
@@ -20,6 +20,7 @@ Use a current desktop browser to open the local file directly. A website, embedd
 | Wallet password | Separate from the encrypted file | Unlocks this file. It cannot recover a missing file or change the address. |
 | `watch.json` | May go online | Public key, address and locking script. Anyone with it can track your activity. |
 | `utxos.json` or `unsigned.json` | Online to offline | Untrusted snapshot or proposed payment. Check every field before signing. |
+| `slh-tn10-journal.json` | Online device, private copy | Links attempted inputs to transaction IDs, times and status. Import your latest copy before retrying. |
 | `rpc-transaction.json` or `signed.json` | Offline to online | Spend authorization. Anyone with either file may submit the payment. |
 
 ## Create or restore once
@@ -35,15 +36,23 @@ Use a current desktop browser to open the local file directly. A website, embedd
 
 **Lost password or lost file**. Restore from the original backup and set a new password. Keep the new file. There is no password reset service or recovery-word display after setup. A new file for the same address leaves every old copy usable with its own password. If signing material leaked, use a fresh test wallet with a new backup.
 
+## Deposits and spendable inputs
+
+Ask for at least **1 TKAS per deposit** where possible. This is guidance. Anyone can send smaller amounts. V2 cannot combine them or add a fee sponsor. Two 0.1 TKAS inputs can show 0.2 TKAS total and zero spendable value. The spendable figure sums individual input values before fees, assuming Max to P2PK at the displayed fee. Other recipient types and partial payments can cost more. Coinbase and covenant entries appear separately. Review the full outpoint before signing.
+
+Page through eligible inputs 100 at a time. Nodes return an address-wide result. If the wallet reports an oversized response or refresh failure, stop and check a trusted indexed node independently. Never treat stale data as new or truncate a snapshot to make verification pass.
+
 ## Sign several payments with one unlock
 
 Open **slh-wallet-hot.html**, choose **Open watch.json** and **Refresh balance**. Pick one eligible input for each payment. The displayed balance can include excluded coinbase or covenant-bound outputs. Choose another `kaspatest:` address, enter an amount with at most eight decimals, and review the draft. Save each draft separately. Use distinct inputs for independent payments.
 
-**Max** sends the selected input minus its fee. For example, a 10 TKAS input and a 0.2 TKAS fee pay 9.8 TKAS in a single output. Editing the fee recalculates Max. Editing the amount exits Max. Changing the input clears the amount. Partial payments send change to this wallet. A tiny change output may be impractical to spend later.
+**Max** sends the selected input minus its fee. For example, a 0.5 TKAS input and a 0.2 TKAS fee pay 0.3 TKAS in a single output. Editing the fee recalculates Max. Editing the amount exits Max. Changing the input clears the amount. Partial payments send change to this wallet. The wallet blocks change that cannot fund a modeled Max payment at the same fee. Reduce the payment, choose a larger input, or deliberately select Max. No remainder is silently added to the fee.
+
+The node's normal rate is an uncertain estimate in sompi per gram. The default fee is 0.2 TKAS. If a quote exceeds the 0.25 TKAS wallet cap, wait and refresh. If the estimate is unavailable, compare another synced node. A low relay fee and excessive storage mass are separate issues. For the latter, try a larger output. Check the actual fee again on the cold screen before signing.
 
 On the offline device, choose **Open wallet file**, select the encrypted JSON and unlock with the wallet password. Select **Open drafts** and choose up to 20 drafts. Alternatively, open `watch.json` first, load the drafts and unlock when prompted. This order helps on phones that hide the browser while choosing files.
 
-For each payment, independently confirm the full recipient address, payment, fee, change and input. Expand **Input and technical details** to see the outpoint and local transaction ID. Choose the button showing the amount to sign. Unlocking alone never approves a payment. Save **one** signed format for each payment before moving on. For a batch, choose **Review next draft** until finished. Save all signed files before switching modes. The wallet does not retain a spending journal across batches.
+For each payment, independently confirm the full recipient address, payment, fee, change and input. Expand **Input and technical details** to see the outpoint and local transaction ID. Choose the button showing the amount to sign. Unlocking alone never approves a payment. Save **one** signed format for each payment before moving on. For a batch, choose **Review next draft** until finished. Save all signed files before switching modes. The offline signer keeps no cross-batch record. Check your own records for previously signed inputs.
 
 You can also choose **Save UTXOs** online, move `utxos.json` offline and choose **Import UTXOs** to compose the payment on the cold device. Refresh your input list after spending. A snapshot cannot prove that an output exists or remains available.
 
@@ -57,7 +66,7 @@ Choose **Auto-lock after** and select 1, 3, 5, 10, 15, 30 or 60 minutes. Five mi
 
 1. In the hot page open a signed file and choose **Verify transaction**. The client requests the current UTXOs, calculates the fee, reconstructs the witness and verifies the signature locally. It does not run a full Kaspa VM.
 2. Compare the sender, recipient, amount, change, fee and transaction ID with the offline record. The ID alone omits witness data. Select **Confirm broadcast** only when the complete payment is correct.
-3. Record the transaction ID. The page checks the input and authorization again and attempts one submission. If the response is uncertain, use **Check status** before making another payment. A second signature does not revoke the first. Duplicate protection is limited to this online page instance.
+3. Record the transaction ID. The page checks the input and authorization again and attempts one submission. If the response is uncertain, use **Check status** before making another payment. A second signature does not revoke the first. Export the journal after each attempt. On restart import it before verifying the original signed file. Only explicitly rebroadcast the identical transaction after fresh checks. A different signature can have the same ID. See [recovery and conflicts](docs/JOURNAL.md).
 4. **Last 10** shows indexer history. Explorer links open `tn10.kaspa.stream`. Look for **Node accepted · Selected chain** when checking status. A matching submission ID, mempool entry or block inclusion alone is insufficient. Refresh after a possible reorganization.
 
 ## Combined page
@@ -71,5 +80,5 @@ Choose **Auto-lock after** and select 1, 3, 5, 10, 15, 30 or 60 minutes. Five mi
 | Wrong password or damaged file | Check the exact password and file. Keep an untouched copy. Restore with the backup if necessary. |
 | Unexpected address | Stop. Check the original optional passphrase, network and V2 contract. Compare all characters against an independent record. |
 | Worker unavailable or unlock interrupted | Use a current browser with secure randomness and sufficient memory. Argon2id needs 64 MiB plus browser overhead. |
-| Input unavailable or fee too low | Refresh on another TN10 node, check the transaction history and prepare a fresh draft. |
+| Input unavailable or fee too low | Refresh on another TN10 node and check all earlier attempts before preparing any new payment. |
 | Status unknown | Keep the ID, wait and query again. Node history or indexer data may be incomplete. Avoid a second payment. |

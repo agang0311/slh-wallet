@@ -4,6 +4,8 @@ import {check,ascii,unhex} from '../../base/src/bytes.js';
 import {sompiToKas} from '../../base/src/amount.js';
 import {jsonText} from '../../base/src/json.js';
 import {BUDGET,plan,readCoins,readWatch,readDraft,exportSigned,watchOf} from './payment.js';
+import {coinList,policyMessages} from './coin-list.js';
+import {DEFAULT_FEE,SNAPSHOT_BYTES,classify} from './policy.js';
 import {bindAmount,changeRows} from './amount-entry.js';
 import {readPublic} from './public-json.js';
 import {mnemonic} from './mnemonic.js';
@@ -33,12 +35,12 @@ const messages={
   SEQ:'Invalid sequence.', COIN:'Select a non-coinbase input without a covenant.', RECIPIENT:'Use another kaspatest: P2PK or P2SH address.',
   SHAPE:'Choose a plain, unsigned one-input draft with one or two outputs and up to 400 CBU.', AMOUNT:'Enter a positive amount with up to 8 decimals.',
   CHANGE:'This input cannot cover the payment and fee.', FEE:'The fee must be positive and at most 0.25 TKAS.', FLOOR:'Fee below the estimated relay minimum. Try 0.2 TKAS.',
-  MASS_LIMIT:'Payment or change is too small for the mass limits.', SIZE:'Choose a non-empty JSON file up to 1 MiB, or up to 20 drafts.',
+  SIZE:'Choose a wallet or public JSON within the file size limit, or up to 20 drafts.', ...policyMessages,
   JSON:'Invalid file. Check the network and file type.', COPY:'Select the address and copy it manually.'
 };
 function notify(message='') { text('notice',message); visible('notice',!!message); }
 function problem(error) {
-  const key=error?.message ?? '';
+  const key=error?.code ?? error?.message ?? '';
   if (key==='CANCELLED') return;
   if (key==='WORDS' && error.position) return notify(`Check word ${error.position}. It is not in the BIP39 English list.`);
   notify(Object.hasOwn(messages,key) ? messages[key] : key.startsWith('ADDRESS_') ? messages.RECIPIENT : 'Could not complete this action. Check your file and browser permissions.');
@@ -111,7 +113,7 @@ function lock(message=messages.LOCKED) {
 }
 function reset() {
   if (!ready) return;
-  generation++; lock(''); account=vault=mode=loginReturn=intent=payment=output=null; coins=[]; queue=[]; batchSize=0;
+  generation++; lock(''); list.render(null,[]); account=vault=mode=loginReturn=intent=payment=output=null; coins=[]; queue=[]; batchSize=0;
   for (const id of ['utxos','details','receipt','technical','address','outpoint','balance','count','origin','loginAddress','send']) $(id).replaceChildren();
   for (const id of ['pay','fee','to','importFile']) $(id).value='';
   $('qr').width=1; $('helpBox').close(); visible('saveNote',false); show('start');
@@ -300,20 +302,21 @@ click('loginGo',async()=>{
   } catch(e) { reset(); throw e; }
 });
 $('password').onkeydown=e=>{ if(e.key==='Enter' && !e.isComposing && !e.repeat) { e.preventDefault(); $('loginGo').click(); } };
-const clearAmount=bindAmount(()=>coins[$('utxos').selectedIndex],click);
+const list=coinList('utxos',selectCoin);
+const clearAmount=bindAmount(list.selected,click);
 function selectCoin() {
-  clearAmount(); const c=coins[$('utxos').selectedIndex];
+  clearAmount(); const c=list.selected();
   text('outpoint',c?`${c.transactionId}:${c.index}`:'');
 }
 $('utxos').onchange=selectCoin;
 function renderCoins(rows,loaded=false) {
-  coins=rows; $('utxos').replaceChildren();
-  text('balance',loaded?sompiToKas(coins.reduce((sum,c)=>sum+BigInt(c.amount),0n)):'—');
-  text('count',loaded?`${coins.length} UTXOs · May be out of date`:'Import a snapshot or open a draft.');
-  for (const c of coins) $('utxos').add(new Option(`${amount(c.amount)} · ${c.transactionId.slice(0,8)}…${c.transactionId.slice(-8)}:${c.index}`));
-  $('to').value=''; $('fee').value='0.2'; selectCoin(); visible('compose',!!coins.length);
+  const totals=classify(rows,20000000n);
+  coins=rows.filter(c=>!c.isCoinbase && c.covenantId==null);
+  text('balance',loaded?sompiToKas(totals.balance):'—');
+  text('count',loaded?`${rows.length} UTXOs · May be out of date`:'Import a snapshot or open a draft.');
+  $('to').value=''; $('fee').value=DEFAULT_FEE; list.render(loaded?rows:null,coins); selectCoin(); visible('compose',!!coins.length);
 }
-function pick(consume,{multiple=false,encrypted=false}={}) {
+function pick(consume,{multiple=false,encrypted=false,snapshot=false}={}) {
   const file=$('importFile'),run=++generation; file.value=''; file.multiple=multiple;
   file.onchange=async()=>{
     try {
@@ -321,9 +324,9 @@ function pick(consume,{multiple=false,encrypted=false}={}) {
       check(files.length<=(multiple?20:1),'SIZE');
       const values=[];
       for (const f of files) {
-        check(f.size && f.size<=(encrypted?4096:multiple?65536:1048576),'SIZE');
+        check(f.size && f.size<=(encrypted?4096:multiple?65536:snapshot?SNAPSHOT_BYTES:1048576),'SIZE');
         const raw=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
-        values.push(encrypted?raw:readPublic(raw));
+        values.push(encrypted?raw:readPublic(raw,{snapshot}));
       }
       // Android can hide the page while the system picker is open. The signer
       // has already locked. Resume only the import, never a signing request.
@@ -337,7 +340,7 @@ function pick(consume,{multiple=false,encrypted=false}={}) {
 function chooseWallet() { wipe(); pick(login,{encrypted:true}); }
 click('open',chooseWallet); click('replaceFile',chooseWallet);
 click('observe',()=>pick(data=>openAccount(readWatch(data))));
-click('snapshot',()=>pick(data=>renderCoins(readCoins(data,account),true)));
+click('snapshot',()=>pick(data=>renderCoins(readCoins(data,account),true),{snapshot:true}));
 click('loadDraft',()=>pick(files=>{
   const drafts=files.map(data=>readDraft(data,account));
   const seen=new Set();
@@ -355,7 +358,7 @@ function rows(id,pairs) {
   }
 }
 function review(values) {
-  const p=plan(account,values); generation++; intent=structuredClone(values); payment=p;
+  const p=plan(account,values); generation++; intent={...values,coin:{...values.coin}}; payment=p;
   const [i]=p.tx.inputs;
   text('position',batchSize>1?`PAYMENT ${batchSize-queue.length} OF ${batchSize}`:'REVIEW PAYMENT');
   text('send',sompiToKas(p.pay));
@@ -365,7 +368,7 @@ function review(values) {
 }
 click('review',()=>{
   batchSize=1; queue=[];
-  review({coin:coins[$('utxos').selectedIndex],recipient:$('to').value.trim(),payment:$('pay').value,fee:$('fee').value,sequence:'0'});
+  review({coin:list.selected(),recipient:$('to').value.trim(),payment:$('pay').value,fee:$('fee').value,sequence:'0'});
 });
 click('draft',()=>save('unsigned.json',payment.tx));
 click('back',()=>{ generation++; intent=payment=null; queue=[]; batchSize=0; show('account'); });
@@ -408,7 +411,7 @@ async function start(data) {
       }
       openAccount(w);
       if(data.draft) review(readDraft(readPublic(data.draft),w));
-      else if(data.snapshot) renderCoins(readCoins(readPublic(data.snapshot),w),true);
+      else if(data.snapshot) renderCoins(readCoins(readPublic(data.snapshot,{snapshot:true}),w),true);
     } catch(e) { problem(e); }
   }
 }

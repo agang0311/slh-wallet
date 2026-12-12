@@ -1,0 +1,50 @@
+{
+  "started": "2026-12-12T17:52:56.807Z",
+  "sha256": "f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f",
+  "network": "testnet-10",
+  "fixture": "public V2 baseline 1, no private key",
+  "denied": 0,
+  "nodes": [
+    {
+      "url": "wss://vector-10.kaspa.green/kaspa/testnet-10/wrpc/json",
+      "methods": [
+        "getServerInfo",
+        "getBlockDagInfo",
+        "getUtxosByAddresses",
+        "getFeeEstimate"
+      ],
+      "status": "PASS",
+      "version": "2.1.0",
+      "count": "0 UTXOs",
+      "normal": "100 sompi/g"
+    },
+    {
+      "url": "wss://quark-10.kaspa.red/kaspa/testnet-10/wrpc/json",
+      "methods": [
+        "getServerInfo",
+        "getBlockDagInfo",
+        "getUtxosByAddresses",
+        "getFeeEstimate"
+      ],
+      "status": "PASS",
+      "version": "2.1.0",
+      "count": "0 UTXOs",
+      "normal": "100 sompi/g"
+    },
+    {
+      "url": "wss://electron-10.kaspa.stream/kaspa/testnet-10/wrpc/json",
+      "methods": [
+        "getServerInfo",
+        "getBlockDagInfo",
+        "getUtxosByAddresses",
+        "getFeeEstimate"
+      ],
+      "status": "PASS",
+      "version": "2.1.0",
+      "count": "0 UTXOs",
+      "normal": "100 sompi/g"
+    }
+  ],
+  "finished": "2026-12-12T17:53:09.474Z",
+  "status": "PASS"
+}

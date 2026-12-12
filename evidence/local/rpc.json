@@ -1,0 +1,109 @@
+[
+  {
+    "time": "2026-12-12T17:24:57.463Z",
+    "url": "wss://vector-10.kaspa.green/kaspa/testnet-10/wrpc/json",
+    "info": {
+      "networkId": "testnet-10",
+      "serverVersion": "2.1.0",
+      "virtualDaa": "647608553"
+    },
+    "quote": {
+      "estimate": {
+        "lowBuckets": [
+          {
+            "estimatedSeconds": 0.00458373360646807,
+            "feerate": 100
+          }
+        ],
+        "normalBuckets": [
+          {
+            "estimatedSeconds": 0.00458373360646807,
+            "feerate": 100
+          },
+          {
+            "estimatedSeconds": 0.00458373360646807,
+            "feerate": 100
+          }
+        ],
+        "priorityBucket": {
+          "estimatedSeconds": 0.00458373360646807,
+          "feerate": 100
+        }
+      }
+    }
+  },
+  {
+    "url": "wss://muon-10.kaspa.blue/kaspa/testnet-10/wrpc/json",
+    "error": "CONNECT_FAILED"
+  },
+  {
+    "url": "wss://tn10.kaspay.top/wrpc/json",
+    "error": "CONNECT_FAILED"
+  },
+  {
+    "time": "2026-12-12T17:24:58.307Z",
+    "url": "wss://quark-10.kaspa.red/kaspa/testnet-10/wrpc/json",
+    "info": {
+      "networkId": "testnet-10",
+      "serverVersion": "2.1.0",
+      "virtualDaa": "647608555"
+    },
+    "quote": {
+      "estimate": {
+        "lowBuckets": [
+          {
+            "estimatedSeconds": 0.0035138365554058695,
+            "feerate": 100
+          }
+        ],
+        "normalBuckets": [
+          {
+            "estimatedSeconds": 0.0035138365554058695,
+            "feerate": 100
+          },
+          {
+            "estimatedSeconds": 0.0035138365554058695,
+            "feerate": 100
+          }
+        ],
+        "priorityBucket": {
+          "estimatedSeconds": 0.0035138365554058695,
+          "feerate": 100
+        }
+      }
+    }
+  },
+  {
+    "time": "2026-12-12T17:24:58.503Z",
+    "url": "wss://electron-10.kaspa.stream/kaspa/testnet-10/wrpc/json",
+    "info": {
+      "networkId": "testnet-10",
+      "serverVersion": "2.1.0",
+      "virtualDaa": "647608557"
+    },
+    "quote": {
+      "estimate": {
+        "lowBuckets": [
+          {
+            "estimatedSeconds": 0.0035138365554058695,
+            "feerate": 100
+          }
+        ],
+        "normalBuckets": [
+          {
+            "estimatedSeconds": 0.0035138365554058695,
+            "feerate": 100
+          },
+          {
+            "estimatedSeconds": 0.0035138365554058695,
+            "feerate": 100
+          }
+        ],
+        "priorityBucket": {
+          "estimatedSeconds": 0.0035138365554058695,
+          "feerate": 100
+        }
+      }
+    }
+  }
+]

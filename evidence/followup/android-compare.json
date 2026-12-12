@@ -1,0 +1,157 @@
+{
+  "time": "2026-12-12T18:08:30.822Z",
+  "device": "XT2301-5",
+  "android": "13",
+  "webview": "157.0.8103.50",
+  "records": [
+    {
+      "version": "0.1.0",
+      "hash": "d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff",
+      "mode": "file",
+      "handler": "com.zui.browser/com.lenovo.browser.BrowserActivity",
+      "registered": true,
+      "cdp": {
+        "documentState": "complete",
+        "foreground": true,
+        "engine": "Chrome/97.0.4692.70",
+        "structuredClone": "undefined",
+        "hasOwn": "function",
+        "dialog": "function",
+        "abort": "undefined",
+        "worker": "function",
+        "subtle": true,
+        "guard": true,
+        "ready": false,
+        "offlineError": false
+      },
+      "ui": {
+        "appVisible": true,
+        "title": true,
+        "guard": true,
+        "selfCheck": false,
+        "create": false,
+        "loading": false
+      }
+    },
+    {
+      "version": "0.1.1",
+      "hash": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953",
+      "mode": "file",
+      "handler": "com.zui.browser/com.lenovo.browser.BrowserActivity",
+      "registered": true,
+      "cdp": {
+        "documentState": "complete",
+        "foreground": true,
+        "engine": "Chrome/97.0.4692.70",
+        "structuredClone": "undefined",
+        "hasOwn": "function",
+        "dialog": "function",
+        "abort": "undefined",
+        "worker": "function",
+        "subtle": true,
+        "guard": true,
+        "selfCheck": true,
+        "ready": true,
+        "offlineError": false
+      },
+      "ui": {
+        "appVisible": true,
+        "title": true,
+        "guard": false,
+        "selfCheck": true,
+        "create": true,
+        "loading": false
+      }
+    },
+    {
+      "version": "0.1.0",
+      "hash": "d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff",
+      "mode": "content",
+      "handler": "com.zui.browser/com.lenovo.browser.BrowserActivity",
+      "registered": false,
+      "cdp": {
+        "documentState": "complete",
+        "foreground": true,
+        "engine": "Chrome/97.0.4692.70",
+        "structuredClone": "undefined",
+        "hasOwn": "function",
+        "dialog": "function",
+        "abort": "undefined",
+        "worker": "function",
+        "subtle": true,
+        "guard": true,
+        "ready": false,
+        "offlineError": false
+      },
+      "ui": {
+        "appVisible": true,
+        "title": true,
+        "guard": true,
+        "selfCheck": false,
+        "create": false,
+        "loading": false
+      }
+    },
+    {
+      "version": "0.1.1",
+      "hash": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953",
+      "mode": "content",
+      "handler": "com.zui.browser/com.lenovo.browser.BrowserActivity",
+      "registered": false,
+      "cdp": {
+        "documentState": "loading",
+        "foreground": true,
+        "engine": "Chrome/97.0.4692.70",
+        "structuredClone": "undefined",
+        "hasOwn": "function",
+        "dialog": "function",
+        "abort": "undefined",
+        "worker": "function",
+        "subtle": true,
+        "ready": false,
+        "offlineError": false
+      },
+      "ui": {
+        "appVisible": true,
+        "title": false,
+        "guard": false,
+        "selfCheck": false,
+        "create": false,
+        "loading": false
+      }
+    },
+    {
+      "version": "0.1.0",
+      "hash": "d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff",
+      "mode": "viewer",
+      "handler": "com.android.htmlviewer/.HTMLViewerActivity",
+      "registered": true,
+      "ui": {
+        "appVisible": true,
+        "title": true,
+        "guard": false,
+        "selfCheck": false,
+        "create": false,
+        "loading": true
+      }
+    },
+    {
+      "version": "0.1.1",
+      "hash": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953",
+      "mode": "viewer",
+      "handler": "com.android.htmlviewer/.HTMLViewerActivity",
+      "registered": true,
+      "ui": {
+        "appVisible": true,
+        "title": true,
+        "guard": false,
+        "selfCheck": false,
+        "create": false,
+        "loading": false
+      }
+    }
+  ],
+  "engine": "Chrome/97.0.4692.70",
+  "package": "com.zui.browser",
+  "end": "2026-12-12T18:09:29.303Z"
+}

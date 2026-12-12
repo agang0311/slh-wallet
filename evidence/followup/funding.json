@@ -1,0 +1,73 @@
+{
+  "observedAtUtc": "2026-12-12T18:11:59.836Z",
+  "network": "testnet-10",
+  "primaryNode": "wss://vector-10.kaspa.green/kaspa/testnet-10/wrpc/json",
+  "primaryServerVersion": "2.1.0",
+  "txid": "07ad3f50b5ca9b5e62b520a271b0c8d705f3bded710e02325a361052049cd836",
+  "cursor": "d1ce485d497654254b065490e922b27dad08c1b5a20eeac4114ef47284569fc5",
+  "feerate": "100",
+  "fromAddress": "kaspatest:qzf372g3n7lfyscmemmkclu2487m6xctjc3uhslmc55dcdxrr556v963skl4p",
+  "targetAddress": "kaspatest:pq6e7hslzw9shn3dvl5mfh9uvf054mr3zejy2cez6tnkm9zgdq0ay9v54g5fr",
+  "targetOutputIndex": 0,
+  "sendSompi": "100000000",
+  "changeSompi": "98484700",
+  "feeSompi": "1515300",
+  "quotedMass": {
+    "size": "319",
+    "computeMass": "2049",
+    "storageMass": "15153",
+    "transientMass": "1276",
+    "orderingMass": "15153"
+  },
+  "input": {
+    "transactionId": "914ea53a61c57950201bc4dddfc8935a496ca3011b861ebaa4648d9dd4ba3e59",
+    "index": 2,
+    "valueSompi": "200000000",
+    "daa": "636937172",
+    "isCoinbase": false,
+    "covenantId": null,
+    "spk": "000020931f29119fbe92431bcef76c7f8aa9fdbd1b0b9623cbc3fbc528dc34c31d29a6ac"
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "valueSompi": "100000000",
+      "spk": "0000aa20359f5e1f138b0bce2d67e9b4dcbc625f4aec711664456322d2e76d9448681fd287",
+      "address": "kaspatest:pq6e7hslzw9shn3dvl5mfh9uvf054mr3zejy2cez6tnkm9zgdq0ay9v54g5fr"
+    },
+    {
+      "index": 1,
+      "valueSompi": "98484700",
+      "spk": "000020931f29119fbe92431bcef76c7f8aa9fdbd1b0b9623cbc3fbc528dc34c31d29a6ac",
+      "address": "kaspatest:qzf372g3n7lfyscmemmkclu2487m6xctjc3uhslmc55dcdxrr556v963skl4p"
+    }
+  ],
+  "primaryVerification": {
+    "nodeUrl": "wss://vector-10.kaspa.green/kaspa/testnet-10/wrpc/json",
+    "serverVersion": "2.1.0",
+    "accepted": true,
+    "acceptingBlock": "52171826f0cc3d21ffb46e0c7cab4af391f3e0a005135807039719426576f5c3",
+    "acceptingDaa": "647636816",
+    "acceptingBlueScore": "635964267",
+    "virtualDaaScore": "647636937",
+    "depth": "121",
+    "actualFeeSompi": "1515300",
+    "computeMass": "2049",
+    "storageMass": "15153"
+  },
+  "secondaryVerification": {
+    "nodeUrl": "wss://quark-10.kaspa.red/kaspa/testnet-10/wrpc/json",
+    "serverVersion": "2.1.0",
+    "accepted": true,
+    "acceptingBlock": "52171826f0cc3d21ffb46e0c7cab4af391f3e0a005135807039719426576f5c3",
+    "acceptingDaa": "647636816",
+    "acceptingBlueScore": "635964267",
+    "virtualDaaScore": "647636999",
+    "depth": "183",
+    "actualFeeSompi": "1515300",
+    "computeMass": "2049",
+    "storageMass": "15153"
+  },
+  "index": 0,
+  "returnAddress": "kaspatest:qzf372g3n7lfyscmemmkclu2487m6xctjc3uhslmc55dcdxrr556v963skl4p"
+}

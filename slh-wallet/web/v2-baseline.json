@@ -1,0 +1,52 @@
+[
+  {
+    "pk": "ac20066689d4cf250b409dab0b3f6a07f2d5ecc56b5396e7215ed71e826e7997",
+    "address": "kaspatest:pr98jggaal2hnh2rc797zqquf6d8r23n2suddjvxv8htet4zm7x35waaq3n6j",
+    "spk": "0000aa20ca79211defd579dd43c78be1001c4e9a71aa335438d6c98661eebcaea2df8d1a87",
+    "redeemHash": "6bf17800b20e0819629d33c2c2921893e755b42291cf4c25d581d3e5aae9bffa",
+    "digests": [
+      "631062265ef23c68fb10d8ea76dd10490e0367b905b253a63d49c6e31ab6373b",
+      "32d2a8b62c19eddc73ae29570f5fa49600d4979e0c9737418c2873e5cfe29e4d"
+    ]
+  },
+  {
+    "pk": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "address": "kaspatest:pz7kg3wkykpc594xy324c24rnxrcd69u8uu5g7j9ttc5yufrgk30j823kjwck",
+    "spk": "0000aa20bd6445d625838a16a624555c2aa3998786e8bc3f39447a455af142712345a2f987",
+    "redeemHash": "64e567dff778825199f465f05883cdc9eb777f302061145f1c0af508889bd733",
+    "digests": [
+      "320f15465d85b56e1dfb57a7bf38dd85cd5bdc329926d28130104fb85b05729f",
+      "78e65ee2d78ee8de9b038bf947e10c0c2680e4b2d374fe51dfaf877bd72030fc"
+    ]
+  },
+  {
+    "pk": "d77d967596b5ca3588ce4945f9bc99872303102e4bd8eebe96bd3341dd166f35",
+    "address": "kaspatest:pqes6rqrvfmfur9qacg5yst3wt48049lu5x3kaa85503rfe8l8895laxru7h0",
+    "spk": "0000aa20330d0c0362769e0ca0ee1142417172ea77d4bfe50d1b77a7a51f11a727f9ce5a87",
+    "redeemHash": "389ee89493e97b49111288d175837931350d4d837b619d21eeb3e2616e580dca",
+    "digests": [
+      "5f731257773a92f76f77626e78603982b594ce817df3ea8beda0058717a0b8ad",
+      "e68d726409f602531c1d299837ddabe2dd3bb7ac7de5dd98861c4cbee3bb2145"
+    ]
+  },
+  {
+    "pk": "0000000000000000000000000000000000000000000000000000000000000000",
+    "address": "kaspatest:pqwj3xk7t8px5fmkcsyey8hxtpsj7uyry508rygyh5p7nl0s5ckjycu8ppdes",
+    "spk": "0000aa201d289ade59c26a2776c409921ee658612f7083251e719104bd03e9fdf0a62d2287",
+    "redeemHash": "5230ab0990b06e928deabe72c5f3b8b4ed50eb6764c6f68e9a9bb24f2a3bd7d9",
+    "digests": [
+      "4d869cd8269ad4515b4797193a7427313b813873b4b4acb17f8feb33618b1f32",
+      "eb5690c39000bb49fdba683484c1d9bdc4295487d157b3e703d01db94ec32ee4"
+    ]
+  },
+  {
+    "pk": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "address": "kaspatest:pr9wdc0tsemy44lxkvakawfu0zqa6wxs2dpj37xn9ktd4x03kk7w72ayft2tr",
+    "spk": "0000aa20cae6e1eb86764ad7e6b33b6eb93c7881dd38d0534328f8d32d96da99f1b5bcef87",
+    "redeemHash": "950e66cd736371c005e1db7c0375e75a0b4c8ddbb011bf145ff1553a78aab6e6",
+    "digests": [
+      "b2a35c8b2bdae418bd2205f8a47383cbd2b321cbe5f56c2e6b794955c3431fa1",
+      "270ba7977aac60f44e3e81152482a9332a8b8175971df56681424334777d696e"
+    ]
+  }
+]

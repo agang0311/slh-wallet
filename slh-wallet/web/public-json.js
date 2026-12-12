@@ -1,6 +1,8 @@
 // File inputs are untrusted. Read only the JSON subset used for public wallet data.
 // Keep every integer exact, including unquoted REST amounts. Reject duplicate keys.
-export function readPublic(text) {
+export function readPublic(text,{snapshot=false}={}) {
+  if (typeof text!=='string' || text.length>(snapshot?8:1)*1024*1024) throw new Error('JSON');
+  const limit=snapshot?160000:20000;
   let i = 0, nodes = 0;
   const fail = () => { throw new Error('JSON'); };
   const skip = () => { while (i < text.length && /[ \t\n\r]/.test(text[i])) i++; };
@@ -14,7 +16,7 @@ export function readPublic(text) {
     fail();
   }
   function parse(depth) {
-    if (depth > 10 || ++nodes > 20000) fail();
+    if (depth > 10 || ++nodes > limit) fail();
     skip();
     const c = text[i];
     if (c === '"') return string();

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "npm",
+    "audit",
+    "--package-lock-only",
+    "--ignore-scripts",
+    "--json"
+  ],
+  "end": "2026-12-12T17:25:19.067841+00:00",
+  "exit": 0,
+  "lock_sha256": "09e2d68492b8f493459b55f8ddcec2c3227867f20ecb7964f682c73a66881b7e",
+  "npm": "10.9.8",
+  "packages_sha256": "d32e7aed4f3e3998f43c23d4d1d49763829a68e86a202359917afcacf93eedb5",
+  "registry": "https://registry.npmjs.org/",
+  "start": "2026-12-12T17:25:16.752779+00:00",
+  "status": "PASS"
+}

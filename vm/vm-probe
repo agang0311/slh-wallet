@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+probe="$dir/.build/target/release/slh-p2sh-probe"
+if [ ! -x "$probe" ]; then "$dir/build.sh" >&2; fi
+exec "$probe" "$@"

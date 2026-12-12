@@ -1,0 +1,15 @@
+Worktree SHA-256 4aec1bfa49d832aab12428a0dcef145a998f06c1de7a875529de39dea8778569
+2026-12-12T17:58:29.450642+00:00 Building in a fresh directory. Log /root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/candidate/build-1.log
+2026-12-12T17:58:38.470179+00:00 Building in a fresh directory. Log /root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/candidate/build-2.log
+PASS SHA-256, ZIP and 14 documents. Publisher authentication BLOCKED (unsigned).
+3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953  slh-wallet-cold.html
+f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f  slh-wallet-hot.html
+6f09bf36534cbbe7b370c0be02f360f1d870aad8e9d90f3f1775eda63c7b3eb8  slh-wallet-tn10.zip
+6c1fe9ca2bcd251e69df8c3b1174377944459a2631785e5d130ab5af8d05f4f4  slh-wallet.html
+PASS two identical builds. Unsigned candidate /root/kaspa/references/slh-wallet-release-0.1.0/evidence/supply/candidate/dist
+PASS SHA-256, ZIP and 14 documents. Publisher authentication BLOCKED (unsigned).
+slh-wallet-cold.html: OK
+slh-wallet-hot.html: OK
+slh-wallet-tn10.zip: OK
+slh-wallet.html: OK
+PASS desktop, VM and independent verification

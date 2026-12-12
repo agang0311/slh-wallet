@@ -1,0 +1,347 @@
+2026-12-12T18:21:57.437786+00:00 Linux x86_64 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
+2026-12-12T18:21:57.437861+00:00 $ node --version
+v22.23.2
+2026-12-12T18:21:57.441882+00:00 exit 0
+2026-12-12T18:21:57.441991+00:00 $ npm --version
+10.9.8
+2026-12-12T18:21:57.527903+00:00 exit 0
+2026-12-12T18:21:57.527996+00:00 $ python3 --version
+Python 3.13.5
+2026-12-12T18:21:57.528968+00:00 exit 0
+2026-12-12T18:21:57.529006+00:00 $ npm ci --prefix slh-wallet/web --ignore-scripts --no-audit --no-fund
+
+added 7 packages in 4s
+2026-12-12T18:22:01.310353+00:00 exit 0
+2026-12-12T18:22:01.310462+00:00 $ npm ls --prefix slh-wallet/web --all --json
+{
+  "version": "0.1.1",
+  "name": "slh-wallet",
+  "dependencies": {
+    "@noble/ciphers": {
+      "version": "2.5.0",
+      "resolved": "https://registry.npmjs.org/@noble/ciphers/-/ciphers-2.5.0.tgz",
+      "overridden": false
+    },
+    "@noble/hashes": {
+      "version": "2.5.0",
+      "resolved": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.5.0.tgz",
+      "overridden": false
+    },
+    "@noble/post-quantum": {
+      "version": "0.8.0",
+      "resolved": "https://registry.npmjs.org/@noble/post-quantum/-/post-quantum-0.8.0.tgz",
+      "overridden": false,
+      "dependencies": {
+        "@noble/curves": {
+          "version": "2.5.0",
+          "resolved": "https://registry.npmjs.org/@noble/curves/-/curves-2.5.0.tgz",
+          "overridden": false,
+          "dependencies": {
+            "@noble/hashes": {
+              "version": "2.5.0"
+            }
+          }
+        },
+        "@noble/hashes": {
+          "version": "2.5.0"
+        }
+      }
+    },
+    "esbuild": {
+      "version": "0.28.2",
+      "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+      "overridden": false,
+      "dependencies": {
+        "@esbuild/aix-ppc64": {},
+        "@esbuild/android-arm": {},
+        "@esbuild/android-arm64": {},
+        "@esbuild/android-x64": {},
+        "@esbuild/darwin-arm64": {},
+        "@esbuild/darwin-x64": {},
+        "@esbuild/freebsd-arm64": {},
+        "@esbuild/freebsd-x64": {},
+        "@esbuild/linux-arm": {},
+        "@esbuild/linux-arm64": {},
+        "@esbuild/linux-ia32": {},
+        "@esbuild/linux-loong64": {},
+        "@esbuild/linux-mips64el": {},
+        "@esbuild/linux-ppc64": {},
+        "@esbuild/linux-riscv64": {},
+        "@esbuild/linux-s390x": {},
+        "@esbuild/linux-x64": {
+          "version": "0.28.2",
+          "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
+          "overridden": false
+        },
+        "@esbuild/netbsd-arm64": {},
+        "@esbuild/netbsd-x64": {},
+        "@esbuild/openbsd-arm64": {},
+        "@esbuild/openbsd-x64": {},
+        "@esbuild/openharmony-arm64": {},
+        "@esbuild/sunos-x64": {},
+        "@esbuild/win32-arm64": {},
+        "@esbuild/win32-ia32": {},
+        "@esbuild/win32-x64": {}
+      }
+    },
+    "qr": {
+      "version": "0.7.2",
+      "resolved": "https://registry.npmjs.org/qr/-/qr-0.7.2.tgz",
+      "overridden": false
+    }
+  }
+}
+2026-12-12T18:22:01.533058+00:00 exit 0
+2026-12-12T18:22:01.533160+00:00 $ npm test --prefix slh-wallet/web
+
+> slh-wallet@0.1.1 test
+> node --test *.test.mjs
+
+TAP version 13
+# Subtest: pre-submit failure, spent input or changed witness makes no attempt
+ok 1 - pre-submit failure, spent input or changed witness makes no attempt
+  ---
+  duration_ms: 12.578353
+  type: 'test'
+  ...
+# Subtest: import after restart requires an exact file, explicit consent and fresh status twice
+ok 2 - import after restart requires an exact file, explicit consent and fresh status twice
+  ---
+  duration_ms: 8.849654
+  type: 'test'
+  ...
+# Subtest: a pending, accepted, unavailable or ambiguous status between review and send blocks replay
+ok 3 - a pending, accepted, unavailable or ambiguous status between review and send blocks replay
+  ---
+  duration_ms: 11.187551
+  type: 'test'
+  ...
+# Subtest: a new lookup or node change revokes replay approval, and a missing input blocks the final write
+ok 4 - a new lookup or node change revokes replay approval, and a missing input blocks the final write
+  ---
+  duration_ms: 18.472013
+  type: 'test'
+  ...
+# Subtest: manual lookup updates acceptance, warns on loss and never sends a replacement
+ok 5 - manual lookup updates acceptance, warns on loss and never sends a replacement
+  ---
+  duration_ms: 3.470209
+  type: 'test'
+  ...
+# Subtest: shell preserves journal only for hot reentry and never forwards the offline envelope
+ok 6 - shell preserves journal only for hot reentry and never forwards the offline envelope
+  ---
+  duration_ms: 5.203812
+  type: 'test'
+  ...
+# Subtest: both signed formats yield only a checked uint32 outpoint
+ok 7 - both signed formats yield only a checked uint32 outpoint
+  ---
+  duration_ms: 2.581447
+  type: 'test'
+  ...
+# Subtest: timeout after receipt stays unknown until a fresh node observation, never retries
+ok 8 - timeout after receipt stays unknown until a fresh node observation, never retries
+  ---
+  duration_ms: 1.687415
+  type: 'test'
+  ...
+# Subtest: only explicit rejection for this transaction counts as rejection
+ok 9 - only explicit rejection for this transaction counts as rejection
+  ---
+  duration_ms: 1.853135
+  type: 'test'
+  ...
+# Subtest: Full acceptance can disappear, become pending and move to another block
+ok 10 - Full acceptance can disappear, become pending and move to another block
+  ---
+  duration_ms: 0.480271
+  type: 'test'
+  ...
+# Subtest: same outpoint blocks other TXIDs and changes omitted from consensus TXID
+ok 11 - same outpoint blocks other TXIDs and changes omitted from consensus TXID
+  ---
+  duration_ms: 0.851333
+  type: 'test'
+  ...
+# Subtest: stale or missing review cannot replay and a current review permits a single write
+ok 12 - stale or missing review cannot replay and a current review permits a single write
+  ---
+  duration_ms: 1.056075
+  type: 'test'
+  ...
+# Subtest: imported unconfirmed metadata cannot substitute for a live check
+ok 13 - imported unconfirmed metadata cannot substitute for a live check
+  ---
+  duration_ms: 1.640357
+  type: 'test'
+  ...
+# Subtest: restart restores metadata alone and a merge cannot overwrite local observations
+ok 14 - restart restores metadata alone and a merge cannot overwrite local observations
+  ---
+  duration_ms: 1.789567
+  type: 'test'
+  ...
+# Subtest: strict, bounded imports are atomic under conflicting, malformed and duplicate data
+ok 15 - strict, bounded imports are atomic under conflicting, malformed and duplicate data
+  ---
+  duration_ms: 49.226863
+  type: 'test'
+  ...
+# Subtest: V2 reference 0 · script, address, SPK, two digests
+ok 16 - V2 reference 0 · script, address, SPK, two digests
+  ---
+  duration_ms: 203.442244
+  type: 'test'
+  ...
+# Subtest: V2 reference 1 · script, address, SPK, two digests
+ok 17 - V2 reference 1 · script, address, SPK, two digests
+  ---
+  duration_ms: 141.53326
+  type: 'test'
+  ...
+# Subtest: V2 reference 2 · script, address, SPK, two digests
+ok 18 - V2 reference 2 · script, address, SPK, two digests
+  ---
+  duration_ms: 139.989511
+  type: 'test'
+  ...
+# Subtest: V2 reference 3 · script, address, SPK, two digests
+ok 19 - V2 reference 3 · script, address, SPK, two digests
+  ---
+  duration_ms: 143.102421
+  type: 'test'
+  ...
+# Subtest: V2 reference 4 · script, address, SPK, two digests
+ok 20 - V2 reference 4 · script, address, SPK, two digests
+  ---
+  duration_ms: 137.008327
+  type: 'test'
+  ...
+# Subtest: public signature · noble and independent reconstruction, negative mutations
+ok 21 - public signature · noble and independent reconstruction, negative mutations
+  ---
+  duration_ms: 615.092905
+  type: 'test'
+  ...
+# Subtest: Max spend boundary at 17964600 sompi
+ok 22 - Max spend boundary at 17964600 sompi
+  ---
+  duration_ms: 301.113232
+  type: 'test'
+  ...
+# Subtest: Max spend boundary at 20000000 sompi
+ok 23 - Max spend boundary at 20000000 sompi
+  ---
+  duration_ms: 229.629158
+  type: 'test'
+  ...
+# Subtest: fees, storage, dangerous change and unsigned import fail closed
+ok 24 - fees, storage, dangerous change and unsigned import fail closed
+  ---
+  duration_ms: 99.837036
+  type: 'test'
+  ...
+# Subtest: older browser cancellation blocks node writes before connect and while connecting
+ok 25 - older browser cancellation blocks node writes before connect and while connecting
+  ---
+  duration_ms: 14.607725
+  type: 'test'
+  ...
+# Subtest: fee at or above the input cannot produce a payment or a zero output
+ok 26 - fee at or above the input cannot produce a payment or a zero output
+  ---
+  duration_ms: 0.492977
+  type: 'test'
+  ...
+# Subtest: small amounts cannot be combined and exclusions do not count twice
+ok 27 - small amounts cannot be combined and exclusions do not count twice
+  ---
+  duration_ms: 0.21563
+  type: 'test'
+  ...
+# Subtest: address scan + last input + snapshot · 999
+ok 28 - address scan + last input + snapshot · 999
+  ---
+  duration_ms: 59.432147
+  type: 'test'
+  ...
+# Subtest: address scan + last input + snapshot · 1000
+ok 29 - address scan + last input + snapshot · 1000
+  ---
+  duration_ms: 49.982308
+  type: 'test'
+  ...
+# Subtest: address scan + last input + snapshot · 1001
+ok 30 - address scan + last input + snapshot · 1001
+  ---
+  duration_ms: 49.008196
+  type: 'test'
+  ...
+# Subtest: address scan + last input + snapshot · 10000
+ok 31 - address scan + last input + snapshot · 10000
+  ---
+  duration_ms: 396.196638
+  type: 'test'
+  ...
+# Subtest: oversize, duplicate outpoint, malicious RPC and JSON input
+ok 32 - oversize, duplicate outpoint, malicious RPC and JSON input
+  ---
+  duration_ms: 62.30247
+  type: 'test'
+  ...
+# Subtest: node rate hints are bounded, rounded upward and never change the fee
+ok 33 - node rate hints are bounded, rounded upward and never change the fee
+  ---
+  duration_ms: 41.788706
+  type: 'test'
+  ...
+# Subtest: noble signature and both exports · 1001st target before verify and submit, complete reconstruction
+ok 34 - noble signature and both exports · 1001st target before verify and submit, complete reconstruction
+  ---
+  duration_ms: 1633.811813
+  type: 'test'
+  ...
+# Subtest: wallet file round trip and password buffer cleanup
+ok 35 - wallet file round trip and password buffer cleanup
+  ---
+  duration_ms: 1687.457465
+  type: 'test'
+  ...
+# Subtest: authentication covers public metadata and ciphertext
+ok 36 - authentication covers public metadata and ciphertext
+  ---
+  duration_ms: 3192.47797
+  type: 'test'
+  ...
+# Subtest: file format rejects duplicates, unsupported parameters and noncanonical encodings
+ok 37 - file format rejects duplicates, unsupported parameters and noncanonical encodings
+  ---
+  duration_ms: 523.251176
+  type: 'test'
+  ...
+# Subtest: only whole minutes from 1 through 60 are allowed
+ok 38 - only whole minutes from 1 through 60 are allowed
+  ---
+  duration_ms: 0.293734
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5474.685992
+2026-12-12T18:22:07.134701+00:00 exit 0
+2026-12-12T18:22:07.134797+00:00 $ npm run --prefix slh-wallet/web build
+
+> slh-wallet@0.1.1 build
+> node pack.mjs
+
+3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953  slh-wallet-cold.html
+f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f  slh-wallet-hot.html
+6c1fe9ca2bcd251e69df8c3b1174377944459a2631785e5d130ab5af8d05f4f4  slh-wallet.html
+2026-12-12T18:22:07.456356+00:00 exit 0

@@ -36,6 +36,21 @@ All money is represented as integer sompi or exact decimal strings. One TKAS equ
 
 The local reference model tracks compute, storage and transient mass separately. It uses post-Toccata v2.1.0 limits of 500,000, 500,000 and 1,000,000 respectively. The default relay quote uses the larger of compute and half the transient mass rounded up, with 100,000 sompi per 1,000 mass units. Storage can independently exceed a limit. A quote does not predict congestion, node policy or consensus acceptance.
 
+## Spendability and fees in the candidate
+
+`slh-wallet/web/policy.js` derives a single-output P2PK Max quote from the actual template and `quoteMass`. The witness length is 89,623 bytes and estimated transaction size is 89,823 bytes. For a fee `f` and input `x > f`, both with unit plurality, storage is `max(0, floor(10^12/(x-f)) - floor(10^12/x))`. The calculator searches integer sompi for the first input that fits the storage limit and checks fees against the relay estimate and wallet cap.
+
+| Fee in sompi | First modeled P2PK Max input | Payment in sompi |
+| ---: | ---: | ---: |
+| 17,964,600 | 19,780,953 | 1,816,353 |
+| 20,000,000 | 21,832,160 | 1,832,160 |
+
+The UI counts input value before fees. It evaluates any nonzero change as a new P2PK Max input at the current fee. The current transaction still has to pass its own exact mass and relay checks. Another destination type, another fee, node policy or later congestion can change the result. Neither table row is a universal consensus minimum. This guard applies to imported drafts and local construction. It cannot prevent another sender from creating a small output.
+
+The normal bucket in `getFeeEstimate` is in sompi per gram. The hot page rounds the product of the quoted decimal rate and ordering mass up to whole sompi and applies the local relay floor. The quote never changes the transaction automatically. The 25,000,000 sompi cap is local wallet policy. The [VM analysis](VM.md) separates declared budget from measured consumption and mass.
+
+V2 requires exactly one input. Consolidation and third-party fee sponsorship would need a separate design, authorization model, security review and migration path. A later V3 contract cannot rewrite a V2 lock. Moving existing outputs would still require a valid V2 spend for each. There is no guarantee that small existing outputs will be recoverable.
+
 ## Implementations
 
 - [binding.py](../slh-wallet/binding.py) and [scriptgen.py](../slh-wallet/scriptgen.py) generate the prefix and verifier. The packer embeds the public template and replaces the public seed and root literals for each wallet.

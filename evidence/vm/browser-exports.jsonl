@@ -1,0 +1,7 @@
+{"case": "two-output", "status": "PASS", "outputs": 2, "budget": 400, "units": 1644585, "mass": {"committedStorage": 43333, "compute": 130606, "estimatedBytes": 89876, "normalized": 179752, "storage": 43333, "storageMatches": true, "transient": 359504, "withinBlockLimits": true}, "python": true, "openssl": true, "vm": true}
+{"case": "single-output", "status": "PASS", "outputs": 1, "budget": 400, "units": 1612234, "mass": {"committedStorage": 10390, "compute": 130183, "estimatedBytes": 89823, "normalized": 179646, "storage": 10390, "storageMatches": true, "transient": 359292, "withinBlockLimits": true}, "python": true, "openssl": true, "vm": true}
+{"case": "two-output_reference", "status": "PASS", "python": true, "openssl": true}
+{"case": "single-output_reference", "status": "PASS", "python": true, "openssl": true}
+{"case": "two-output_js", "status": "PASS", "noble": true, "reconstruct": true, "walletReject": ["computeBudget", "storageMass", "pushEncoding", "sameLengthHeader"]}
+{"case": "single-output_js", "status": "PASS", "noble": true, "reconstruct": true, "walletReject": ["computeBudget", "storageMass", "pushEncoding", "sameLengthHeader"]}
+{"status": "PASS", "exports": 2, "sameKey": true}

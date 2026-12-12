@@ -1,0 +1,37 @@
+{
+  "started": "2026-12-12T18:42:40.623Z",
+  "browser": "Chrome/158.0.8127.107",
+  "checks": {
+    "hot": {
+      "imported": true,
+      "reconstruction": true,
+      "requiresApproval": true,
+      "rejectedSpentInput": true,
+      "noSubmission": true
+    },
+    "combined": {
+      "unlocked": true,
+      "terminated": true,
+      "sandboxed": true,
+      "publicHandoff": true,
+      "sameAddress": true,
+      "locked": true
+    }
+  },
+  "source": "Saved TN10 transaction with simulated unspent input, no live RPC",
+  "sha256": {
+    "hot": "f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f",
+    "combined": "6c1fe9ca2bcd251e69df8c3b1174377944459a2631785e5d130ab5af8d05f4f4"
+  },
+  "methods": [
+    "getServerInfo",
+    "getBlockDagInfo",
+    "getUtxosByAddresses",
+    "getServerInfo",
+    "getBlockDagInfo",
+    "getSink",
+    "getUtxosByAddresses"
+  ],
+  "status": "PASS",
+  "finished": "2026-12-12T18:42:52.188Z"
+}

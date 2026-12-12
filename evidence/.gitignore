@@ -1,0 +1,4 @@
+# Build artifacts stay local. Keep the small public reports and hashes in Git.
+/source-*.tar.gz
+/supply/*/dist/
+/supply/candidate-v011/

@@ -1,0 +1,33 @@
+{
+  "started": "2026-12-12T18:40:28.178Z",
+  "browser": "Chrome/158.0.8127.107",
+  "sha256": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953",
+  "checks": {
+    "offlineStartup": true,
+    "connectCsp": true,
+    "generateAndBackup": true,
+    "restoreNewPassword": true,
+    "manualLock": true,
+    "wrongPassword": true,
+    "tamperedFile": true,
+    "unlockFromBlob": true,
+    "drafts": true,
+    "cancelSigning": true,
+    "unlockReview": true,
+    "clockJumpDuringSigning": true,
+    "unlockAfterTimeout": true,
+    "changeApproval": true,
+    "singleApproval": true,
+    "readyForRealBackground": true,
+    "signingBeforeBackground": true,
+    "backgroundDuringSign": true
+  },
+  "scheme": "content:",
+  "limits": [
+    "In-page synthetic files and intercepted downloads",
+    "Simulated clock jump, real background while signing",
+    "No live RPC"
+  ],
+  "status": "PASS",
+  "finished": "2026-12-12T18:41:00.520Z"
+}

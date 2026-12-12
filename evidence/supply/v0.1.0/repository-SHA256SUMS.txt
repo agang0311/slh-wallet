@@ -1,0 +1,3 @@
+d7a59f51fe6430aa483303e9a066e29eb65057d25bd99aedda004bf11fcf7dff  slh-wallet-cold.html
+d7ad7b93c0c5ddc6e626a010b35331b8e6e569abbf562da3faab2b1676019932  slh-wallet-hot.html
+64ad8c96a88d441cdc38966192ab53884ed64fe3289c42ad9beee418a9f90e7f  slh-wallet.html

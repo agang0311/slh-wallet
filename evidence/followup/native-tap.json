@@ -1,0 +1,13 @@
+{
+  "start": "2026-12-12T18:12:28.548Z",
+  "hash": "3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953",
+  "mode": "file",
+  "observations": [],
+  "labels": [
+    "Save wallet file",
+    "Locked"
+  ],
+  "stage": "target",
+  "status": "BLOCKED",
+  "end": "2026-12-12T18:12:40.981Z"
+}

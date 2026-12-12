@@ -1,0 +1,14 @@
+{
+  "source": "APKPure mirror of Google Play splits",
+  "package": "com.android.chrome",
+  "version": "158.0.8127.107",
+  "signerSHA256": "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83",
+  "sourceStampSHA256": "3257d599a49d2c961a471ca9843f59d341a405884583fc087df4237b733bbd6d",
+  "apksignerV3": true,
+  "sha256": {
+    "chrome.apk": "d1baccdf9cc08f4ee3e726fccdf22e7cdccf0d670045b5ecc3b2d35de612d695",
+    "com.android.chrome.apk": "010f9ce4207d0fc9647ddc5300a501bfef42eaaecd5abc525c1874620e09f2dc",
+    "config.en.apk": "4a78df29509bc65f586c64ed84b476d73078b078b7459567929a101404972398",
+    "on_demand.apk": "86fae08a562f158bc3297e023db6acdc3978a8dc4e3a7259cf2bca0e4338d71f"
+  }
+}

@@ -6,7 +6,7 @@ import {hex} from './bytes.js';
 
 const SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 
-export function parseJson(text) {
+export function parseJson(text,remaining=2_000_000) {
   if (typeof text !== 'string') throw new TypeError('JSON_TEXT');
   const n = text.length;
   let i = 0;
@@ -54,6 +54,7 @@ export function parseJson(text) {
     return v;
   };
   const value = (depth) => {
+    if (--remaining<0) throw new Error('LIMIT');
     if (depth > 256) fail('DEPTH');
     skip();
     const c = text.charCodeAt(i);
@@ -66,6 +67,7 @@ export function parseJson(text) {
         if (text.charCodeAt(i) !== 0x3a) fail('COLON');
         i++;
         const v = value(depth + 1);
+        if (Object.hasOwn(o,k)) fail('DUPLICATE');
         Object.defineProperty(o, k, {value: v, enumerable: true, writable: true, configurable: true});
         skip();
         const d = text.charCodeAt(i++);

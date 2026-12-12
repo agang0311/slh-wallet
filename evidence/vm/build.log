@@ -1,0 +1,18 @@
+   Compiling sha2 v0.10.8
+   Compiling kaspa-utils v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling risc0-zkp v3.0.4
+   Compiling ark-crypto-primitives v0.6.0
+   Compiling ark-groth16 v0.6.0
+   Compiling kaspa-hashes v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling kaspa-math v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling kaspa-merkle v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling kaspa-smt v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling kaspa-txscript-errors v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling risc0-binfmt v3.0.4
+   Compiling risc0-circuit-recursion v4.0.4
+   Compiling kaspa-muhash v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling kaspa-consensus-core v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling kaspa-txscript v2.1.0 (https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8)
+   Compiling slh-p2sh-probe v0.1.0 (/root/kaspa/references/slh-wallet-release-0.1.0/vm)
+    Finished `release` profile [optimized] target(s) in 20.14s
+    Finished `release` profile [optimized] target(s) in 0.19s
