@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; worker-src blob:; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLH Wallet @@VERSION@@ · Offline · Kaspa Testnet 10</title><style>@@CSS@@</style></head>
+<body class="offline" spellcheck="false" translate="no">
+@@HEADER@@
+<div class="wrap tools row"><span class="fine" id="modeNote">Offline · Network blocked</span><div class="actions"><button id="guide" class="plain">Help</button><button id="clear" class="compact" hidden>Close wallet</button></div></div>
+<main class="wrap">
+<div id="sessionBar" class="row card" hidden><div><b id="lockState"></b> <span id="remaining" role="timer"></span></div><div class="actions"><button id="lockNow" class="compact" hidden>Lock now</button><button id="openLogin" class="compact" hidden>Unlock</button><button id="saveVault" class="compact" hidden>Save wallet file</button></div></div>
+<div id="notice" role="alert" hidden></div>
+<div id="wait" role="status"><span class="spinner"></span><span id="progress">Checking public test vectors…</span><button id="stop" class="plain" hidden>Cancel</button></div>
+<noscript>Open the local HTML file in a browser with JavaScript enabled.</noscript>
+<section id="start" hidden>
+<div class="hero card"><div class="intro"><div class="kicker"><span class="dash"></span>KASPA &nbsp; / &nbsp; SLH-DSA</div>
+<h1>Offline wallet</h1><p>Open your encrypted wallet file and unlock it with your password. Use your 24 words only for setup and recovery.</p>
+<div class="actions"><button id="open" class="primary">Open wallet file</button><button id="new">Create wallet</button></div>
+<div class="actions secondary"><button class="plain" id="restore">Restore from 24 words</button><button id="observe" class="plain">Open watch.json</button></div></div>
+<div class="art" aria-hidden="true"><svg viewBox="0 0 420 344" class="tree" fill="none"><circle cx="210" cy="172" r="147" stroke="#a8cfba" stroke-dasharray="2 6"/><circle cx="210" cy="172" r="117" stroke="#bbd9c7"/><path d="M210 24v296M36 172h348" stroke="#b1d6c2" stroke-dasharray="2 6"/>
+<g stroke="#6eac94" stroke-width="1.8"><path d="M210 265v-35q0-10-11-15l-67-34q-10-5-10-15v-20m88 119v-35q0-10 11-15l67-34q10-5 10-15v-20"/><path id="limb" d="M122 146v-11q0-8-10-14L78 99V78m44 68v-11q0-8 10-14l34-22V78"/><use href="#limb" x="176"/><path stroke="#12664c" stroke-width="3" d="M210 265v-35q0-10 11-15l67-34q10-5 10-15v-31q0-8 10-14l34-22V78"/></g>
+<g fill="#effaf3" stroke="#639d82" stroke-width="1.5"><circle id="joint" cx="122" cy="149" r="13"/><use href="#joint" x="176" fill="#11634c" stroke="#11634c"/><path id="bud" d="M78 86q-28-1-28-29 28 0 28 29Z"/><use href="#bud" transform="translate(244) scale(-1 1)"/><use href="#bud" transform="translate(420) scale(-1 1)"/></g><path fill="#12664c" d="M298 86q-29-1-29-29 29 0 29 29Z"/><path fill="#67bb84" d="M298 86q24-1 24-24-24 0-24 24Z"/><rect x="179" y="235" width="62" height="62" rx="19" fill="#12664c"/><path d="M201 263v-7a9 9 0 0 1 18 0v7m-22 0h26v19h-26zM210 270v5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><small>SHA2-128s &nbsp; · &nbsp; FIPS 205</small></div></div>
+<p class="fine">Testnet funds only. Already using SLH V2? Restore once with your original words and optional BIP39 passphrase to set a wallet password.</p></section>
+<section id="keys" class="card panel" hidden><div class="kicker">TESTNET 10 &nbsp; / &nbsp; BACKUP</div><h2 id="keyTitle"></h2><p id="keyHint"></p>
+<div id="paper" hidden><ol id="words"></ol><button id="written" class="primary">I wrote down all 24 words</button></div>
+<div id="secretBox" hidden>
+<div class="secretHeading"><label id="phraseLabel" for="phrase">Recovery words · <span id="wordCount">0 / 24</span></label><button class="compact reveal" id="showPhrase" aria-controls="phrase phraseVisible" aria-pressed="false">Show</button></div>
+<input id="phrase" type="password" placeholder="24 words in order" autocomplete="off" autocorrect="off" autocapitalize="none" data-1p-ignore data-lpignore="true">
+<textarea id="phraseVisible" rows="6" placeholder="Separate words with spaces or line breaks" autocomplete="off" autocorrect="off" autocapitalize="none" data-1p-ignore data-lpignore="true" hidden disabled></textarea>
+<details id="advanced"><summary>Optional BIP39 passphrase</summary><p class="fine">Leave blank if you did not use one. Each passphrase produces a different address. Back it up separately.</p>
+<div class="fields"><div><label for="pass">BIP39 passphrase</label><input id="pass" type="password" autocomplete="off" autocapitalize="none" autocorrect="off"></div><div><label for="pass2">Confirm passphrase</label><input id="pass2" type="password" autocomplete="off" autocapitalize="none" autocorrect="off"></div></div><button id="showPass" class="plain" aria-pressed="false">Show passphrases</button></details>
+<div class="fields"><div><label for="newPassword">New wallet password</label><input type="password" id="newPassword" autocomplete="new-password" autocorrect="off" autocapitalize="none"></div><div><label for="confirmPassword">Confirm password</label><input type="password" id="confirmPassword" autocomplete="new-password" autocorrect="off" autocapitalize="none"></div></div>
+<button id="showNew" class="plain" aria-pressed="false">Show passwords</button><p class="fine">Use at least 12 characters. This password protects the wallet file and does not change your address.</p></div>
+<div class="actions"><button id="keyGo" class="primary"></button><button id="cancelKey">Cancel</button></div></section>
+<section id="login" class="card panel" hidden><div class="kicker">OFFLINE &nbsp; / &nbsp; ENCRYPTED WALLET</div><h2>Unlock wallet</h2><p class="fine">Expected address · verified after unlock</p><code id="loginAddress"></code>
+<div class="secretHeading"><label for="password">Wallet password</label><button id="showPassword" class="compact reveal" aria-pressed="false">Show</button></div><input id="password" type="password" autocomplete="off" autocapitalize="none" autocorrect="off">
+<div class="actions"><button class="primary" id="loginGo">Unlock</button><button id="cancelLogin">Cancel</button><button id="replaceFile" class="plain">Choose another file</button></div><p class="fine">Forgot your password? Restore from your backup to make a new encrypted file.</p></section>
+<section id="account" hidden>
+<div class="caution" id="saveNote" hidden><b>Save your encrypted wallet file before leaving.</b> Keep it on the offline device. Use it with your password next time. <button class="compact" id="firstSave">Save wallet file</button></div>
+<div class="split"><div class="card summary"><div class="kicker">OFFLINE SNAPSHOT</div><h2><span id="balance">—</span> <small>TKAS</small></h2><p id="count"></p><div class="actions"><button class="primary" id="loadDraft">Open drafts</button><button id="snapshot">Import UTXOs</button></div><p class="fine">Select one or more unsigned files to review and sign individually.</p></div>
+<div class="card receive"><div class="row"><b>Receive · V2</b><button id="watch" class="plain">Export watch.json</button></div><div class="qrline"><canvas id="qr" aria-label="Testnet receiving address"></canvas><div><code id="address"></code><button id="copy" class="plain">Copy address</button></div></div><div class="fine" id="origin"></div></div></div>
+<div id="compose" class="card panel wide" hidden><h2>Prepare payment</h2><label for="utxos">Spend one UTXO</label><select id="utxos"></select><code id="outpoint"></code>
+<label for="to">Recipient</label><input id="to" placeholder="kaspatest:…" autocomplete="off" autocapitalize="none">
+<div class="fields"><div><label for="pay">Amount · TKAS</label><div class="row"><input id="pay" inputmode="decimal" placeholder="0.00" autocomplete="off"><button id="max" class="compact" aria-pressed="false">Max</button></div></div><div><label for="fee">Fee · TKAS</label><input id="fee" inputmode="decimal" autocomplete="off"></div></div>
+<p class="fine">Max spends this input minus the fee. Fee cap 0.25 TKAS.</p><button id="review" class="primary">Review payment</button></div>
+<!--fusion--><div class="actions transfer"><button id="toBalance" class="primary">Go online with public address</button><span class="fine">Switching modes locks this wallet.</span></div><!--/fusion--></section>
+<section id="check" class="card panel" hidden><div class="kicker" id="position">REVIEW PAYMENT</div><h2>Pay <span id="send"></span> TKAS</h2><p class="fine">Check the full address with the recipient. Anyone with the signed transaction can submit it.</p>
+<dl id="details"></dl><details><summary>Input and technical details</summary><dl id="technical"></dl></details>
+<div class="actions"><button id="sign" class="primary">Unlock to sign</button><button id="draft">Save draft</button><button id="back" class="plain">Back</button></div></section>
+<section id="result" hidden class="card panel"><div class="kicker">OFFLINE &nbsp; / &nbsp; SIGNED</div><h2>Signature verified</h2><p>Nothing has been broadcast. Save this transaction and open it in the online wallet.</p><dl id="receipt"></dl><div class="actions"><button id="rpcFile" class="primary">Save wRPC transaction</button><button id="vmFile">Save signed JSON</button><!--fusion--><button id="toOnline">Go online to broadcast</button><!--/fusion--><button id="finish" class="plain">Done</button></div></section>
+<div id="settings" class="lockSettings" hidden><label for="minutes">Auto-lock after</label><select id="minutes"><option value="1">1 minute</option><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select><span class="fine">of inactivity. Leaving the page locks it immediately.</span></div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+<footer><span>SLH Wallet v@@VERSION@@ · TN10 only · Unaudited</span><span id="security">Never use mainnet recovery words</span></footer></main>
+<dialog id="helpBox"><div class="row"><h2>Offline guide</h2><button id="closeHelp" class="compact">Close</button></div>
+<h3>Set up once</h3><p>Disconnect first. Use only a test backup. Create or restore, set a strong file password and save the encrypted wallet. Check the address and keep your recovery words and any BIP39 passphrase safe. Avoid cloud keyboards, clipboard sync and screenshots.</p>
+<h3>Receive and prepare</h3><p>Only share watch.json with the online wallet. Refresh the balance there and save a draft or UTXO snapshot. Public files do not prove that funds are spendable.</p>
+<h3>Unlock and sign</h3><p>Open your encrypted file locally. Unlock once, then review each payment and sign separately. Select multiple drafts at once to avoid reopening a mobile file picker. Never authorize conflicting payments.</p>
+<h3>Locking</h3><p>The signing worker closes on lock, timeout or backgrounding. A mobile file picker can also hide this page. Locking keeps your encrypted file in this tab. Close wallet to forget it. A compromised device can steal passwords or sign while unlocked.</p>
+<!--fusion--><p>Switching modes locks the wallet. The combined page keeps the encrypted file in memory for the next offline unlock. A single device cannot provide physical separation.</p><!--/fusion--></dialog>
+<script>@@JS@@</script></body></html>

@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.env*
+*.wallet.json
+watch.json
+utxos.json
+unsigned*.json
+signed*.json
+rpc-transaction*.json
+*.pem
+*.key
+*.zip
+/slh-wallet/slh-wallet*.html
+/slh-wallet/*.sha256

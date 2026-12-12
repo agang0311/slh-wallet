@@ -1,0 +1,87 @@
+// Generate V2 bytecode and public examples. No signing, verification or VM execution.
+import {execFileSync} from 'node:child_process';
+import {referenceTxId} from '../../base/src/transaction.js';
+import {TN10} from '../../base/src/networks.js';
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+
+const here = fileURLToPath(new URL('.',import.meta.url));
+const installed = resolve(here,'node_modules');
+const mods = existsSync(installed) ? installed : resolve(here,'../../references/slh-web/node_modules');
+const {build} = createRequire(import.meta.url)(join(mods,'esbuild'));
+const read = name => readFileSync(resolve(here,name),'utf8').replaceAll('\r\n','\n');
+const sample = name => readFileSync(resolve(here,'../wallet/fixtures/testnet-10-under1',name));
+const v2 = JSON.parse(execFileSync('python3',['-B',join(here,'template.py')],{encoding:'utf8'}));
+const pk = sample('pk.bin'), template = Buffer.from(v2.redeem,'hex');
+// Only the public seed and Merkle root literals are variable in scriptgen.verifier(pk).
+const slots = [];
+for (const half of [0,16]) {
+  const literal = pk.subarray(half,half+16);
+  for (let offset=template.indexOf(literal); offset!==-1; offset=template.indexOf(literal,offset+16)) {
+    slots.push([offset,half]); template.fill(0,offset,offset+16);
+  }
+}
+// Retain the published SLH signature as a standalone crypto known-answer vector.
+// The V2 transaction examples use the new address and never reuse a V1 signature.
+for (const example of v2.examples) {
+  const tx = JSON.parse(example.tx), [i] = tx.inputs;
+  example.txId = referenceTxId({...tx,lockTime:BigInt(tx.lockTime),gas:BigInt(tx.gas),storageMass:0n,
+    inputs:[{previousOutpoint:{transactionId:i.transactionId,index:i.index},signatureScript:'',sequence:BigInt(i.sequence),computeBudget:i.computeBudget}],
+    outputs:tx.outputs.map(o=>({value:BigInt(o.amount),scriptPublicKey:{version:0,script:o.spk.slice(4)}}))});
+}
+const fixture = {pk:pk.toString('hex'),digest:sample('digest.bin').toString('hex'),
+  sig:sample('signature.bin').toString('hex'),address:v2.address,examples:v2.examples};
+const modules = {
+  'wallet:template':{template:template.toString('base64'),slots,redeemBytes:template.length},
+  'wallet:vectors':{fixture},
+  'wallet:words':{words:read('../wallet/english.txt').trim().split('\n')}
+};
+async function bundle(entry,solo=false) {
+  const result = await build({absWorkingDir:here,entryPoints:[entry],bundle:true,write:false,charset:'utf8',
+    define:{__SOLO__:String(solo)},
+    platform:'browser',target:'es2022',format:'iife',nodePaths:[mods],legalComments:'inline',
+    plugins:[{name:'inline',setup(ctx) {
+      ctx.onResolve({filter:/^wallet:/},args=>({path:args.path,namespace:'local'}));
+      ctx.onLoad({filter:/.*/,namespace:'local'},args=>({contents:JSON.stringify(modules[args.path]),loader:'json'}));
+    }}]});
+  return result.outputFiles[0].text;
+}
+modules['wallet:worker'] = await bundle('signer.js');
+const version = JSON.parse(read('package.json')).version;
+const notices = ['@noble/ciphers/LICENSE','@noble/post-quantum/LICENSE','@noble/hashes/LICENSE','qr/LICENSE-MIT','qr/LICENSE']
+  .map(name => name+'\n'+read(join(mods,name))).concat(read('../../base/licenses/rusty-kaspa-ISC.txt')).join('\n');
+const css = read('styles.css');
+const onlineCss = css + '\n' + read('online.css');
+const hash = (s,enc='base64') => createHash('sha256').update(s).digest(enc);
+const nodes = [TN10.rest,...TN10.nodes].join(' ');
+const license = '/*\n'+notices.replaceAll('*/','* /')+'\n*/\n';
+const scriptOf = async (entry,solo=false) => (await bundle(entry,solo)).replace(/<\/script/gi,'<\\/script');
+const fill = (file,script,extra={}) => {
+  const styles = file === 'online.html' ? onlineCss : css;
+  const parts = {VERSION:version,CSS:styles,JS:script,JS_HASH:hash(script),CSS_HASH:hash(styles),NODES:nodes,HEADER:'',...extra};
+  return read(file).replace(/<!--fusion-->([\s\S]*?)<!--\/fusion-->/g,parts.HEADER ? '' : '$1')
+    .replace(/@@([A-Z_]+)@@/g,(_,key)=>parts[key]);
+};
+const cold = await scriptOf('app.js'), hot = await scriptOf('online.js');
+modules['wallet:pages'] = {cold:fill('page.html',cold),hot:fill('online.html',hot)};
+const shell = license+await scriptOf('shell.js');
+// srcdoc inherits the parent policy. Each child also has its own stricter meta policy.
+const html = fill('shell.html',shell,{SCRIPTS:[shell,cold,hot].map(s=>`'sha256-${hash(s)}'`).join(' '),ONLINE_CSS_HASH:hash(onlineCss)});
+function emit(name,content) {
+  const line = `${hash(content,'hex')}  ${name}\n`;
+  writeFileSync(resolve(here,'..',name),content);
+  writeFileSync(resolve(here,'..',name+'.sha256'),line);
+  process.stdout.write(line);
+  return line;
+}
+function header(label) {
+  return `<header><div class="wrap bar"><div class="brand">SLH Wallet<span>v${version}</span></div><b>${label}</b><span class="tag"><i></i> Testnet 10</span></div></header>`;
+}
+// Separate entry points, not the shell with one tab hidden.
+const offline = fill('page.html',license+await scriptOf('app.js',true),{HEADER:header('Offline')});
+const online = fill('online.html',license+await scriptOf('online.js',true),{HEADER:header('Online')});
+const manifest = emit('slh-wallet-cold.html',offline)+emit('slh-wallet-hot.html',online)+emit('slh-wallet.html',html);
+writeFileSync(resolve(here,'..','SHA256SUMS.txt'),manifest);

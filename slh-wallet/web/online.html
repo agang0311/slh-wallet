@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'none'; frame-src 'none'; connect-src @@NODES@@; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLH Wallet @@VERSION@@ · Online · Kaspa Testnet 10</title><style>@@CSS@@</style></head>
+<body class="online" spellcheck="false" translate="no">
+@@HEADER@@
+<div class="wrap tools row"><span class="fine">Online · Public files only</span><div class="actions"><button id="guide" class="plain">Help</button><button id="clear" class="compact">Clear session</button></div></div>
+<main class="wrap">
+<div id="notice" role="alert" hidden></div>
+<section class="card netbar"><div><label for="node">TN10 node</label><select id="node" autocomplete="off"></select></div><div class="fine" id="connection" role="status">Ready · Connects on request</div></section>
+<section class="split" id="welcome">
+<div class="card summary"><div class="kicker">TESTNET 10 &nbsp; / &nbsp; WATCH ONLY</div><h2>Check balance</h2><p>Open watch.json from your V2 offline wallet. Compare the full address before receiving funds.</p><button class="primary" id="importWatch">Open watch.json</button></div>
+<div class="card receive"><div class="kicker">TESTNET 10 &nbsp; / &nbsp; BROADCAST</div><h2>Send a signed payment</h2><p>Open rpc-transaction.json or signed.json. You can verify the transaction before submitting it.</p><button id="importSigned">Open signed transaction</button></div>
+</section>
+<section id="account" hidden>
+<div class="split"><div class="card summary"><div class="kicker">NODE BALANCE &nbsp; / &nbsp; TESTNET 10</div><h2><span id="balance">—</span> <small>TKAS</small></h2><p id="count">Refresh to load current UTXOs.</p>
+<div class="actions"><button class="primary" id="refresh">Refresh balance</button><button id="snapshot" hidden>Save UTXOs</button></div></div>
+<div class="card receive"><div class="row"><b>Watch only · V2</b><button id="copyAddress" class="compact">Copy address</button></div><code id="address"></code><div id="walletExplorer"></div><div class="actions"><button class="compact" id="loadSigned">Open signed transaction</button><button class="compact" id="watch">Export watch.json</button></div></div></div>
+<div class="card panel wide" id="compose" hidden><div class="kicker">PREPARE PAYMENT</div><label for="coins">Spend one UTXO</label><select id="coins"></select><code id="outpoint"></code><div id="sourceExplorer"></div>
+<label for="to">Recipient</label><input id="to" placeholder="kaspatest:…" autocomplete="off" autocapitalize="none">
+<div class="fields"><div><label for="pay">Amount · TKAS</label><div class="row"><input id="pay" inputmode="decimal" placeholder="0.00" autocomplete="off"><button id="max" class="compact" aria-pressed="false">Max</button></div></div><div><label for="fee">Fee · TKAS</label><input id="fee" inputmode="decimal" value="0.2" autocomplete="off"></div></div>
+<p class="fine">Max sends this input minus the fee. Any change returns to your wallet. The fee cap is 0.25 TKAS.</p>
+<button id="prepare" class="primary">Review draft</button><div id="draftBox" hidden><dl id="draftInfo"></dl><details><summary>Input and technical details</summary><dl id="draftInfoDetails"></dl></details><p class="fine">Open this draft with the offline signer.<!--fusion--> Disconnect before switching modes.<!--/fusion--></p><div class="actions"><!--fusion--><button class="primary" id="toCold">Go to offline signing</button><!--/fusion--><button class="primary" id="exportDraft">Save unsigned.json</button></div></div></div>
+<div id="broadcast" class="card panel wide" hidden><div class="kicker">SIGNED TRANSACTION &nbsp; / &nbsp; TESTNET 10</div><h2>Review before sending</h2><p id="verifyNote">Check the live input, fees and signature.</p>
+<div class="actions"><button class="primary" id="verify">Verify transaction</button><button id="discard" class="plain">Remove transaction</button></div>
+<div id="approval" hidden><dl id="paymentInfo"></dl><details><summary>Transaction ID, input and technical details</summary><dl id="paymentInfoDetails"></dl></details>
+<p class="fine">Check the full recipient address and amount. You cannot recall a broadcast.</p>
+<button id="send" class="primary" disabled>Confirm broadcast</button></div></div>
+</section>
+<section class="card panel wide" id="tracking"><div class="row"><h3>Transaction status</h3><button id="history" class="compact" hidden>Last 10</button></div>
+<div id="attempt" class="caution" hidden></div>
+<label for="txid">Transaction ID</label><div class="lookup"><input id="txid" placeholder="64 hex characters" maxlength="64" autocomplete="off" autocapitalize="none"><button id="lookup">Check status</button></div>
+<div id="txExplorer"></div>
+<p class="fine">Indexers can lag. Check the selected node for acceptance.</p>
+<div id="status" role="status" hidden><b id="state"></b><dl id="proof"></dl></div><div id="historyList"></div></section>
+<input id="file" type="file" accept="application/json,.json" hidden>
+<footer><span>SLH Wallet v@@VERSION@@ · TN10 only · Unaudited</span><span>Check acceptance after submission</span></footer>
+</main>
+<dialog id="help"><div class="row"><h2>Online guide</h2><button id="close" class="compact">Close</button></div>
+<h3>1. Prepare a payment</h3><p>Open watch.json, refresh the balance and choose an input. Enter the amount and recipient, then review the draft. Keep your encrypted file, password and recovery words offline.</p>
+<h3>2. Sign offline</h3><p>Transfer unsigned.json to the offline device. Check and sign there.<!--fusion--> You can also disconnect and switch to offline signing on this device. Switching modes cannot provide physical isolation.<!--/fusion--></p>
+<h3>3. Broadcast and track</h3><p>Open the signed JSON, verify the transaction, check the payment details and confirm once. If the result is unclear, look up the transaction ID before paying again.</p>
+<p>Links marked ↗ open tn10.kaspa.stream in another tab. Never enter recovery words on external pages.</p>
+<p>The node or history indexer sees your queries. Opening an explorer link shares the address, transaction ID or block hash with kaspa.stream.</p></dialog>
+<script>@@JS@@</script></body></html>

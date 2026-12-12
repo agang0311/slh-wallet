@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self' about:; worker-src blob:; connect-src @@NODES@@; script-src @@SCRIPTS@@; style-src 'sha256-@@CSS_HASH@@' 'sha256-@@ONLINE_CSS_HASH@@'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLH Wallet @@VERSION@@ · Kaspa Testnet 10</title><style>@@CSS@@</style></head>
+<body class="shell" translate="no"><header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M18 37V21C8 21 3 15 3 5c10 0 17 5 17 15C20 9 26 3 37 3c0 11-5 18-15 18v8c3-6 7-8 14-8-1 9-6 14-14 14v2z"/></svg>SLH Wallet<span>v@@VERSION@@</span></div>
+<nav aria-label="Wallet mode"><button id="cold" aria-pressed="true" disabled><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>Offline signing</button><button id="hot" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>Online wallet</button></nav>
+<span class="tag"><i></i> Testnet 10</span></div></header>
+<div id="frame"><p class="wrap">Open this local HTML file directly in a current browser.</p></div>
+<script>@@JS@@</script></body></html>
