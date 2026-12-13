@@ -43,7 +43,8 @@ export async function csp(frame, cold) {
   check(await frame.evaluate(async cold => {
     const directive = cold ? 'connect-src' : 'worker-src';
     const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
-    if (!policy.split(';').some(s => s.trim() === `${directive} 'none'`)) return false;
+    const rule = cold ? "connect-src 'none'" : 'worker-src blob:';
+    if (!policy.split(';').some(s => s.trim() === rule)) return false;
     const blocked = new Promise(resolve => {
       document.addEventListener('securitypolicyviolation', e => {
         if (e.effectiveDirective === directive && e.disposition === 'enforce') resolve(true);
@@ -53,9 +54,7 @@ export async function csp(frame, cold) {
     if (cold) {
       try { await fetch('https://probe.invalid/'); return false; } catch {}
     } else {
-      const url = URL.createObjectURL(new Blob(['close()'], {type:'text/javascript'}));
-      try { new Worker(url).onerror = event => event.preventDefault(); } catch {}
-      finally { URL.revokeObjectURL(url); }
+      try { new Worker('data:text/javascript,close()').onerror = event => event.preventDefault(); } catch {}
     }
     return blocked;
   }, cold));

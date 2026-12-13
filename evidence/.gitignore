@@ -2,3 +2,5 @@
 /source-*.tar.gz
 /supply/*/dist/
 /supply/candidate-v011/
+/supply/candidate-v012/
+/supply/candidate-v012-prereview/

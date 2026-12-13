@@ -1,0 +1,21 @@
+TAP version 13
+# Subtest: TN10 read-only · recorded funding output and V2 signature
+ok 1 - TN10 read-only · recorded funding output and V2 signature
+  ---
+  duration_ms: 10825.913637
+  type: 'test'
+  ...
+# 2026-12-13T02:04:21.085Z wss://vector-10.kaspa.green/kaspa/testnet-10/wrpc/json 07ad3f50b5ca9b5e62b520a271b0c8d705f3bded710e02325a361052049cd836:0 52171826f0cc3d21ffb46e0c7cab4af391f3e0a005135807039719426576f5c3
+# PASS · live read found no such unspent output
+# Observation 1 blocked · CHAIN_READ_CHANGED
+# Observation 2 blocked · CHAIN_READ_CHANGED
+# PASS · real Full evidence, simulated LIMIT, signature verified 9ff251faf0db635a4b9e00d2a6616769df213cf52ea136cad80bef32641beb58 at 2026-12-13T02:04:31.735Z
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11438.954267

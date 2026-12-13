@@ -1,0 +1,86 @@
+{
+  "browser": "153.0.8010.12",
+  "node": "v22.23.2",
+  "origin": "file:",
+  "offline": true,
+  "rpc": "synthetic",
+  "checks": [
+    {
+      "check": "permission denial, probe quota fault, explicit session mode, declined backup",
+      "status": "PASS",
+      "writes": 0
+    },
+    {
+      "check": "opaque sandbox denies IndexedDB and falls back to session",
+      "status": "PASS"
+    },
+    {
+      "check": "abort after put success, quota injection, synchronous cancellation after commit",
+      "status": "PASS",
+      "writes": 0
+    },
+    {
+      "check": "two tabs race conflicting TXIDs for one outpoint",
+      "status": "PASS",
+      "writes": 1
+    },
+    {
+      "check": "generation write failure rolls back precommit, probes and duplicate-only merges preserve export",
+      "status": "PASS",
+      "writes": 0
+    },
+    {
+      "check": "other tab updates an already exported row without changing count, stale continuation refused",
+      "status": "PASS"
+    },
+    {
+      "check": "precommit and final outcome independently invalidate cross-tab volume cursors",
+      "status": "PASS"
+    },
+    {
+      "check": "pending lease, stale observation, cross-tab replay grant isolation and single-use version CAS",
+      "status": "PASS"
+    },
+    {
+      "check": "post-ack quota fault, timeout and renderer crash during uncommitted success update, reopen and lease expiry",
+      "status": "PASS",
+      "automaticWrites": 0,
+      "clockAdvanceMs": 46000
+    },
+    {
+      "check": "late success cannot overwrite a newer attempt after simulated lease expiry",
+      "status": "PASS"
+    },
+    {
+      "check": "10,000 imports, keyset pagination, new payment",
+      "status": "PASS",
+      "unique": 10000,
+      "pages": 100,
+      "writes": 1,
+      "importMs": 1691,
+      "pageMs": 422,
+      "submitMs": 4
+    },
+    {
+      "check": "Full spend archive, active-first ordering, conflict retained, reactivation",
+      "status": "PASS"
+    },
+    {
+      "check": "independent DB volume round-trip, duplicate merge, hostile data and atomic conflict rejection",
+      "status": "PASS",
+      "parts": 21,
+      "records": 10001
+    },
+    {
+      "check": "volume quota failure on second put rolls back first put",
+      "status": "PASS"
+    },
+    {
+      "check": "corrupt record stops submission without automatic session fallback",
+      "status": "PASS",
+      "writes": 0
+    }
+  ],
+  "externalRequests": 0,
+  "status": "PASS"
+}

@@ -31,7 +31,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(str(WEB / 'v2-baseline.json'), self.files)
         for name in tests:
             self.assertEqual(self.files[name], (ROOT / name).read_bytes())
-        self.assertFalse(any('node_modules/' in n or n.startswith(('vm/', 'evidence/')) or
+        self.assertEqual({n for n in self.files if n.startswith('evidence/')}, set(candidate.FIXTURES))
+        self.assertFalse(any('node_modules/' in n or n.startswith('vm/') or
                              n.endswith(('.zip', '.wallet.json', SUMS)) for n in self.files))
 
     def test_project_license(self):
@@ -142,11 +143,12 @@ class ReleaseTests(unittest.TestCase):
             print('PASS synthetic pages, divergence blocked' if diverge else 'PASS synthetic pages, identical pair accepted')
 
     def test_packer(self):
-        # Only the two reviewed web modules are overlaid on the archived baseline.
+        # Supply the new worker's build inputs to the historical packer test.
+        # The archived online entry has no reference to the Worker constant.
         src = self.root / 'source'
         src.mkdir()
         subprocess.run(['tar', '-x', '-C', src], input=git('archive', '--format=tar', REV), check=True)
-        for name in ('pack.mjs', 'template-slots.mjs'):
+        for name in ('pack.mjs', 'template-slots.mjs', 'coins-worker.js', 'coins.js', 'policy.js'):
             data = self.files[str(WEB / name)]
             (src / WEB / name).write_bytes(data)
             print(name, digest(data))

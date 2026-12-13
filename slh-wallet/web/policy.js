@@ -49,10 +49,16 @@ export function minimumInput(fee,kind='p2pk') {
 export function classify(rows,fee) {
   check(rows.length<=MAX_COINS,'LIMIT');
   const totals={balance:0n,available:0n,limited:0n,excluded:0n,excludedCount:0,limitedCount:0,availableCount:0};
+  // The fixed P2SH input and P2PK output both have plurality one. Apply the
+  // two integer floors separately, as storageMass does. Avoid decoding both
+  // scripts for every row on each fee edit. Drafts still use full quoteMass.
+  const C=TOCCATA_V210.storageParameter;
+  const relay=fee>=maxShape().relayFloor && fee<=FEE_CAP;
+  const spendable=v=>relay && v>fee && C/(v-fee)-C/v<=TOCCATA_V210.storageLimit;
   for (const c of rows) {
     const value=parseSompi(c.amount);
     check(value>0n && value<=MAX_SOMPI,'AMOUNT');
-    const category=c.isCoinbase || c.covenantId!=null?'excluded':canSpendMax(value,fee)?'available':'limited';
+    const category=c.isCoinbase || c.covenantId!=null?'excluded':spendable(value)?'available':'limited';
     totals[category]+=value; totals[category+'Count']++; totals.balance+=value;
     check(totals.balance<=MAX_SOMPI,'AMOUNT');
   }

@@ -1,0 +1,17 @@
+2026-12-13T01:56:44+00:00
+root=/root/kaspa/references/slh-wallet-release-0.1.0
+HEAD=2f6c0ba9db6e8e14975b32ac98d4e9c9b98e4c94
+net:[4026532840]
+[(1, 'lo')]
+input changes vs HEAD before run (tracked source and fixtures)
+cd vm (from root), python3 -B bound.py > ../evidence/n23/vm/bounds.jsonl
+2026-12-13T01:56:44+00:00
+bound.py exit=0
+2026-12-13T01:56:45+00:00
+cd vm (from root), python3 -B test_vm.py > ../evidence/n23/vm/tests.jsonl
+2026-12-13T01:56:45+00:00
+test_vm.py exit=0
+2026-12-13T01:57:02+00:00
+slh-wallet/web/package-lock.json: FAILED
+slh-wallet/web/package.json: FAILED
+sha256sum: WARNING: 2 computed checksums did NOT match

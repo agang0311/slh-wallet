@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: shared validator checks excluded and non-target rows and keeps exact totals
+ok 1 - shared validator checks excluded and non-target rows and keeps exact totals
+  ---
+  duration_ms: 2.262982
+  type: 'test'
+  ...
+# Subtest: recorded V2 signed file and RPC verify independently with live or historical output
+ok 2 - recorded V2 signed file and RPC verify independently with live or historical output
+  ---
+  duration_ms: 1170.754567
+  type: 'test'
+  ...
+# Subtest: manual selection checks Full even with live UTXO, ignores supplied claims, and can reproduce the draft
+ok 3 - manual selection checks Full even with live UTXO, ignores supplied claims, and can reproduce the draft
+  ---
+  duration_ms: 180.87196
+  type: 'test'
+  ...
+# Subtest: live missing, mismatch, ineligible and malformed data all block both paths
+ok 4 - live missing, mismatch, ineligible and malformed data all block both paths
+  ---
+  duration_ms: 120.248821
+  type: 'test'
+  ...
+# Subtest: only a specific missing index or capacity error allows the Full fallback
+ok 5 - only a specific missing index or capacity error allows the Full fallback
+  ---
+  duration_ms: 372.618618
+  type: 'test'
+  ...
+# Subtest: mandatory eligibility and exact Full txid, including omitted fields, coinbase and covenant binding
+ok 6 - mandatory eligibility and exact Full txid, including omitted fields, coinbase and covenant binding
+  ---
+  duration_ms: 128.4723
+  type: 'test'
+  ...
+# Subtest: REST provides only a locator. Explicit hash disables REST and is never silently replaced
+ok 7 - REST provides only a locator. Explicit hash disables REST and is never silently replaced
+  ---
+  duration_ms: 70.621011
+  type: 'test'
+  ...
+# Subtest: advanced path rejects altered signatures, transaction structure and imported qualification claims
+ok 8 - advanced path rejects altered signatures, transaction structure and imported qualification claims
+  ---
+  duration_ms: 937.113536
+  type: 'test'
+  ...
+# Subtest: replay needs a complete, well-formed cursor scan and exact pool miss
+ok 9 - replay needs a complete, well-formed cursor scan and exact pool miss
+  ---
+  duration_ms: 3.844339
+  type: 'test'
+  ...
+# Subtest: replay checks historical acceptance and ID or REST hints against Full records
+ok 10 - replay checks historical acceptance and ID or REST hints against Full records
+  ---
+  duration_ms: 2.237227
+  type: 'test'
+  ...
+# Subtest: 8 MiB overflow only closes the isolated read. Identity failures on either connection stop review
+ok 11 - 8 MiB overflow only closes the isolated read. Identity failures on either connection stop review
+  ---
+  duration_ms: 285.322602
+  type: 'test'
+  ...
+# Subtest: TN10 read-only · recorded funding output and V2 signature
+not ok 12 - TN10 read-only · recorded funding output and V2 signature
+  ---
+  duration_ms: 5196.170159
+  type: 'test'
+  location: '/root/kaspa/references/slh-wallet-release-0.1.0/slh-wallet/web/prevout.test.mjs:275:36'
+  failureType: 'testCodeFailure'
+  error: 'PREVOUT'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    historical (file:///root/kaspa/references/slh-wallet-release-0.1.0/slh-wallet/web/prevout.js:82:11)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async reviewSigned (file:///root/kaspa/references/slh-wallet-release-0.1.0/slh-wallet/web/prevout.js:112:27)
+    async withNode (file:///root/kaspa/references/slh-wallet-release-0.1.0/slh-wallet/web/network.js:41:23)
+    async TestContext.<anonymous> (file:///root/kaspa/references/slh-wallet-release-0.1.0/slh-wallet/web/prevout.test.mjs:285:16)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# 2026-12-13T02:03:38.540Z wss://vector-10.kaspa.green/kaspa/testnet-10/wrpc/json 07ad3f50b5ca9b5e62b520a271b0c8d705f3bded710e02325a361052049cd836:0 52171826f0cc3d21ffb46e0c7cab4af391f3e0a005135807039719426576f5c3
+# PASS · live read found no such unspent output
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9049.245384

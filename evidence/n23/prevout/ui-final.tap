@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: pre-submit failure, spent input or changed witness makes no attempt
+ok 1 - pre-submit failure, spent input or changed witness makes no attempt
+  ---
+  duration_ms: 22.236122
+  type: 'test'
+  ...
+# Subtest: import after restart requires an exact file, explicit consent and fresh status twice
+ok 2 - import after restart requires an exact file, explicit consent and fresh status twice
+  ---
+  duration_ms: 14.179691
+  type: 'test'
+  ...
+# Subtest: a pending, accepted, unavailable or ambiguous status between review and send blocks replay
+ok 3 - a pending, accepted, unavailable or ambiguous status between review and send blocks replay
+  ---
+  duration_ms: 18.75803
+  type: 'test'
+  ...
+# Subtest: a new lookup or node change revokes replay approval, and a missing input blocks the final write
+ok 4 - a new lookup or node change revokes replay approval, and a missing input blocks the final write
+  ---
+  duration_ms: 29.63359
+  type: 'test'
+  ...
+# Subtest: manual lookup updates acceptance, warns on loss and never sends a replacement
+ok 5 - manual lookup updates acceptance, warns on loss and never sends a replacement
+  ---
+  duration_ms: 4.940897
+  type: 'test'
+  ...
+# Subtest: known pending and accepted status block first submission even without journal history
+ok 6 - known pending and accepted status block first submission even without journal history
+  ---
+  duration_ms: 6.145858
+  type: 'test'
+  ...
+# Subtest: node switch cannot turn missing into advanced approval, and an observed reorg cancels send
+ok 7 - node switch cannot turn missing into advanced approval, and an observed reorg cancels send
+  ---
+  duration_ms: 3.359796
+  type: 'test'
+  ...
+# Subtest: restored claims cannot overwrite a locally known acceptance, including on a node switch
+ok 8 - restored claims cannot overwrite a locally known acceptance, including on a node switch
+  ---
+  duration_ms: 6.375257
+  type: 'test'
+  ...
+# Subtest: session consent and separate advanced approval are both mandatory
+ok 9 - session consent and separate advanced approval are both mandatory
+  ---
+  duration_ms: 3.513614
+  type: 'test'
+  ...
+# Subtest: advanced authorization does not survive hidden, cancel, changed evidence or missing input
+ok 10 - advanced authorization does not survive hidden, cancel, changed evidence or missing input
+  ---
+  duration_ms: 12.319256
+  type: 'test'
+  ...
+# Subtest: shell preserves journal only for hot reentry and never forwards the offline envelope
+ok 11 - shell preserves journal only for hot reentry and never forwards the offline envelope
+  ---
+  duration_ms: 6.966275
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 305.666681

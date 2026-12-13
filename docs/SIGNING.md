@@ -11,7 +11,7 @@ A SHA-256 comparison detects differences from the manifest you use. Anyone able 
 Use an independently reviewed copy of `tools/release/` and Python 3.10 or newer. Work from the source repository root. Set `DIST` to a clean directory containing exactly the three HTML files, `slh-wallet-tn10.zip` and `SHA256SUMS.txt`.
 
 ```sh
-DIST=evidence/supply/candidate-v011/dist
+DIST=evidence/supply/candidate-v012/dist
 python3 -B tools/release/verify.py "$DIST" --checksums-only
 (cd "$DIST" && sha256sum --strict --check SHA256SUMS.txt)
 ```

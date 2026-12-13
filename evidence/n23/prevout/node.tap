@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: restore anchors a new scan before funding even when live verification works
+ok 1 - restore anchors a new scan before funding even when live verification works
+  ---
+  duration_ms: 238.472542
+  type: 'test'
+  ...
+# Subtest: shared validator checks excluded and non-target rows and keeps exact totals
+ok 2 - shared validator checks excluded and non-target rows and keeps exact totals
+  ---
+  duration_ms: 1.193064
+  type: 'test'
+  ...
+# Subtest: recorded V2 signed file and RPC verify independently with live or historical output
+ok 3 - recorded V2 signed file and RPC verify independently with live or historical output
+  ---
+  duration_ms: 1976.218845
+  type: 'test'
+  ...
+# Subtest: manual selection checks Full even with live UTXO, ignores supplied claims, and can reproduce the draft
+ok 4 - manual selection checks Full even with live UTXO, ignores supplied claims, and can reproduce the draft
+  ---
+  duration_ms: 202.898616
+  type: 'test'
+  ...
+# Subtest: live missing, mismatch, ineligible and malformed data all block both paths
+ok 5 - live missing, mismatch, ineligible and malformed data all block both paths
+  ---
+  duration_ms: 157.531524
+  type: 'test'
+  ...
+# Subtest: only a specific missing index or capacity error allows the Full fallback
+ok 6 - only a specific missing index or capacity error allows the Full fallback
+  ---
+  duration_ms: 419.561455
+  type: 'test'
+  ...
+# Subtest: mandatory eligibility and exact Full txid, including omitted fields, coinbase and covenant binding
+ok 7 - mandatory eligibility and exact Full txid, including omitted fields, coinbase and covenant binding
+  ---
+  duration_ms: 144.216068
+  type: 'test'
+  ...
+# Subtest: REST provides only a locator. Explicit hash disables REST and is never silently replaced
+ok 8 - REST provides only a locator. Explicit hash disables REST and is never silently replaced
+  ---
+  duration_ms: 87.791648
+  type: 'test'
+  ...
+# Subtest: advanced path rejects altered signatures, transaction structure and imported qualification claims
+ok 9 - advanced path rejects altered signatures, transaction structure and imported qualification claims
+  ---
+  duration_ms: 1190.475112
+  type: 'test'
+  ...
+# Subtest: replay needs a complete, well-formed cursor scan and exact pool miss
+ok 10 - replay needs a complete, well-formed cursor scan and exact pool miss
+  ---
+  duration_ms: 4.140141
+  type: 'test'
+  ...
+# Subtest: one fence pins the sink before scanning, stops at coverage on a moving chain and rejects an early empty page
+ok 11 - one fence pins the sink before scanning, stops at coverage on a moving chain and rejects an early empty page
+  ---
+  duration_ms: 0.647888
+  type: 'test'
+  ...
+# Subtest: replay checks historical acceptance and ID or REST hints against Full records
+ok 12 - replay checks historical acceptance and ID or REST hints against Full records
+  ---
+  duration_ms: 3.212918
+  type: 'test'
+  ...
+# Subtest: synchronous guardChain pins the first successful revision, detects later reorgs, cancellation and closure
+ok 13 - synchronous guardChain pins the first successful revision, detects later reorgs, cancellation and closure
+  ---
+  duration_ms: 2.996767
+  type: 'test'
+  ...
+# Subtest: 8 MiB overflow only closes the isolated read. Identity failures on either connection stop review
+ok 14 - 8 MiB overflow only closes the isolated read. Identity failures on either connection stop review
+  ---
+  duration_ms: 459.441137
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5176.623042

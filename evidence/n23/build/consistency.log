@@ -1,0 +1,14 @@
+PASS SHA-256, ZIP and 20 documents. Publisher authentication BLOCKED (unsigned).
+PASS rejected one-bit change in SHA256SUMS.txt
+PASS rejected one-bit change in slh-wallet-cold.html
+PASS rejected one-bit change in slh-wallet-hot.html
+PASS rejected one-bit change in slh-wallet-tn10.zip
+PASS rejected one-bit change in slh-wallet.html
+PASS MIT archive license and third-party notices
+PASS desktop, journal, Combined and address limits on desktop and Moto
+PASS Moto content URI, synthetic journal, native vault cycle and simulated RPC
+PASS vm/tests 144 records
+PASS vm/current/tests 144 records
+PASS browser/exports 6 records
+PASS TN10 read-only. This check excludes live payments and publisher authentication.
+PASS unsigned candidate consistency. Manifest SHA-256 39a3331f9ecb83295c98c54f0fe41e1c3d98399df62b49c1483385beed7c00fe

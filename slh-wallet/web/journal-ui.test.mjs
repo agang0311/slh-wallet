@@ -13,12 +13,12 @@ async function bundle(entry) {
     platform:'browser',target:'es2022',define:{__SOLO__:'false'},plugins:[{name:'simulation',setup(ctx){
       ctx.onResolve({filter:/^wallet:/},args=>({path:args.path,namespace:'mock'}));
       ctx.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:'module.exports={};'}));
-      ctx.onLoad({filter:/\/bridge\.js$/},()=>({contents:`
-        export function requirePage() {}
+      ctx.onLoad({filter:/\/bridge\.js$/},()=>({contents:`import {RpcError} from '../../base/src/rpc.js';
+        export function requirePage() { sim.RpcError=RpcError; }
         export function bridge(mode,enter,leave) {
           Object.assign(sim,{enter,leave}); return {lock(){},forget(){},change(){}};
         }`}));
-      ctx.onResolve({filter:/^\.\/(network|inspect|payment)\.js$/},args=>({path:args.path,namespace:'sim'}));
+      ctx.onResolve({filter:/^\.\/(network|inspect|payment|prevout|coin-sync)\.js$/},args=>({path:args.path,namespace:'sim'}));
       ctx.onLoad({filter:/.*/,namespace:'sim'},()=>({contents:'module.exports=sim;'}));
     }}]});
   return outputFiles[0].text;
@@ -42,7 +42,8 @@ function page() {
   const sim={nodes:['wss://node.invalid'],targets:[],statuses:[],writes:[],reply:{pending:false},txid:id,signature:'synthetic',
     async withNode(url,signal,action,write){
       if(sim.down) throw new Error('NODE_DISCONNECTED');
-      return action({async call(method,params){
+      return action({guardChain(){if(sim.reorg)throw Error('CHAIN_READ_CHANGED');},async call(method,params){
+        if(method==='getMempoolEntry') throw new sim.RpcError(method,`Transaction ${id} not found`);
         if(method==='getSink') return {sink:cursor};
         sim.writes.push({method,params,write});
         if(sim.timeout) throw new Error('RPC_TIMEOUT');
@@ -50,25 +51,23 @@ function page() {
       }});
     },
     async status(rpc,txid,at){sim.statuses.push({txid,at}); return sim.reply;},
-    async fetchCoins(rpc,w,target){
-      sim.targets.push(plain(target));
-      return {coins:sim.spent?[]:[op],balance:123n,count:777};
-    },
-    identify(){return watch;}, readWatch(){return watch;},
-    async inspect(raw,w,coins){
-      if(!coins.length) throw new Error('SPENT');
-      return {p:{txId:sim.txid,digest:cursor,tx:{inputs:[op],outputs:[{}]},mass:{},recipient:watch.address,
+    async reviewSigned(rpc,raw,w,{restore}){
+      sim.targets.push(plain(op));
+      if(sim.spent) throw new Error('SPENT');
+      if(sim.failure) throw new Error(sim.failure);
+      return {anchor:restore?'e'.repeat(64):undefined,advanced:!!sim.advanced,accepting:sim.advanced?cursor:null,observedAt:new Date().toISOString(),p:{txId:sim.txid,digest:cursor,tx:{inputs:[op],outputs:[{}]},mass:{},recipient:watch.address,
         pay:1n,cost:1n,total:2n,change:0n},rpc:{inputs:[{previousOutpoint:op,signatureScript:sim.signature}]}};
-    }};
-  const document={hidden:false,getElementById:get,querySelectorAll:()=>[...elements.values()],createElement:element};
+    },identify(){return watch;}, readWatch(){return watch;}};
+  const document={hidden:false,addEventListener(k,f){sim[k]=f;},getElementById:get,querySelectorAll:()=>[...elements.values()],createElement:element};
   function Option(text,value){this.text=text; this.value=value;}
   class LocalURL extends URL {
     static createObjectURL(blob) {sim.download=blob; return 'blob:simulation';}
     static revokeObjectURL() {}
   }
-  runInNewContext(online,{sim,document,Option,URL:LocalURL,Blob,setTimeout:fn=>fn(),TextEncoder,TextDecoder,AbortController,structuredClone,
+  runInNewContext(online,{sim,document,Option,URL:LocalURL,Blob,crypto,setTimeout:()=>1,clearTimeout(){},performance,TextEncoder,TextDecoder,AbortController,structuredClone,
     window:{scrollTo(){},addEventListener(){}}});
-  const click=async name=>get(name).onclick();
+  const accept=()=>{get('sessionConsent').checked=true; get('sessionConsent').onchange();};
+  const click=async name=>{await get(name).onclick(); if(name==='verify' && !get('approval').hidden && !sim.decline) accept();};
   const consent=()=>{get('replayConsent').checked=true; get('replayConsent').onchange();};
   async function open(button,text){
     await click(button);
@@ -80,7 +79,7 @@ function page() {
 }
 async function attempt() {
   const ui=page();
-  ui.sim.enter({signed}); ui.sim.timeout=true;
+  await ui.sim.enter({signed}); ui.sim.timeout=true;
   await ui.click('verify');
   assert.equal(ui.get('send').disabled,false,ui.get('notice').textContent);
   assert.equal(ui.get('balance').textContent,'—');
@@ -93,7 +92,7 @@ async function attempt() {
 }
 test('pre-submit failure, spent input or changed witness makes no attempt',async()=>{
   for(const failure of [{down:true},{spent:true},{signature:'changed'}]) {
-    const {sim,click,get}=page(); sim.enter({signed}); await click('verify');
+    const {sim,click,get}=page(); await sim.enter({signed}); await click('verify');
     assert.equal(get('send').disabled,false); Object.assign(sim,failure);
     await click('send'); assert.match(get('verifyNote').textContent,/Not submitted/);
     assert.equal(sim.writes.length,0); assert.equal(get('send').disabled,true);
@@ -104,9 +103,9 @@ test('import after restart requires an exact file, explicit consent and fresh st
   const first=await attempt(); await first.click('clear');
   await first.click('exportJournal');
   const file=await first.sim.download.text();
-  assert.deepEqual(JSON.parse(file),plain(first.sim.leave().journal));
+  assert.deepEqual(JSON.parse(file).records,plain(first.sim.leave().journal.records));
   assert.doesNotMatch(file,/synthetic/);
-  const {get,sim,click,consent,open}=page(); sim.enter(null);
+  const {get,sim,click,consent,open}=page(); await sim.enter(null);
   await open('importSigned',signed); await click('verify');
   assert.equal(get('send').disabled,false);
   await open('importJournal',file);
@@ -117,7 +116,7 @@ test('import after restart requires an exact file, explicit consent and fresh st
   assert.match(get('send').textContent,/rebroadcast/); assert.equal(get('send').disabled,true);
   await click('send'); assert.equal(sim.writes.length,0);
   consent(); assert.equal(get('send').disabled,false); await click('send');
-  assert.deepEqual(sim.statuses,[{txid:id,at:cursor},{txid:id,at:cursor}]);
+  assert.deepEqual(sim.statuses,[{txid:id,at:'e'.repeat(64)},{txid:id,at:'e'.repeat(64)}]);
   assert.deepEqual(sim.targets.slice(-2),[op,op]);
   assert.equal(sim.writes.length,1); assert.equal(get('replayConsent').checked,false);
   assert.equal(sim.leave().journal.records[0].status,'submitted');
@@ -125,7 +124,7 @@ test('import after restart requires an exact file, explicit consent and fresh st
 test('a pending, accepted, unavailable or ambiguous status between review and send blocks replay',async()=>{
   const journal=(await attempt()).sim.leave().journal;
   for(const reply of [{pending:true},{hit:{txid:id,accepting:cursor}},{label:'Indexer hint'},null]) {
-    const {get,sim,click,consent}=page(); sim.enter({signed,journal});
+    const {get,sim,click,consent}=page(); await sim.enter({signed,journal});
     await click('verify'); consent(); assert.equal(get('send').disabled,false);
     sim.reply=reply; sim.down=reply===null; await click('send');
     assert.equal(sim.writes.length,0); assert.equal(get('send').disabled,true);
@@ -134,7 +133,7 @@ test('a pending, accepted, unavailable or ambiguous status between review and se
 });
 test('a new lookup or node change revokes replay approval, and a missing input blocks the final write',async()=>{
   const journal=(await attempt()).sim.leave().journal;
-  const {get,sim,click,consent}=page(); sim.enter({signed,journal});
+  const {get,sim,click,consent}=page(); await sim.enter({signed,journal});
   for(const revoke of [()=>click('checkRecord'),()=>get('node').onchange(),()=>{sim.spent=true; return click('send');}]) {
     await click('verify'); consent(); assert.equal(get('send').disabled,false);
     await revoke(); assert.equal(get('send').disabled,true); assert.equal(get('replayConsent').checked,false);
@@ -150,6 +149,48 @@ test('manual lookup updates acceptance, warns on loss and never sends a replacem
   sim.down=true; await click('lookup'); assert.equal(get('status').hidden,true);
   assert.equal(sim.writes.length,1); assert.equal(sim.leave().journal.records[0].status,'unavailable');
 });
+test('known pending and accepted status block first submission even without journal history',async()=>{
+  for(const reply of [{pending:true},{hit:{txid:id,accepting:cursor,confirmations:1n,acceptingDaa:1n}}]){
+    const {get,sim,click}=page();await sim.enter({signed});get('txid').value=id;sim.reply=reply;
+    await click('lookup');await click('verify');assert.equal(get('send').disabled,true);assert.equal(sim.writes.length,0);
+  }
+});
+test('node switch cannot turn missing into advanced approval, and an observed reorg cancels send',async()=>{
+  const {get,sim,click}=page();await sim.enter({signed});sim.spent=true;await click('verify');
+  get('node').onchange();sim.spent=false;sim.advanced=true;await click('verify');
+  assert.match(get('notice').textContent,/previous check/);assert.equal(get('send').disabled,true);
+  sim.advanced=false;await click('verify');assert.equal(get('send').disabled,false);
+  sim.reorg=true;await click('send');assert.equal(sim.writes.length,0);
+});
+test('restored claims cannot overwrite a locally known acceptance, including on a node switch',async()=>{
+  const journal=(await attempt()).sim.leave().journal;
+  const {sim,click,get,open}=page();await sim.enter({signed});get('txid').value=id;
+  sim.reply={hit:{txid:id,accepting:cursor,confirmations:1n,acceptingDaa:1n}};await click('lookup');
+  await open('importJournal',JSON.stringify(journal));get('node').onchange();sim.reply={pending:false};
+  await click('verify');assert.equal(get('send').disabled,true);assert.match(get('notice').textContent,/acceptance/);
+  assert.equal(sim.writes.length,0);
+});
+test('session consent and separate advanced approval are both mandatory',async()=>{
+  const {sim,get,click}=page(); sim.decline=true; sim.advanced=true;
+  await sim.enter({signed}); await click('verify');
+  assert.equal(get('send').disabled,true);
+  assert.match(get('verifyNote').textContent,/current UTXO availability not verified/);
+  get('advancedConsent').checked=true; get('advancedConsent').onchange();
+  assert.equal(get('send').disabled,true);
+  await click('send'); assert.equal(sim.writes.length,0);
+  get('sessionConsent').checked=true; get('sessionConsent').onchange();
+  assert.equal(get('send').disabled,false); await click('send');
+  assert.equal(sim.writes.length,1);
+  assert.equal(JSON.parse(await sim.download.text()).records[0].status,'unknown');
+});
+test('advanced authorization does not survive hidden, cancel, changed evidence or missing input',async()=>{
+  for (const revoke of [async ui=>ui.sim.visibilitychange(),ui=>ui.click('cancelReview'),ui=>{ui.sim.advanced=false;},ui=>{ui.sim.spent=true;}]) {
+    const ui=page(); ui.sim.advanced=true; await ui.sim.enter({signed}); await ui.click('verify');
+    ui.get('advancedConsent').checked=true; ui.get('advancedConsent').onchange();
+    assert.equal(ui.get('send').disabled,false);
+    await revoke(ui); await ui.click('send'); assert.equal(ui.sim.writes.length,0);
+  }
+});
 test('shell preserves journal only for hot reentry and never forwards the offline envelope',async()=>{
   const journal=(await attempt()).sim.leave().journal;
   let frame, received;
@@ -158,7 +199,7 @@ test('shell preserves journal only for hot reentry and never forwards the offlin
   const document={getElementById:id=>controls[id],createElement:()=>{
     frame=element('iframe'); frame.contentWindow={postMessage:m=>{received=m.data;}}; return frame;
   }};
-  runInNewContext(shell,{document,window:{addEventListener},addEventListener,TextEncoder});
+  runInNewContext(shell,{sim:{},document,window:{addEventListener},addEventListener,TextEncoder});
   const send=(mode,event,data)=>listeners.message({source:frame.contentWindow,data:{mode,event,data,locked:false}});
   const enter=mode=>{send(mode,'ready'); send(mode,'lock'); return received;};
   const offline={file:'encrypted-sentinel'};
@@ -168,7 +209,7 @@ test('shell preserves journal only for hot reentry and never forwards the offlin
   assert.deepEqual(plain(enter('cold')),{watch,offline});
   send('cold','switch',{offline,signed,journal:null});
   const back=enter('hot'); assert.deepEqual(plain(back),{signed,journal:plain(journal)});
-  const {sim,get,click}=page(); sim.enter(back); await click('verify');
+  const {sim,get,click}=page(); await sim.enter(back); await click('verify');
   assert.equal(get('send').disabled,true); assert.match(get('send').textContent,/rebroadcast/);
   const handoff=sim.leave(); assert.doesNotMatch(JSON.stringify(handoff),/synthetic|signatureScript/);
 });

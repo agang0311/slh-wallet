@@ -9,16 +9,18 @@ export {check,click,download,pick,wait,text,csp};
 process.umask(0o077);
 for(const name of ['DEBUG','PWDEBUG','PLAYWRIGHT_DEBUG_LOG','DEBUG_FILE'])delete process.env[name];
 const {chromium}=createRequire(import.meta.url)(process.env.SLH_PLAYWRIGHT || 'playwright');
-export const scratch=process.env.SLH_TEST_DIR, reports=resolve('evidence/followup');
-check(/^\/dev\/shm\/slh-v011-[a-zA-Z0-9]+$/.test(scratch)&&realpathSync(scratch)===scratch);
+export const scratch=process.env.SLH_TEST_DIR;
+const n23=scratch?.startsWith('/dev/shm/slh-v012-');
+export const reports=resolve(n23?'evidence/n23/tn10':'evidence/followup');
+check(/^\/dev\/shm\/slh-v01[12]-[a-zA-Z0-9]+$/.test(scratch)&&realpathSync(scratch)===scratch);
 const s=statSync(scratch);check(s.isDirectory()&&s.uid===process.getuid()&&!(s.mode&0o077));
 export const read=name=>readFileSync(join(scratch,name));
 export const save=(name,data)=>writeFileSync(join(scratch,name),data,{flag:'wx',mode:0o600});
 export const sha=data=>createHash('sha256').update(data).digest('hex');
-export const pins={cold:'3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953',hot:'f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f'};
+export const pins=n23?{cold:'9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d',hot:'b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea'}:{cold:'3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953',hot:'f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f'};
 export const now=()=>new Date().toISOString();
 export async function launch(mode){
- const file=resolve('evidence/supply/candidate-v011/dist/slh-wallet-'+mode+'.html');check(sha(readFileSync(file))===pins[mode]);
+ const file=resolve(n23?'evidence/supply/candidate-v012/dist':'evidence/supply/candidate-v011/dist','slh-wallet-'+mode+'.html');check(sha(readFileSync(file))===pins[mode]);
  const cold=mode==='cold';check(cold||mode==='hot');
  return {url:pathToFileURL(file).href,browser:await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,downloadsPath:scratch,
  env:{HOME:scratch,TMPDIR:scratch,PATH:'/usr/bin:/bin',LANG:'C.UTF-8'},
@@ -51,7 +53,7 @@ export async function create(){
   check(watch.network==='testnet-10'&&watch.contract==='slh-pay-v2'&&watch.address===await text(p,'address')&&watch.pk===JSON.parse(vault).pk);
   save('test.vault',vault);save('unlock',pw);save('public.json',raw);await p.page().context().close();
   stage='reopen';const fresh=await reopen(b);await click(fresh,'lockNow');check(await text(fresh,'lockState')==='Locked');await fresh.page().context().close();
-  const report={time:now(),browser:b.browser.version(),html:pins.cold,network:watch.network,address:watch.address,spk:watch.spk,createdSavedClosedReopenedLocked:true};
+  const report={time:now(),browser:b.browser.version(),html:pins.cold,network:watch.network,address:watch.address,spk:watch.spk,...(n23?{pk:watch.pk}:{}),createdSavedClosedReopenedLocked:true};
   writeFileSync(join(reports,'identity.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(report.address);
  }catch{console.error('FAIL',stage);process.exitCode=1;}finally{await b.browser.close();}
 }

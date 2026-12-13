@@ -1,0 +1,232 @@
+TAP version 13
+# Subtest: asynchronous frame parser preserves notification order and response ids
+ok 1 - asynchronous frame parser preserves notification order and response ids
+  ---
+  duration_ms: 6.820884
+  type: 'test'
+  ...
+# Subtest: exclusive single-call parser preserves errors, prior default and subsequent synchronous reads
+ok 2 - exclusive single-call parser preserves errors, prior default and subsequent synchronous reads
+  ---
+  duration_ms: 2.97955
+  type: 'test'
+  ...
+# Subtest: closed epoch, asynchronous rejection and mismatched ids cannot complete another call
+ok 3 - closed epoch, asynchronous rejection and mismatched ids cannot complete another call
+  ---
+  duration_ms: 1.778502
+  type: 'test'
+  ...
+# Subtest: parser cancellation and timeout discard late notifications
+ok 4 - parser cancellation and timeout discard late notifications
+  ---
+  duration_ms: 52.543316
+  type: 'test'
+  ...
+# Subtest: a simultaneous result and error cannot prove rejection or an exact mempool miss
+ok 5 - a simultaneous result and error cannot prove rejection or an exact mempool miss
+  ---
+  duration_ms: 3.18182
+  type: 'test'
+  ...
+# Subtest: address frames above the general 64 MiB ceiling still report LIMIT
+ok 6 - address frames above the general 64 MiB ceiling still report LIMIT
+  ---
+  duration_ms: 2.621469
+  type: 'test'
+  ...
+# Subtest: oversize, binary, count and aggregate queue overflow reject before decoding
+ok 7 - oversize, binary, count and aggregate queue overflow reject before decoding
+  ---
+  duration_ms: 1.744809
+  type: 'test'
+  ...
+# Subtest: 10,000 rows, target extraction, lossless amounts and fresh independent P0 read
+ok 8 - 10,000 rows, target extraction, lossless amounts and fresh independent P0 read
+  ---
+  duration_ms: 772.669958
+  type: 'test'
+  ...
+# Subtest: live target does not skip invalid siblings, duplicate keys, depth, node, byte or count limits
+ok 9 - live target does not skip invalid siblings, duplicate keys, depth, node, byte or count limits
+  ---
+  duration_ms: 395.647981
+  type: 'test'
+  ...
+# Subtest: P0 classifies worker LIMIT only as unavailable and keeps action socket open
+ok 10 - P0 classifies worker LIMIT only as unavailable and keeps action socket open
+  ---
+  duration_ms: 130.988236
+  type: 'test'
+  ...
+# Subtest: ordered subscribe race, duplicates, removal and reorg use validated Map without refetch
+ok 11 - ordered subscribe race, duplicates, removal and reorg use validated Map without refetch
+  ---
+  duration_ms: 538.979563
+  type: 'test'
+  ...
+# Subtest: explicit subscription error permits snapshot-only mode, malformed ack or identity does not
+ok 12 - explicit subscription error permits snapshot-only mode, malformed ack or identity does not
+  ---
+  duration_ms: 172.216135
+  type: 'test'
+  ...
+# Subtest: inconsistent or hostile deltas invalidate without exposing a partial update
+ok 13 - inconsistent or hostile deltas invalidate without exposing a partial update
+  ---
+  duration_ms: 443.302739
+  type: 'test'
+  ...
+# Subtest: snapshot and incremental cache caps fail without truncation, including buffered overflow
+ok 14 - snapshot and incremental cache caps fail without truncation, including buffered overflow
+  ---
+  duration_ms: 536.880783
+  type: 'test'
+  ...
+# Subtest: disconnect fences old socket, retries read-only on same node and reconciles silent losses
+ok 15 - disconnect fences old socket, retries read-only on same node and reconciles silent losses
+  ---
+  duration_ms: 428.312696
+  type: 'test'
+  ...
+# Subtest: reconnected snapshots reset backoff immediately and only consecutive failures exhaust retries
+ok 16 - reconnected snapshots reset backoff immediately and only consecutive failures exhaust retries
+  ---
+  duration_ms: 222.821411
+  type: 'test'
+  ...
+# Subtest: lost worker reply times out with no result or retry on initial scan
+ok 17 - lost worker reply times out with no result or retry on initial scan
+  ---
+  duration_ms: 21.520632
+  type: 'test'
+  ...
+# Subtest: stop while pending, abort, worker startup and worker crash all fail closed
+ok 18 - stop while pending, abort, worker startup and worker crash all fail closed
+  ---
+  duration_ms: 62.057519
+  type: 'test'
+  ...
+# Subtest: V2 reference 0 · script, address, SPK, two digests
+ok 19 - V2 reference 0 · script, address, SPK, two digests
+  ---
+  duration_ms: 217.148549
+  type: 'test'
+  ...
+# Subtest: V2 reference 1 · script, address, SPK, two digests
+ok 20 - V2 reference 1 · script, address, SPK, two digests
+  ---
+  duration_ms: 141.227163
+  type: 'test'
+  ...
+# Subtest: V2 reference 2 · script, address, SPK, two digests
+ok 21 - V2 reference 2 · script, address, SPK, two digests
+  ---
+  duration_ms: 138.701942
+  type: 'test'
+  ...
+# Subtest: V2 reference 3 · script, address, SPK, two digests
+ok 22 - V2 reference 3 · script, address, SPK, two digests
+  ---
+  duration_ms: 140.31613
+  type: 'test'
+  ...
+# Subtest: V2 reference 4 · script, address, SPK, two digests
+ok 23 - V2 reference 4 · script, address, SPK, two digests
+  ---
+  duration_ms: 136.736939
+  type: 'test'
+  ...
+# Subtest: public signature · noble and independent reconstruction, negative mutations
+ok 24 - public signature · noble and independent reconstruction, negative mutations
+  ---
+  duration_ms: 641.366282
+  type: 'test'
+  ...
+# Subtest: Max spend boundary at 17964600 sompi
+ok 25 - Max spend boundary at 17964600 sompi
+  ---
+  duration_ms: 318.383621
+  type: 'test'
+  ...
+# Subtest: Max spend boundary at 20000000 sompi
+ok 26 - Max spend boundary at 20000000 sompi
+  ---
+  duration_ms: 248.712918
+  type: 'test'
+  ...
+# Subtest: P2SH to P2PK list classification matches full mass checks near rounding boundaries
+ok 27 - P2SH to P2PK list classification matches full mass checks near rounding boundaries
+  ---
+  duration_ms: 4.868449
+  type: 'test'
+  ...
+# Subtest: fees, storage, dangerous change and unsigned import fail closed
+ok 28 - fees, storage, dangerous change and unsigned import fail closed
+  ---
+  duration_ms: 99.392696
+  type: 'test'
+  ...
+# Subtest: older browser cancellation blocks node writes before connect and while connecting
+ok 29 - older browser cancellation blocks node writes before connect and while connecting
+  ---
+  duration_ms: 18.470945
+  type: 'test'
+  ...
+# Subtest: fee at or above the input cannot produce a payment or a zero output
+ok 30 - fee at or above the input cannot produce a payment or a zero output
+  ---
+  duration_ms: 0.494979
+  type: 'test'
+  ...
+# Subtest: small amounts cannot be combined and exclusions do not count twice
+ok 31 - small amounts cannot be combined and exclusions do not count twice
+  ---
+  duration_ms: 0.196262
+  type: 'test'
+  ...
+# Subtest: address scan + last input + snapshot · 999
+ok 32 - address scan + last input + snapshot · 999
+  ---
+  duration_ms: 69.34713
+  type: 'test'
+  ...
+# Subtest: address scan + last input + snapshot · 1000
+ok 33 - address scan + last input + snapshot · 1000
+  ---
+  duration_ms: 54.403333
+  type: 'test'
+  ...
+# Subtest: address scan + last input + snapshot · 1001
+ok 34 - address scan + last input + snapshot · 1001
+  ---
+  duration_ms: 54.593223
+  type: 'test'
+  ...
+# Subtest: address scan + last input + snapshot · 10000
+ok 35 - address scan + last input + snapshot · 10000
+  ---
+  duration_ms: 441.448751
+  type: 'test'
+  ...
+# Subtest: oversize, duplicate outpoint, malicious RPC and JSON input
+ok 36 - oversize, duplicate outpoint, malicious RPC and JSON input
+  ---
+  duration_ms: 67.553863
+  type: 'test'
+  ...
+# Subtest: node rate hints are bounded, rounded upward and never change the fee
+ok 37 - node rate hints are bounded, rounded upward and never change the fee
+  ---
+  duration_ms: 41.401474
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3849.820847

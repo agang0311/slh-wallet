@@ -4,7 +4,7 @@ import {sompiToKas} from '../../base/src/amount.js';
 const $=id=>document.getElementById(id);
 export const policyMessages={
   DUST:'Change would be too small to spend at this fee. Choose Max, reduce the payment, select a larger input or reconsider the fee. No amount has been adjusted.',
-  LIMIT:'Address query exceeds 10,000 entries or the size limit. No partial balance is shown as current. Check an indexed node with independent tooling. This wallet requires a complete bounded response.',
+  LIMIT:'Address query exceeds 10,000 entries or the size limit. The full balance is unavailable. Online, look up a single historical output or verify a signed transaction separately.',
   CAP:'Above the 0.25 TKAS wallet fee cap. Wait for congestion to ease and refresh. Do not pay twice.',
   FLOOR:'Below the estimated relay minimum. Review the fee before signing. Try 0.2 TKAS.',
   MASS_LIMIT:'Mass limit exceeded. For very small outputs, storage mass can be too high. Increase the output or use a different input.'
@@ -22,7 +22,7 @@ export function coinList(id,changed) {
     const line=(title,value,n)=>`${title} · ${sompiToKas(value)} TKAS (${n})`;
     label.textContent=[line('Spendable',t.available,t.availableCount),line('Amount / policy limited',t.limited,t.limitedCount),
       line('Excluded coinbase / covenant',t.excluded,t.excludedCount),
-      `Input totals before fees. Max to P2PK at ${feeText} TKAS per input. `+(minimum===null?'Fee below relay estimate.':`Estimated minimum ${sompiToKas(minimum)} TKAS.`)].join('\n');
+      `Input totals before fees. Journal conflicts are checked separately when drafting. Max to P2PK at ${feeText} TKAS per input. `+(minimum===null?'Fee below relay estimate.':`Estimated minimum ${sompiToKas(minimum)} TKAS.`)].join('\n');
   }
   function updatePages() {
     $('pages').hidden=coins.length<=PAGE_SIZE; $('prevPage').disabled=offset===0; $('nextPage').disabled=offset+PAGE_SIZE>=coins.length;

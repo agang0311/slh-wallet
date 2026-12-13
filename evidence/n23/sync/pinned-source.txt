@@ -1,0 +1,21 @@
+Sun Dec 13 02:08:27 UTC 2026
+2f6c0ba9db6e8e14975b32ac98d4e9c9b98e4c94
+v22.23.2
+01b532e8b553523216471682649693af92f0fd16
+notify/src/scope.rs:38:pub enum Scope {
+notify/src/scope.rs:157:pub struct UtxosChangedScope {
+rpc/core/src/api/notifications.rs:38:    UtxosChanged(UtxosChangedNotification),
+rpc/core/src/api/ops.rs:52:    UtxosChangedNotification = 64,
+rpc/core/src/api/ops.rs:162:                | RpcApiOps::Subscribe
+rpc/core/src/api/ops.rs:163:                | RpcApiOps::Unsubscribe
+rpc/core/src/api/rpc.rs:363:    async fn get_utxos_by_addresses(&self, addresses: Vec<RpcAddress>) -> RpcResult<Vec<RpcUtxosByAddressesEntry>> {
+rpc/core/src/convert/notification.rs:144:        Self { added: Arc::new(utxo_set_into_rpc(&item.added, None)), removed: Arc::new(utxo_set_into_rpc(&item.removed, None)) }
+rpc/core/src/model/message.rs:3307:pub struct UtxosChangedNotification {
+rpc/core/src/model/message.rs:3659:///  wRPC response for RpcApiOps::Subscribe request
+rpc/core/src/model/message.rs:3663:pub struct SubscribeResponse {
+rpc/core/src/model/message.rs:3690:///  wRPC response for RpcApiOps::Unsubscribe request
+rpc/wrpc/client/src/client.rs:135:            self.rpc_client.call(RpcApiOps::Subscribe, Serializable(scope)).await.map_err(|err| err.to_string())?;
+rpc/wrpc/client/src/client.rs:142:            self.rpc_client.call(RpcApiOps::Unsubscribe, Serializable(scope)).await.map_err(|err| err.to_string())?;
+rpc/wrpc/server/src/connection.rs:161:        Self::create_serialized_notification_message(encoding.clone().into(), op, Serializable(notification.clone())).unwrap()
+rpc/wrpc/server/src/router.rs:85:            RpcApiOps::Subscribe,
+rpc/wrpc/server/src/router.rs:95:            RpcApiOps::Unsubscribe,

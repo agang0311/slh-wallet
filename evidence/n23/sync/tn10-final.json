@@ -1,0 +1,24 @@
+{
+  "started": "2026-12-13T02:10:47.113Z",
+  "address": "kaspatest:pqeryv3jxgeryv3jxgeryv3jxgeryv3jxgeryv3jxgeryv3jxgeryfhyj40tg",
+  "network": "testnet-10",
+  "fixture": "synthetic P2SH, 32 bytes of 0x32",
+  "nodes": [
+    {
+      "url": "wss://vector-10.kaspa.green/kaspa/testnet-10/wrpc/json",
+      "status": "PASS",
+      "methods": [
+        "getServerInfo",
+        "getBlockDagInfo",
+        "subscribe",
+        "getUtxosByAddresses",
+        "unsubscribe"
+      ],
+      "notifications": 0,
+      "serverVersion": "2.1.0",
+      "count": 0
+    }
+  ],
+  "status": "PASS",
+  "finished": "2026-12-13T02:10:50.325Z"
+}

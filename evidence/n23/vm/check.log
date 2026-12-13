@@ -1,0 +1,14 @@
+outputs=1 upper=2588986 coveringCBU=258 margin=1421013 PASS
+outputs=2 upper=2589626 coveringCBU=258 margin=1420373 PASS
+first/tests.jsonl 144/144 PASS {'comparison': 45, 'vm': 90, 'covenants': 2, 'fixture': 7}
+  V2 vmOk=23 rejected=43
+  historical vector fragment vmOk=1 rejected=7
+  P2SH micro vmOk=5 rejected=11
+  script success with mass rejection ['budget_65535', 'storage_delta_-1', 'storage_delta_1', 'storage_limit_21832159', 'storage_limit_19780952']
+  units=1688916 acceptedCBU=168 rejectedCBU=167 maxObserved=1720090 case=storage_limit_19780952
+tests.jsonl 144/144 PASS {'comparison': 45, 'vm': 90, 'covenants': 2, 'fixture': 7}
+  V2 vmOk=23 rejected=43
+  historical vector fragment vmOk=1 rejected=7
+  P2SH micro vmOk=5 rejected=11
+  script success with mass rejection ['budget_65535', 'storage_delta_-1', 'storage_delta_1', 'storage_limit_21832159', 'storage_limit_19780952']
+  units=1631844 acceptedCBU=163 rejectedCBU=162 maxObserved=1715165 case=max_output_script

@@ -1,16 +1,24 @@
 # Changelog
 
-## 0.1.1 · Unpublished TN10 candidate
+## 0.1.2 · Local unsigned TN10 candidate
+
+- Keep V2 scripts, payment digest, 400 CBU budget, key derivation and vault format unchanged.
+- Record `unknown` before submission. Standalone Hot probes IndexedDB and checks conflicts atomically across tabs sharing the database. Combined and fallback sessions require consent and request a backup before sending.
+- Replace the 1,000-input journal limit with paged history, reversible archiving and [JSON volumes](slh-wallet/web/docs/JOURNAL.md). Session storage remains bounded. There is no migration from the 0.1.1 journal.
+- Add read-only **Watch changes** with worker validation and periodic address snapshots. The cache is provisional. Hot passes no snapshot to Cold.
+- Separate local signature verification from live input checks. Add single-output lookup and explicit advanced broadcast using TN10 Full history when the address scan exceeds capacity or the UTXO index is unavailable.
+
+See the [validation report](docs/VALIDATION.md) for version-specific evidence.
+
+## 0.1.1 · Historical unsigned TN10 candidate
 
 - Keep V2 bytecode, derivation, payment encoding, 400 CBU, addresses and vault format unchanged. Existing V2 backups require no migration.
 - Show input availability separately from the total. Reject change that cannot fund a modeled Max payment at the same fee. Show 100 eligible entries at a time with a 10,000-entry address limit.
 - Display advisory normal node rates while retaining manual fees and the 0.25 TKAS wallet cap. Add an optional public broadcast journal, conflict protection and explicit replay review.
 - Use explicit copies of flat payment fields and support cancellation on browsers lacking `AbortSignal.throwIfAborted`. Keep the local file restrictions and Worker self-check.
 - Require locked local dependencies and reproducible builds. Add offline VM tests, browser checks, release verification and GPG instructions.
-- [Candidate TN10 acceptance](docs/TN10-CANDIDATE.md) passed for receipt, a payment with change and a Max payment from that change.
 - Add the [MIT License](LICENSE) for SLH Wallet and retain the third-party notices.
-- On a Moto X40 with Android 13, Chrome 158 passed `content:` startup, native vault download and reopen, signing, locking, mode switching and simulated preflight. The older ZUI browser failed native download on the same phone.
-- This TN10 source candidate is unsigned. The publisher's identity remains unverified. See the [validation report](docs/VALIDATION.md) and [audit response](docs/AUDIT-REMEDIATION.md).
+- The [TN10 report](docs/TN10-CANDIDATE.md) and [audit response](docs/AUDIT-REMEDIATION.md) document the historical 0.1.1 work only, including its device-specific observations.
 
 ## 0.1.0 — Experimental TN10 release
 
@@ -24,6 +32,4 @@
 
 Restore existing SLH V2 test backups once to create an encrypted wallet file. The password has no effect on address derivation. V1 used a different locking script and is unsupported.
 
-### Validation status
-
-Release packaging is separate from testing. New vault tests, browser interaction, mobile devices, V2 VM replay and end-to-end acceptance for this release are **NOT_RUN**. No independent security audit. The [two documented V2 observations](docs/TN10.md) concern historical payments and cannot identify the software that created them.
+The [two earlier V2 observations](docs/TN10.md) concern historical payments and cannot identify the software that created them.

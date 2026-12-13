@@ -13,6 +13,8 @@ import {referenceTxId} from '../../base/src/transaction.js';
 import {JsonRpcClient} from '../../base/src/rpc.js';
 import {assertNodeNetwork} from '../../base/src/node-identity.js';
 import {acceptedAt,searchAccepted} from '../../base/src/acceptance.js';
+// Historical 0.1.1 runner. Its receipt schema and RPC allowlist only cover the standard path.
+check(scratch.startsWith('/dev/shm/slh-v011-'));
 const watch=JSON.parse(read('public.json')),identity=JSON.parse(readFileSync(join(reports,'identity.json')));
 check(watch.address===identity.address&&identity.html===pins.cold&&watch.network==='testnet-10');
 const [action,num,approval]=process.argv.slice(2);check(['1','2'].includes(num));

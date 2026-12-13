@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: both signed formats yield only a checked uint32 outpoint
+ok 1 - both signed formats yield only a checked uint32 outpoint
+  ---
+  duration_ms: 2.111244
+  type: 'test'
+  ...
+# Subtest: explicit session mode, fallback and mandatory consent/guard fail closed
+ok 2 - explicit session mode, fallback and mandatory consent/guard fail closed
+  ---
+  duration_ms: 7.788987
+  type: 'test'
+  ...
+# Subtest: unknown precedes session backup, synchronous guard and one timeout, never retries
+ok 3 - unknown precedes session backup, synchronous guard and one timeout, never retries
+  ---
+  duration_ms: 2.606204
+  type: 'test'
+  ...
+# Subtest: canonical RPC copy pins nested data and bigint without structuredClone
+ok 4 - canonical RPC copy pins nested data and bigint without structuredClone
+  ---
+  duration_ms: 1.128653
+  type: 'test'
+  ...
+# Subtest: only explicit rejection for this transaction counts as rejection
+ok 5 - only explicit rejection for this transaction counts as rejection
+  ---
+  duration_ms: 4.550282
+  type: 'test'
+  ...
+# Subtest: archive requires depth and exact Full spend, keeps conflict index, reactivates on change or loss
+ok 6 - archive requires depth and exact Full spend, keeps conflict index, reactivates on change or loss
+  ---
+  duration_ms: 4.720166
+  type: 'test'
+  ...
+# Subtest: same outpoint blocks other TXIDs and changes omitted from consensus TXID
+ok 7 - same outpoint blocks other TXIDs and changes omitted from consensus TXID
+  ---
+  duration_ms: 1.512588
+  type: 'test'
+  ...
+# Subtest: stale review, stale observation and reused replay grant cannot write
+ok 8 - stale review, stale observation and reused replay grant cannot write
+  ---
+  duration_ms: 1.855631
+  type: 'test'
+  ...
+# Subtest: in-flight attempt blocks concurrent observations and replay even during session backup
+ok 9 - in-flight attempt blocks concurrent observations and replay even during session backup
+  ---
+  duration_ms: 1.338975
+  type: 'test'
+  ...
+# Subtest: public metadata cannot grant replay or replace local observations
+ok 10 - public metadata cannot grant replay or replace local observations
+  ---
+  duration_ms: 2.614971
+  type: 'test'
+  ...
+# Subtest: restored metadata stays private and an untrusted scan cursor cannot grant replay
+ok 11 - restored metadata stays private and an untrusted scan cursor cannot grant replay
+  ---
+  duration_ms: 1.342223
+  type: 'test'
+  ...
+# Subtest: strict imports are atomic under conflicting, malformed and duplicate data
+ok 12 - strict imports are atomic under conflicting, malformed and duplicate data
+  ---
+  duration_ms: 3.508542
+  type: 'test'
+  ...
+# Subtest: volume totals are required safe integers with one-based parts, including empty backups
+ok 13 - volume totals are required safe integers with one-based parts, including empty backups
+  ---
+  duration_ms: 1.105012
+  type: 'test'
+  ...
+# Subtest: session export ties all parts to one generation and limit, surviving duplicate merges
+ok 14 - session export ties all parts to one generation and limit, surviving duplicate merges
+  ---
+  duration_ms: 1.294151
+  type: 'test'
+  ...
+# Subtest: bounded session handoff, paged export and import beyond 1000, no eviction on overflow
+ok 15 - bounded session handoff, paged export and import beyond 1000, no eviction on overflow
+  ---
+  duration_ms: 204.163552
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 327.477495

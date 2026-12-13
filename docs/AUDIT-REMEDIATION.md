@@ -1,6 +1,6 @@
 # SLH Wallet 0.1.1 audit response
 
-**Unsigned TN10 candidate.** The source update is based on `ddcbd75a68aef9519fa0681788bb233b4ea3e520`. The [input manifest](../evidence/supply/reviewed/inputs.sha256) identifies the reviewed build. The [validation report](VALIDATION.md) lists commands, results and limits. Paths below are relative to the source repository. The offline ZIP includes the guides. Test code and raw evidence stay in the source workspace.
+**Unsigned TN10 candidate.** The source update is based on `ddcbd75a68aef9519fa0681788bb233b4ea3e520`. The [input manifest](../evidence/supply/reviewed/inputs.sha256) identifies the reviewed build. The [validation report](VALIDATION-0.1.1.md) lists commands, results and limits. Paths below are relative to the source repository. The offline ZIP includes the guides. Test code and raw evidence stay in the source workspace.
 
 ## H-01 · PASS for the V2 mitigation
 
@@ -44,4 +44,4 @@ The baseline did not grant a project license. The owner delegated the choice. [L
 
 ## V-01 · PASS for the tested configurations
 
-Vault, desktop, VM, Android Chrome 158 and the [live TN10 payment sequence](TN10-CANDIDATE.md) passed. On the Moto X40, Chrome passed the native file cycle and signing checks using local `content:` URLs. The older ZUI Chromium 97 browser on that phone still failed forced `content:` startup and native download. Use an updated browser. The phone used simulated RPC for the broadcast preflight. The real payments used desktop Chromium. See the [validation report](VALIDATION.md) for scope, evidence and reproduction. M-03 remains open.
+Vault, desktop, VM, Android Chrome 158 and the [live TN10 payment sequence](TN10-CANDIDATE.md) passed. On the Moto X40, Chrome passed the native file cycle and signing checks using local `content:` URLs. The older ZUI Chromium 97 browser on that phone still failed forced `content:` startup and native download. Use an updated browser. The phone used simulated RPC for the broadcast preflight. The real payments used desktop Chromium. See the [validation report](VALIDATION-0.1.1.md) for scope, evidence and reproduction. M-03 remains open.

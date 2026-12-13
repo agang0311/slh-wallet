@@ -10,6 +10,14 @@ from verify import DOCS, ZIP, SUMS, archive_bytes, document, manifest, verify
 
 # Only the web project, its helpers, public fixtures, documentation and the
 # release tools participate. Exclude previous outputs, VM work and evidence.
+# Immutable public Full records used by the offline prevout tests. Never copy
+# the evidence directory wholesale into an isolated build or the ZIP.
+FIXTURES = {
+    'evidence/followup/repeat-vector-10.kaspa.green-0.json': '0c77917c8d104c990c04b3e83e11374fd7df4b32fd4cc09e84a63fc1899e3fde',
+    'evidence/followup/repeat-vector-10.kaspa.green-1.json': '6e15e79f6d7be0c5578536eb11978fadf06b5ef6da5eb13e5201bb3766b0f7d9',
+    'evidence/followup/repeat-vector-10.kaspa.green-2.json': '64a61ae5941b19d1e91cb8927dca9d03ff73e8230b517cb4bc0ec2137110e466',
+    'evidence/followup/spend-1-review.json': '25d314ae8cde51e8ec91944e0e303e2331b75050adf646e5a8b5272d15c01224',
+}
 SOURCE = re.compile(
     r'\.gitattributes|\.gitignore|base/package\.json|base/src/[\w.-]+\.js|'
     r'slh-wallet/(?:binding|scriptgen)\.py|slh-wallet/wallet/(?:[\w.-]+\.py|english\.txt)|'
@@ -33,6 +41,11 @@ def snapshot():
             continue
         require(path.is_file(), 'expected file ' + name)
         files[name] = path.read_bytes()
+    for name, pin in FIXTURES.items():
+        path = ROOT / name
+        require(path.resolve() == path and path.is_file(), 'missing or linked fixture ' + name)
+        files[name] = path.read_bytes()
+        require(digest(files[name]) == pin, 'unexpected public fixture ' + name)
     tests = {str(p.relative_to(ROOT)) for p in (ROOT / WEB).glob('*.test.mjs')}
     require(tests and tests <= files.keys(), f'missing web tests {sorted(tests - files.keys())}')
     require(str(WEB / 'v2-baseline.json') in files, 'missing V2 test baseline')

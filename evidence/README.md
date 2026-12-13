@@ -1,10 +1,14 @@
-# SLH Wallet v0.1.1 · TN10 validation evidence
+# SLH Wallet v0.1.2 · Local unsigned TN10 candidate
+
+See the [0.1.2 report](../docs/VALIDATION.md) and [N2/N3 evidence](n23/). The [build records](n23/build/) reference the same Cold, Hot and Combined bytes as the scoped browser tests. New funded TN10 payments are blocked. The transactions in `followup/` predate this candidate.
+
+## Historical v0.1.1 evidence
 
 This source update is unsigned. The baseline was `ddcbd75a68aef9519fa0681788bb233b4ea3e520` (v0.1.0). The repository contains the source, [MIT License](../LICENSE), public records and expected artifact hashes. Generated HTML, ZIP files and local source archives stay outside Git. Use the [build instructions](../docs/BUILD.md) to reproduce the candidate.
 
 | Record | Observation |
 | --- | --- |
-| [Remediation](../docs/AUDIT-REMEDIATION.md) and [validation](../docs/VALIDATION.md) | H-01, H-02, M-01, M-02, M-04, M-05, L-01, L-02 and V-01 passed within the described scopes. M-03 remains blocked. |
+| [Remediation](../docs/AUDIT-REMEDIATION.md) and [validation](../docs/VALIDATION-0.1.1.md) | H-01, H-02, M-01, M-02, M-04, M-05, L-01, L-02 and V-01 passed within the described scopes. M-03 remains blocked. |
 | [Build inputs](supply/reviewed/inputs.sha256) | SHA-256 `6cbee64a7d9b4f8f5e8cf2577e0f500ddae0f6d5319183bbf6906bd887f77bd9` |
 | [Build results](supply/reviewed/build-info.json) | Two independent builds, 38/38 tests each. ZIP SHA-256 `953f2ab280a201598aaca3386b3d970174ab39dd9d6469786ca35bff61d78d20`. |
 | [Consistency and mutations](supply/reviewed/consistency.log) | Both builds, MIT license, third-party notices and HTML observations matched. All five one-bit corruptions failed verification. [Outer manifest](supply/reviewed/SHA256SUMS.txt) SHA-256 `25ec27d96d0445739f270611ecf384df0b0fb8cfc7d67b0597f2d424c6be5209`. |
@@ -19,4 +23,4 @@ This source update is unsigned. The baseline was `ddcbd75a68aef9519fa0681788bb23
 
 `supply/candidate/`, `supply/candidate-tn10/` and `supply/candidate-moto/` contain earlier build records. All use the same three HTML files. `supply/reviewed/` covers the final documentation and package. `changed-files.txt` lists source changes relative to the base commit.
 
-From the repository root, `sha256sum --strict --check evidence/FILES.sha256` checks the tracked evidence. After the documented build, `python3 -B tools/check_candidate.py` compares the working inputs, both staged builds and the public records. Neither command authenticates the publisher.
+From the v0.1.1 checkout at `2f6c0ba9db6e8e14975b32ac98d4e9c9b98e4c94`, `sha256sum --strict --check evidence/FILES.sha256` checks the tracked evidence. After the documented build, `python3 -B tools/check_candidate.py` compares the working inputs, both staged builds and the public records. Neither command authenticates the publisher.

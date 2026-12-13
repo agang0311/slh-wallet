@@ -7,7 +7,8 @@ export function checkServerIdentity(s, networkId, {requireSynced = true, require
   check(s?.networkId === networkId, 'NODE_NETWORK_MISMATCH');
   if (requireSynced) check(s.isSynced === true, 'NODE_UNSYNCED');
   if (requireUtxoIndex) check(s.hasUtxoIndex === true, 'NODE_UTXO_INDEX_REQUIRED');
-  return {networkId: s.networkId, serverVersion: String(s.serverVersion ?? ''), virtualDaa: rpcUint(s.virtualDaaScore)};
+  return {networkId: s.networkId, serverVersion: String(s.serverVersion ?? ''), virtualDaa: rpcUint(s.virtualDaaScore),
+    hasUtxoIndex: s.hasUtxoIndex};
 }
 export async function assertNodeNetwork(rpc, networkId, options) {
   const id = checkServerIdentity(await rpc.call('getServerInfo'), networkId, options);

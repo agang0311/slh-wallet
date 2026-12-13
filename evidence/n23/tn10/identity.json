@@ -1,0 +1,10 @@
+{
+  "time": "2026-12-13T02:23:23.462Z",
+  "browser": "156.0.8078.149",
+  "html": "9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d",
+  "network": "testnet-10",
+  "address": "kaspatest:ppwaq83wec9fdqq2c6ued4ck34k33ara23gyn7jp26hx4dhdfqnyq28hlpzxz",
+  "spk": "0000aa205dd01e2ece0a96800ac6b996d7168d6d18f47d545049fa4156ae6ab6ed48264087",
+  "pk": "8433b1db0337ce3a22b9156059d5bf2775ebb00124b7bece3022cceb94f5b514",
+  "createdSavedClosedReopenedLocked": true
+}

@@ -1,44 +1,48 @@
-# TN10 broadcast journal (M-05)
+# TN10 broadcast journal · Local unsigned 0.1.2 candidate
 
-## Recover an uncertain payment
+**If a payment is uncertain, keep the original signed file private and check its TXID.** Never sign a replacement or switch inputs to resolve uncertainty. Anyone with the signed file can submit it. Deleting a record cannot revoke a signature.
 
-1. Keep the original signed transaction private. Anyone with `signed.json` or `rpc-transaction.json` can attempt to spend the input. Record the TXID independently before submitting.
-2. After a submission attempt, use **Export journal** to save `slh-tn10-journal.json`. Export again after a new attempt or status change. A crash before export can lose the latest attempt.
-3. On restart, use **Import journal** with your latest trusted copy before opening a previous payment. Select the record and choose **Check selected transaction**. Without a journal, use **Check status** with your independent TXID. Compare against another trusted TN10 node if the result is unclear.
-4. Wait if the transaction is pending, accepted or uncertain. A missing record cannot establish that a transaction failed. Never switch to another input or sign another transaction just to repeat a payment.
-5. To retry a recorded transaction, reopen the original signed file, choose **Verify transaction** and compare the full recipient, payment, fee, change, input and TXID with the offline review. Check the explicit rebroadcast box and choose **Confirm rebroadcast** once. A failed check requires a new review. No timer, import, lookup or mode change sends a transaction.
+## Recover and back up
 
-The online page keeps one record per attempted input across wallet resets and combined mode switches. **Clear session** clears the wallet and the retained encrypted file while preserving these duplicate-payment checks. Close the tab to discard the session. The journal uses no browser storage and has no cross-tab synchronization. Reloading, losing a tab, or navigating away can discard the journal. A missing, outdated or altered file can defeat duplicate detection. A different input can fund a second payment to the same recipient.
+1. Check the storage message in Hot. On restart, use **Import volume** for each missing part of your latest trusted backup. Reconcile 0.1.1 attempts separately. There is no import or migration for the old format.
+2. Select the record and choose **Check selected transaction**. Without the record, use **Check status** with your independently saved TXID. Wait if pending or uncertain. Compare with another trusted TN10 node if needed. A missing record cannot establish failure.
+3. After attempts or status changes, choose **Export journal**, then **Save next volume** until **End of batch**. Verify every download. Each regular volume holds up to 500 records. Check the batch ID and every part number from 1 through `parts`. A journal write in another tab sharing the database interrupts the next export step. Discard the incomplete batch and restart. Importing a single volume does not establish that the batch is complete.
+4. If considering a replay, reopen the original signed file, choose **Verify transaction** and compare recipient, payment, fee, change, outpoint and TXID with the offline review. Check the exact replay box and any separate advanced or session warnings. Confirm rebroadcast once. No lookup, import or mode switch submits a transaction.
 
-## Interpret observations
+## Storage and submission
+
+- **Persistent journal.** Standalone Hot probes IndexedDB by writing, reading and deleting a test value. History is limited by available storage. Tabs sharing the database check outpoint, unique TXID and fingerprint in one read/write transaction. Versions, attempt tokens and a 45-second lease guard concurrent updates. The transaction must complete before submission.
+- **Session only.** Combined always uses memory, as does standalone Hot if the probe fails. The limit is 1,500 distinct inputs. A reload, tab closure or crash erases the session journal. Each confirmation requires consent and requests a download of the whole session including the new `unknown` record before sending. **The browser may fail to save it.** Check the file yourself.
+- **Storage boundaries.** Local `file:` and Android `content:` paths, browsers, profiles and devices may use different stores. Private browsing, eviction or clearing data can erase history. **Clear session** preserves the journal. Combined keeps it in the shell for Hot. Cold receives no journal, snapshot or UTXO cache from Hot.
+
+After fresh payment checks, Hot records `unknown` before making at most one `submitTransaction` call with `allowOrphan: false`. A failed pre-submit write blocks the call. If storage is full or damaged, preserve unresolved records, export what you can and reconcile in a working persistent store. Nothing is automatically evicted by the wallet. If the outcome update fails, the pre-submit record may still say `unknown` even if the node received the transaction. Check the TXID before acting.
+
+## Read the record
 
 | State | Meaning |
 | --- | --- |
-| Not submitted in this review | Preflight failed before the submit call. Earlier attempts remain relevant. |
-| `unknown` | The call began. A timeout, disconnect, unexpected reply or ambiguous error may hide a successful submission. |
-| `rejected` | The selected node explicitly rejected this attempt for this TXID. A previous attempt may have succeeded. |
+| `unknown` | Attempt recorded. The call may never have started, or a timeout, disconnect or ambiguous reply may hide a submission. |
+| `rejected` | This node explicitly rejected this attempt for this TXID. An earlier attempt may have succeeded. |
 | `submitted` | The node returned the expected TXID. Acceptance remains unverified. |
 | `pending` | The node reports a mempool or orphan pool entry. |
-| `accepted` | A live check found the TXID in the node's selected-chain Full accepted record. A later reorganization can change this observation. |
-| `unconfirmed` | The node reported no pool entry and the lookup returned no verified acceptance. Discovery is bounded and can miss records. |
-| `unavailable` | The status check failed or was inconclusive, including an acceptance hint without a verified Full record. |
+| `accepted` | A selected-chain Full record includes the TXID. Reorganizations can change acceptance. |
+| `unconfirmed` | The node reported no pool entry and the completed scan from the local cursor or verified funding parent found no acceptance, with no earlier accepting hash. |
+| `unavailable` | Status is inconclusive, for example an incomplete scan or a reported acceptance without a verified Full record. |
 
-The journal keeps the latest submission outcome separate from subsequent status checks. An earlier accepting hash survives a missing record or failed lookup. A changed block or loss of acceptance may reflect a reorganization, limited history or different node views. Only fresh trusted node records establish current observations. Imported statuses, indexer hints and recorded timestamps are untrusted. No observation guarantees finality.
+The latest attempt’s `outcome` stays separate from later `status` checks. A restored volume or mode handoff appears as **Imported · Unverified claim** until a local status check. The original attempt still carries its source label. Hot ignores an imported scan cursor. To review a replay, supply the funding transaction’s accepting block or let Hot look it up. Hot verifies the Full record and scans from its selected parent through a fixed sink, both at review and again on confirmation. A pruned or incomplete range blocks replay. Failed lookups preserve the last accepting hash. Imported observations and indexer hints cannot establish current acceptance.
+
+Hot displays 50 records per page, active first. A fresh Full check can archive a transaction when its sole input spends the recorded outpoint, the sink’s blue score exceeds the accepting block’s by at least 100, and any previous accepting hash matches. A changed block, insufficient depth or failed recheck returns the record to active review. Archiving implies no finality and retains conflict protection.
 
 ## Replay and conflicts
 
-Both signed formats must reconstruct the same canonical RPC transaction. The journal compares the outpoint, local TXID and SHA-256 of the rebuilt RPC `jsonText` bytes, including witness, compute budget and storage mass. Consensus TXIDs omit some of these fields. A changed ID or fingerprint for the same input blocks submission. The online draft editor also blocks reuse of a recorded input. A new signature cannot revoke an old authorization.
+Drafting in Hot blocks recorded inputs. For either signed format, Hot compares the outpoint, TXID and SHA-256 of the canonical rebuilt RPC JSON, including witness, budget and storage mass. A different signature can share the TXID. A fingerprint conflict blocks submission even for archived records.
 
-Recorded attempts require fresh status checks at verification and again after manual confirmation. Only an explicit `pending === false` without a Full hit passes the status gate. Both stages also query the exact input, rebuild the transaction and verify its signature. The last check compares the reviewed and rebuilt RPC bytes, TXID and payment digest. The wallet records `unknown` immediately before one submit call. Checks cannot prevent another sender or a chain change racing the call.
+Only a fresh `unconfirmed` result permits replay review. Hot repeats the status, input and signature checks after confirmation and compares the reviewed transaction again. Replay is blocked by prior acceptance, an incomplete search or an uncertain pool response. [Advanced verification](../README.md#verify-broadcast-and-track) still requires these checks. Other stores, missing backups and payments from different inputs remain outside this protection.
 
-## File and privacy boundaries
+## Backup format and privacy
 
-The `slh-pay-v2-journal-1` JSON envelope contains `format`, `network` (`testnet-10`) and `records`. Each record contains `txid`, `outpoint` (`transactionId:index`), `fingerprint`, `cursor` (the sink hash before submission), `attemptedAt`, `outcome`, `updatedAt`, `status` and `accepting` (last recorded accepting block hash or null). Times use UTC ISO strings with milliseconds. A replay updates the input's record. The wallet retains no signed payload in this file.
+`slh-tn10-journal-<batch>-<part>.json` contains `format` (`slh-pay-v2-journal-2`), `network` (`testnet-10`), `batch`, `part`, `parts`, `count` and `records`. Each record contains `txid`, `outpoint`, `fingerprint`, `cursor` (pre-submit sink hash), `attemptedAt`, `outcome`, `updatedAt`, `status`, `accepting` and `archived`.
 
-Import accepts up to 1 MiB and 1,000 distinct inputs per journal. Duplicate keys, unknown fields, duplicate inputs or TXIDs within a file, malformed records, conflicts and over-capacity merges fail atomically. Matching local records take precedence. A full journal blocks new inputs until you export, reconcile and start a new session. No records are automatically evicted. Files have no authenticity protection. They can link activity across wallets and reveal times and attempted payments. Keep copies private.
+Hot accepts up to 1 MiB and 1,500 records per file. Each volume merges atomically. Invalid fields, duplicate keys, duplicate outpoints or TXIDs within a volume and conflicts block that volume. Matching local records win. Newly imported records start active and grant no replay permission.
 
-Import and export are local. Explicit status and replay checks can disclose the TXID and cursor to a node and the TXID to the indexer. Input checks disclose the wallet address to the node. The combined shell validates and retains the journal separately while offline. Only the online frame receives it on return. The offline frame receives the existing watch, draft or snapshot and offline envelope. Signed authorizations still pass transiently from the signer to the online review when requested. Use separate devices for physical isolation.
-
-## Reproduce the simulations
-
-Run `node --test journal*.test.mjs` in `slh-wallet/web` with the locked dependencies installed. The tests use synthetic data, simulated RPC responses and in-memory page handlers with a simulated DOM and verifier. They cover failure before submission, timeout after receipt, explicit rejection, conflicting payments, changed witness, manual replay, stale checks, import bounds, mode isolation, pending transactions, changed acceptance and node outages. Real browser, signature, VM and TN10 validation require separate evidence.
+The journal stores no signed payload, witness, wallet file or secrets. Backups are unauthenticated and can link payments across wallets. Keep them private. Import and export are local. Status checks can disclose TXIDs and cursors to nodes and TXIDs to a public indexer.

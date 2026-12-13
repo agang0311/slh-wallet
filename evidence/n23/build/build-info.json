@@ -1,0 +1,28 @@
+{
+  "base_revision": "2f6c0ba9db6e8e14975b32ac98d4e9c9b98e4c94",
+  "builds": [
+    {
+      "SHA256SUMS.txt": "39a3331f9ecb83295c98c54f0fe41e1c3d98399df62b49c1483385beed7c00fe",
+      "slh-wallet-cold.html": "9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d",
+      "slh-wallet-hot.html": "b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea",
+      "slh-wallet-tn10.zip": "f00e2e2ea092d83a5e66595a386386bd10acb6618da6defeead54acf9f555927",
+      "slh-wallet.html": "41a0ca760352fc1efa4adfc15ac9c3b7d46d1e9c71fba8773cd0166516711179"
+    },
+    {
+      "SHA256SUMS.txt": "39a3331f9ecb83295c98c54f0fe41e1c3d98399df62b49c1483385beed7c00fe",
+      "slh-wallet-cold.html": "9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d",
+      "slh-wallet-hot.html": "b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea",
+      "slh-wallet-tn10.zip": "f00e2e2ea092d83a5e66595a386386bd10acb6618da6defeead54acf9f555927",
+      "slh-wallet.html": "41a0ca760352fc1efa4adfc15ac9c3b7d46d1e9c71fba8773cd0166516711179"
+    }
+  ],
+  "end": "2026-12-13T02:35:07.880633+00:00",
+  "inputs_sha256": "254d70c30b3aace3f44ddb789d77819ed336823bbe9447c7b5cf7a2bf7d97a07",
+  "lock_sha256": "33f145453d76435b889e9e25129b4ea27fee0fd55337b9a854a38beb15a38338",
+  "packages_sha256": "d32e7aed4f3e3998f43c23d4d1d49763829a68e86a202359917afcacf93eedb5",
+  "publisher_signature": "BLOCKED",
+  "reproducibility": "PASS",
+  "source": "worktree",
+  "start": "2026-12-13T02:34:47.580969+00:00",
+  "version": "0.1.2"
+}

@@ -1,5 +1,5 @@
 // Public data only. Derive the funding script from the submitted witness, then
-// rebuild the exact transaction from the live output, never from a claimed fee.
+// rebuild the exact transaction using the independently observed previous output.
 import {bytesToHex as hex, hexToBytes as bytes} from '@noble/hashes/utils.js';
 import {check, cat, same} from '../../base/src/bytes.js';
 import {jsonText} from '../../base/src/json.js';
@@ -13,7 +13,7 @@ import {reconstruct} from './reconstruct.js';
 export function identify(raw, watch) {
   check(raw?.version === 1n && Array.isArray(raw.inputs) && raw.inputs.length === 1 &&
     Array.isArray(raw.outputs) && [1,2].includes(raw.outputs.length),'SIGNED');
-  const [input] = raw.inputs, witness = input.signatureScript;
+  const witness = raw.inputs[0]?.signatureScript;
   check(typeof witness === 'string' && witness.length === WITNESS_BYTES*2 && /^[0-9a-f]+$/.test(witness), 'SIGNED');
   const script = bytes(witness.slice(REDEEM_OFFSET*2));
   const pk = cat(...[0,16].map(half => {
@@ -32,11 +32,27 @@ function equal(a,b) {
   const keys = Object.keys(a);
   return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b,k) && equal(a[k],b[k]));
 }
+// Local verification only. The caller must establish the origin of the coin.
+// Imported amount, script and eligibility assertions cannot establish that origin.
+export async function verifySignedWithPrevout(raw,coin,watch) {
+  const derived=identify(raw,watch);
+  check(!watch || (watch.network===derived.network && watch.spk===derived.spk && watch.address===derived.address),'OWN');
+  check(coin?.isCoinbase===false && coin.covenantId===null,'COIN');
+  return rebuild(raw,derived,coin);
+}
+
+// Legacy list adapter retained for callers testing the original inspect API.
 export async function inspect(raw,watch,coins) {
-  const [i] = raw.inputs, rpcFile = Object.hasOwn(i,'previousOutpoint');
-  const op = rpcFile ? i.previousOutpoint : i;
-  const coin = coins.find(c => c.transactionId === op.transactionId && BigInt(c.index) === op.index);
+  const [i]=raw.inputs,op=Object.hasOwn(i,'previousOutpoint') ? i.previousOutpoint : i;
+  const coin=coins.find(c=>c.transactionId===op.transactionId && BigInt(c.index)===op.index);
   check(coin,'SPENT');
+  return rebuild(raw,watch,coin);
+}
+
+async function rebuild(raw,watch,coin) {
+  const [i]=raw.inputs,rpcFile=Object.hasOwn(i,'previousOutpoint');
+  const op=rpcFile ? i.previousOutpoint : i;
+  check(op?.transactionId===coin.transactionId && op.index===BigInt(coin.index),'SIGNED');
   const [pay,change] = raw.outputs;
   const value = o => parseSompi(rpcFile ? o.value : o.amount);
   const fee = BigInt(coin.amount) - value(pay) - (change ? value(change) : 0n);

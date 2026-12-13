@@ -1,0 +1,57 @@
++ date -u --iso-8601=seconds
+2026-12-13T01:58:18+00:00
++ uname -srm
+Linux 6.12.117+deb13-cloud-amd64 x86_64
++ git rev-parse HEAD
+2f6c0ba9db6e8e14975b32ac98d4e9c9b98e4c94
++ git status --porcelain -- vm evidence/vm
++ python3 -B --version
+Python 3.13.5
++ openssl version
+OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
++ node --version
+v22.23.2
++ python3 -B -
+vm/Cargo.toml slh-p2sh-probe 0.1.0 local
+vm/Cargo.lock kaspa-consensus-core 2.1.0 git+https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8b553523216471682649693af92f0fd16
+vm/Cargo.lock kaspa-txscript 2.1.0 git+https://github.com/kaspanet/rusty-kaspa?rev=01b532e8b553523216471682649693af92f0fd16#01b532e8b553523216471682649693af92f0fd16
+vm/Cargo.lock slh-p2sh-probe 0.1.0 local
+vm/.build/target/.rustc_info.json rustc 1.93.1 (01f6ddf75 2026-02-11)
+binary: rustc
+commit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf
+commit-date: 2026-02-11
+host: x86_64-unknown-linux-gnu
+release: 1.93.1
+LLVM version: 21.1.8
+
+slh-wallet 0.1.2 lock 0.1.2
+@noble/post-quantum 0.8.0 lock 0.8.0
+@noble/hashes 2.5.0 lock 2.5.0
+esbuild 0.28.2 lock 0.28.2
+@esbuild/linux-x64 0.28.2 lock 0.28.2
++ git -C vm/.build/cargo/git/checkouts/rusty-kaspa-410e06d1fde91a92/01b532e rev-parse HEAD
+01b532e8b553523216471682649693af92f0fd16
++ git -C vm/.build/cargo/git/checkouts/rusty-kaspa-410e06d1fde91a92/01b532e diff --exit-code --quiet HEAD --
++ grep -m1 -oE '[^ ]+/(crypto/txscript|consensus/core)/src/lib.rs' vm/.build/target/release/deps/kaspa_txscript-378e7aeff958fc38.d vm/.build/target/release/deps/kaspa_consensus_core-123923c1fbbd0f93.d
+vm/.build/target/release/deps/kaspa_txscript-378e7aeff958fc38.d:/root/kaspa/references/slh-wallet-release-0.1.0/vm/.build/cargo/git/checkouts/rusty-kaspa-410e06d1fde91a92/01b532e/crypto/txscript/src/lib.rs
+vm/.build/target/release/deps/kaspa_consensus_core-123923c1fbbd0f93.d:/root/kaspa/references/slh-wallet-release-0.1.0/vm/.build/cargo/git/checkouts/rusty-kaspa-410e06d1fde91a92/01b532e/consensus/core/src/lib.rs
++ grep src/harness.rs vm/.build/target/release/slh-p2sh-probe.d
+/root/kaspa/references/slh-wallet-release-0.1.0/vm/.build/target/release/slh-p2sh-probe: /root/kaspa/references/slh-wallet-release-0.1.0/vm/src/harness.rs /root/kaspa/references/slh-wallet-release-0.1.0/vm/src/main.rs
++ sha256sum vm/.build/target/release/slh-p2sh-probe vm/.build/target/release/.fingerprint/slh-p2sh-probe-e664fbec2b759189/bin-slh-p2sh-probe.json
+8efc80106bce8bb4fe9c0652f5bbe6cab6590b7014dca2e060af6526ba594a9a  vm/.build/target/release/slh-p2sh-probe
+9617f70c1e55cb8189562b7d8e1a87842205d7f0d848e572933f7324e57d7fd6  vm/.build/target/release/.fingerprint/slh-p2sh-probe-e664fbec2b759189/bin-slh-p2sh-probe.json
++ nm -C vm/.build/target/release/slh-p2sh-probe
++ grep -E '(TxScriptEngine.*::execute|harness::measure)'
+000000000024e010 t kaspa_txscript::TxScriptEngine<T,Reused>::execute_script
+00000000002504e0 t kaspa_txscript::TxScriptEngine<T,Reused>::execute
+0000000000247a30 t slh_p2sh_probe::harness::measure
++ grep -nE 'GRAMS_PER_COMPUTE_BUDGET_UNIT:|SCRIPT_UNITS_PER_GRAM:|SCRIPT_UNITS_PER_COMPUTE_BUDGET_UNIT:|SCRIPT_UNITS_PER_COMPUTE_BUDGET_UNIT.saturating_sub' vm/.build/cargo/git/checkouts/rusty-kaspa-410e06d1fde91a92/01b532e/consensus/core/src/mass/units.rs
+4:pub const GRAMS_PER_COMPUTE_BUDGET_UNIT: u64 = 100;
+6:pub const SCRIPT_UNITS_PER_GRAM: u64 = 100;
+7:pub const SCRIPT_UNITS_PER_COMPUTE_BUDGET_UNIT: u64 = GRAMS_PER_COMPUTE_BUDGET_UNIT * SCRIPT_UNITS_PER_GRAM;
+23:    ScriptUnits(SCRIPT_UNITS_PER_COMPUTE_BUDGET_UNIT.saturating_sub(1))
++ grep -n -A3 'fn allowed_script_units' vm/.build/cargo/git/checkouts/rusty-kaspa-410e06d1fde91a92/01b532e/consensus/core/src/tx.rs
+100:    pub fn allowed_script_units(self) -> ScriptUnits {
+101-        let script_units = ScriptUnits::from(self);
+102-        script_units.saturating_add(free_script_units_per_input())
+103-    }

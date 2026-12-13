@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-13T02:32:35.429Z",
+  "status": "PASS",
+  "mode": "desktop file:",
+  "version": "156.0.8078.149",
+  "sha256": "b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea",
+  "scope": "Synthetic address replies. Peak sampled performance.memory is main-realm only, excludes Worker and process RSS. Frame gaps include fixture delivery. No node requests.",
+  "runs": [
+    {
+      "count": 10000,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "methods": [
+        "getServerInfo",
+        "getBlockDagInfo",
+        "getUtxosByAddresses",
+        "getFeeEstimate"
+      ],
+      "denied": 0,
+      "frames": 27,
+      "maxGapMs": 51.5,
+      "peakSampledJsHeap": 20521085,
+      "frameBytes": 3778921,
+      "deliveryMs": 4.1000001430511475,
+      "elapsedMs": 445.2000000476837,
+      "balance": "10000",
+      "status": "10000 UTXOs · 10:32:36 AM",
+      "notice": "",
+      "options": 100,
+      "storage": "Persistent journal · IndexedDB on this origin. Storage can be cleared or evicted. Back up regularly."
+    },
+    {
+      "count": 10001,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "methods": [
+        "getServerInfo",
+        "getBlockDagInfo",
+        "getUtxosByAddresses"
+      ],
+      "denied": 0,
+      "frames": 14,
+      "maxGapMs": 19.59999990463257,
+      "peakSampledJsHeap": 11542282,
+      "frameBytes": 3779300,
+      "deliveryMs": 2.6000001430511475,
+      "elapsedMs": 190,
+      "balance": "—",
+      "status": "Full balance unavailable · incomplete or stale.",
+      "notice": "Address query exceeds 10,000 entries or the size limit. The full balance is unavailable. Online, look up a single historical output or verify a signed transaction separately.",
+      "options": 0,
+      "storage": "Persistent journal · IndexedDB on this origin. Storage can be cleared or evicted. Back up regularly."
+    },
+    {
+      "count": 50000,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "methods": [
+        "getServerInfo",
+        "getBlockDagInfo",
+        "getUtxosByAddresses"
+      ],
+      "denied": 0,
+      "frames": 6,
+      "maxGapMs": 16.200000047683716,
+      "peakSampledJsHeap": 30083437,
+      "frameBytes": 18938921,
+      "deliveryMs": 3.5999999046325684,
+      "elapsedMs": 54.299999952316284,
+      "balance": "—",
+      "status": "Full balance unavailable · incomplete or stale.",
+      "notice": "Address query exceeds 10,000 entries or the size limit. The full balance is unavailable. Online, look up a single historical output or verify a signed transaction separately.",
+      "options": 0,
+      "storage": "Persistent journal · IndexedDB on this origin. Storage can be cleared or evicted. Back up regularly."
+    },
+    {
+      "count": 100000,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "methods": [
+        "getServerInfo",
+        "getBlockDagInfo",
+        "getUtxosByAddresses"
+      ],
+      "denied": 0,
+      "frames": 5,
+      "maxGapMs": 16.199999809265137,
+      "peakSampledJsHeap": 48733149,
+      "frameBytes": 37888921,
+      "deliveryMs": 4.700000047683716,
+      "elapsedMs": 44.200000047683716,
+      "balance": "—",
+      "status": "Full balance unavailable · incomplete or stale.",
+      "notice": "Address query exceeds 10,000 entries or the size limit. The full balance is unavailable. Online, look up a single historical output or verify a signed transaction separately.",
+      "options": 0,
+      "storage": "Persistent journal · IndexedDB on this origin. Storage can be cleared or evicted. Back up regularly."
+    }
+  ]
+}

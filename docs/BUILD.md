@@ -7,19 +7,19 @@ Run from the repository root on Linux with a trusted `PATH`, Git, Node.js 22.23.
 Finish all source and documentation changes first. The candidate script reads the current working files, including eligible untracked files. No new commit, tag, wallet material, node, Rust compiler or signing key is required. Pick a **new** output directory on every run.
 
 ```sh
-OUT=evidence/supply/candidate-v011
+OUT=evidence/supply/candidate-v012
 python3 -B tools/release/candidate.py "$OUT"
 python3 -B tools/release/verify.py "$OUT/dist" --checksums-only
 (cd "$OUT/dist" && sha256sum --strict --check SHA256SUMS.txt)
 sha256sum --strict --check "$OUT/inputs.sha256"
-python3 -B tools/check_candidate.py "$OUT"
+python3 -B tools/check_n23.py "$OUT"
 ```
 
-The input manifest records the working files used by both builds. The final check compares the generated artifacts with the reviewed hashes and test records in this version. For a new candidate, update those records after testing the new build.
+The input manifest records the working files used by both builds. The final check compares the generated artifacts with the 0.1.2 browser reports and offline VM records. It reports live-payment coverage separately. To reproduce a previous candidate, use its checkout, tools and evidence together.
 
 ### Inputs and isolation
 
-`tools/release/candidate.py` filters `git ls-files -z --cached --others --exclude-standard` through an allowlist. It reads working bytes directly, skips unstaged deletions and refuses linked inputs. The snapshot includes `.gitattributes`, `.gitignore`, local helpers and notices, Python generators, the word list, three public binary fixtures, web code, tests, `v2-baseline.json`, npm manifests, release tools and selected documentation. It checks that all top-level `slh-wallet/web/*.test.mjs` are present. Extend the allowlist when introducing another build input type. Review `inputs.sha256` before distribution. Prior outputs, dependency installations, VM projects, evidence, arbitrary JSON and local configuration are excluded.
+`tools/release/candidate.py` filters `git ls-files -z --cached --others --exclude-standard` through an allowlist. It reads working bytes directly, skips unstaged deletions and refuses linked inputs. The snapshot includes `.gitattributes`, `.gitignore`, local helpers and notices, Python generators, the word list, three public binary fixtures, web code, tests, `v2-baseline.json`, npm manifests, release tools and selected documentation. It checks that all top-level `slh-wallet/web/*.test.mjs` are present. Extend the allowlist when introducing another build input type. Review `inputs.sha256` before distribution. Four historical public JSON files from `evidence/followup/` are included as offline test fixtures. `FIXTURES` in `candidate.py` pins their hashes. Prior outputs, dependency installations, VM projects, other evidence, arbitrary JSON and local configuration are excluded.
 
 The script preserves any existing `slh-wallet/SHA256SUMS.txt` separately. It creates two fresh copies of one snapshot with separate temporary directories, homes and npm caches. It discards inherited npm settings and Node overrides. Each copy runs the following commands and records their output, exit codes, UTC times and tool versions.
 

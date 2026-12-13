@@ -57,6 +57,13 @@ for(const [cost,expected] of [[17964600n,19780953n],[20000000n,21832160n]]) test
     else { const p=build(); assert.equal(p.change,0n); assert.equal(p.tx.outputs.length,1); assert.equal(p.pay,n-cost); }
   }
 });
+test('P2SH to P2PK list classification matches full mass checks near rounding boundaries',()=>{
+  for(const fee of [1n,17964600n,17964601n,20000000n,24999999n,25000000n,25000001n]) {
+    const min=minimumInput(fee)??21832160n;
+    for(const v of [1n,fee,fee+1n,min-2n,min-1n,min,min+1n,2900000000000000000n])
+      assert.equal(classify([{amount:String(v)}],fee).availableCount,canSpendMax(v,fee)?1:0);
+  }
+});
 test('fees, storage, dangerous change and unsigned import fail closed',()=>{
   assert.equal(minimumInput(17964599n),null);
   assert.equal(canSpendMax(50000000n,17964600n,'p2sh'),false);
