@@ -116,7 +116,10 @@ export class JsonRpcClient {
       if (!p) return;
       if (m.error != null) p.finish(new RpcError(p.method, m.error));
       else {
-        if (m.params?.removedChainBlockHashes?.length) this.chainRevision++;
+        if (m.params?.removedChainBlockHashes?.length) {
+          this.chainRevision++;
+          this.emit('chain-removed', {removed: null});
+        }
         p.finish(null, m.params);
       }
       return;
@@ -124,7 +127,12 @@ export class JsonRpcClient {
     const params = m.params ?? {};
     if (m.method === 'virtualChainChangedNotification' || params.VirtualChainChanged) {
       const data = params.VirtualChainChanged ?? params;
-      if (!Array.isArray(data.removedChainBlockHashes) || data.removedChainBlockHashes.length) this.chainRevision++;
+      const removed = data.removedChainBlockHashes;
+      const valid = Array.isArray(removed) && removed.every(h => typeof h === 'string' && /^[a-f0-9]{64}$/.test(h));
+      if (!valid || removed.length) {
+        this.chainRevision++;
+        this.emit('chain-removed', {removed: valid ? removed : null});
+      }
       this.emit('virtual-chain-changed', {data});
     } else if (m.method === 'utxosChangedNotification' || params.UtxosChanged) {
       this.emit('utxos-changed', {data: params.UtxosChanged ?? params});
@@ -165,8 +173,11 @@ export class JsonRpcClient {
   subscribeVirtualChainChanged(includeAccepted = false) {
     return this.call('subscribe', {VirtualChainChanged: {include_accepted_transaction_ids: Boolean(includeAccepted)}});
   }
-  /** One physical connection + observed chain-removal fence; never automatic peer failover. */
-  async withChainRead(task) {
+  /** One physical connection + observed chain-removal fence; never automatic peer failover.
+   *  When watch is a Set of 64-hex selected-chain block hashes, only removals of watched blocks,
+   *  malformed notifications or response-level removals invalidate this read. */
+  async withChainRead(task, watch = null) {
+    check(watch === null || watch instanceof Set, 'CHAIN_READ_CHANGED');
     await this.connect();
     const epoch = this.epoch;
     if (!this.observation || this.observation.epoch !== epoch) {
@@ -178,9 +189,22 @@ export class JsonRpcClient {
       throw e;
     }
     const revision = this.chainRevision;
-    const current = () => check(this.ws?.readyState === 1 && this.epoch === epoch && this.chainRevision === revision, 'CHAIN_READ_CHANGED');
-    current();
-    const view = {call: async (...args) => { current(); const result = await this.call(...args); current(); return result; }};
-    const result = await task(view); current(); return result;
+    let invalidated = false;
+    const onRemoved = ({removed}) => {
+      if (watch && (removed === null || removed.some(h => watch.has(h)))) invalidated = true;
+    };
+    if (watch) this.addEventListener('chain-removed', onRemoved);
+    const current = () => check(this.ws?.readyState === 1 && this.epoch === epoch &&
+      (watch ? !invalidated : this.chainRevision === revision), 'CHAIN_READ_CHANGED');
+    try {
+      current();
+      const view = {
+        watch: hash => { check(typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash), 'CHAIN_READ_CHANGED'); watch?.add(hash); },
+        call: async (...args) => { current(); const result = await this.call(...args); current(); return result; }
+      };
+      const result = await task(view); current(); return result;
+    } finally {
+      if (watch) this.removeEventListener('chain-removed', onRemoved);
+    }
   }
 }

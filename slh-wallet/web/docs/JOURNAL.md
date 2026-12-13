@@ -1,4 +1,4 @@
-# TN10 broadcast journal · Local unsigned 0.1.2 candidate
+# TN10 broadcast journal · Experimental unsigned 0.1.2 release
 
 **If a payment is uncertain, keep the original signed file private and check its TXID.** Never sign a replacement or switch inputs to resolve uncertainty. Anyone with the signed file can submit it. Deleting a record cannot revoke a signature.
 

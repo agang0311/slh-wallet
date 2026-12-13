@@ -97,5 +97,43 @@ for path, count in [('vm/tests', 144), ('vm/current/tests', 144), ('browser/expo
 for name, pin in [('tn10/read', hot), ('tn10/disposable-read', hot), ('sync/tn10-final', None)]:
     nodes = report(name, pin)['nodes']
     require(len(nodes) == (1 if pin is None else 3) and all(n['status'] == 'PASS' and 'submitTransaction' not in n['methods'] for n in nodes), name)
-print('PASS TN10 read-only. This check excludes live payments and publisher authentication.')
+tn10 = base / 'tn10'
+wallet = json.loads((tn10 / 'identity.json').read_bytes())
+funding = json.loads((tn10 / 'funding.json').read_bytes())
+repeat = json.loads((tn10 / 'repeat.json').read_bytes())
+require(wallet['html'] == cold and repeat['passed'] == 3 and len({n['node'] for n in repeat['nodes']}) == 3, 'TN10 repeat')
+for i in (0, 1, 2):
+    if i:
+        spend = json.loads((tn10 / f'spend-{i}-accepted.json').read_bytes())
+        sub = json.loads((tn10 / f'spend-{i}-submitted.json').read_bytes())
+        require(spend['accepted'] and spend['vm']['ok'] and len(spend['nodes']) == 3 and spend['pins']['cold'] == cold, f'spend-{i}')
+        if i == 2:
+            require(sub['pins']['cold'] == cold and sub['pins']['hot'] == hot and sub['mode'] == 'advanced-simulated-limit', 'spend-2 pin')
+        txid, accepting = spend['txid'], spend['accepting']
+        coin, outputs, fee = spend['input'], spend['outputs'], int(spend['feeSompi'])
+    else:
+        txid, accepting = funding['txid'], funding['primaryVerification']['acceptingBlock']
+        coin, outputs, fee = funding['input'], funding['outputs'], int(funding['feeSompi'])
+    for node in repeat['nodes']:
+        host = node['node'].split('/')[2]
+        full = json.loads((tn10 / f'repeat-{host}-{i}.json').read_bytes())
+        row, header, tx = node['rows'][i], full['chainBlockHeader'], full['acceptedTransaction']
+        require(node['status'] == 'PASS' and node['remainingEntries'] == 0 and node['info']['networkId'] == 'testnet-10'
+                and full['url'] == node['node'] and full['query']['dataVerbosityLevel'] == 'Full'
+                and row['txid'] == txid == tx['verboseData']['transactionId'] and row['accepting'] == accepting == header['hash']
+                and row['acceptingDaa'] == header['daaScore'] and row['acceptingBlueScore'] == header['blueScore'], 'TN10 recheck')
+        inp, = tx['inputs']
+        entry = inp['verboseData']['utxoEntry']
+        field = 'amount' if i else 'valueSompi'
+        require(inp['previousOutpoint'] == {k: coin[k] for k in ('transactionId', 'index')}
+                and entry['amount'] == int(coin[field]) and entry['scriptPublicKey'] == coin['spk']
+                and entry['amount'] - sum(o['value'] for o in tx['outputs']) == fee, 'input or fee')
+        require([(o['value'], o['scriptPublicKey'], o['covenant']) for o in tx['outputs']]
+                == [(int(o[field]), o['spk'], None) for o in outputs], 'ordered outputs')
+    print('PASS three-node Full recheck', txid)
+replays = [json.loads(line) for line in (tn10 / 'replay.jsonl').read_text().splitlines()]
+require(len(replays) == 6 and all(r['status'] == 'PASS' and r['vm'] and r['python'] and r['openssl'] for r in replays), 'TN10 replay')
+archived = json.loads((tn10 / 'journal-archived.json').read_bytes())
+require(archived['format'] == 'slh-pay-v2-journal-2' and archived['count'] == 2 and all(r['status'] == 'accepted' and r['archived'] for r in archived['records']), 'archived journal')
+print('PASS live TN10 three-node Full recheck, offline replay and IndexedDB archive')
 print('PASS unsigned candidate consistency. Manifest SHA-256', files[SUMS])

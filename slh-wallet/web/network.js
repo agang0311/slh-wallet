@@ -14,7 +14,12 @@ export async function withNode(url, signal, action, write=false) {
   check(nodes.includes(url), 'NETWORK');
   const client = new JsonRpcClient({url,allowedMethods:write ? [...READ_METHODS,'submitTransaction'] : READ_METHODS});
   const stop = () => client.close();
+  let observedRevision, watchedBlocks = null, watchedInvalid = false;
+  const onRemoved = ({removed}) => {
+    if (watchedBlocks && (removed === null || removed.some(h => watchedBlocks.has(h)))) watchedInvalid = true;
+  };
   abortIfNeeded(signal); signal.addEventListener('abort',stop,{once:true});
+  client.addEventListener('chain-removed', onRemoved);
   try {
     await client.connect();
     const epoch = client.epoch;
@@ -22,10 +27,9 @@ export async function withNode(url, signal, action, write=false) {
       abortIfNeeded(signal);
       check(epoch === client.epoch && client.ws?.readyState === 1,'NODE_DISCONNECTED');
     };
-    let observedRevision;
     function guardChain() {
       current();
-      check(observedRevision===undefined || observedRevision===client.chainRevision,'CHAIN_READ_CHANGED');
+      check(!watchedInvalid && (observedRevision===undefined || observedRevision===client.chainRevision),'CHAIN_READ_CHANGED');
     }
     const rpc = {
       guardChain,
@@ -33,10 +37,18 @@ export async function withNode(url, signal, action, write=false) {
         if (method==='submitTransaction') guardChain(); else current();
         return client.call(method,params,timeout,{...options,signal});
       },
-      async withChainRead(fn) {
+      async withChainRead(fn,watch=null) {
         current();
+        if (watch) {
+          watchedBlocks??=new Set();
+          for (const h of watch) watchedBlocks.add(h);
+          return client.withChainRead(view=>fn({
+            watch:h=>{ view.watch(h); watchedBlocks.add(h); },
+            call:view.call
+          }),watch);
+        }
         const result=await client.withChainRead(fn);
-        // Do not submit if a removal was observed after any successful read.
+        // Do not submit if a removal was observed after any unscoped chain read.
         observedRevision??=client.chainRevision;
         return result;
       },
@@ -55,7 +67,7 @@ export async function withNode(url, signal, action, write=false) {
     check(typeof info.hasUtxoIndex==='boolean','NODE_CAPABILITIES');
     rpc.hasUtxoIndex=info.hasUtxoIndex;
     current(); return await action(rpc);
-  } finally { signal.removeEventListener('abort',stop); client.close(); }
+  } finally { signal.removeEventListener('abort',stop); client.removeEventListener('chain-removed',onRemoved); client.close(); }
 }
 async function api(path,signal=new AbortController().signal) {
   const timer = new AbortController();
@@ -93,14 +105,15 @@ export async function locateAccepting(id,signal) {
 // Inspect the original node DTO before a base adapter normalizes optional
 // fields. Keep every call inside the original chain read and reorg fence.
 export function checkedChainRead(rpc,method,validate) {
-  return {withChainRead(task) {
+  return {withChainRead(task,watch=null) {
     return rpc.withChainRead(view=>task({
+      watch:view.watch,
       async call(name,params) {
         const reply=await view.call(name,params);
         if (name===method) validate(reply,params);
         return reply;
       }
-    }));
+    }),watch);
   }};
 }
 

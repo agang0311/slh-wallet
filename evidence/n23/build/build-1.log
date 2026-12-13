@@ -1,18 +1,18 @@
-2026-12-13T02:34:47.587386+00:00 Linux x86_64 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
-2026-12-13T02:34:47.587471+00:00 $ node --version
+2026-12-13T03:11:46.299878+00:00 Linux x86_64 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]
+2026-12-13T03:11:46.299938+00:00 $ node --version
 v22.23.2
-2026-12-13T02:34:47.591926+00:00 exit 0
-2026-12-13T02:34:47.591990+00:00 $ npm --version
+2026-12-13T03:11:46.303122+00:00 exit 0
+2026-12-13T03:11:46.303176+00:00 $ npm --version
 10.9.8
-2026-12-13T02:34:47.690300+00:00 exit 0
-2026-12-13T02:34:47.690386+00:00 $ python3 --version
+2026-12-13T03:11:46.390364+00:00 exit 0
+2026-12-13T03:11:46.390462+00:00 $ python3 --version
 Python 3.13.5
-2026-12-13T02:34:47.691510+00:00 exit 0
-2026-12-13T02:34:47.691564+00:00 $ npm ci --prefix slh-wallet/web --ignore-scripts --no-audit --no-fund
+2026-12-13T03:11:46.391498+00:00 exit 0
+2026-12-13T03:11:46.391538+00:00 $ npm ci --prefix slh-wallet/web --ignore-scripts --no-audit --no-fund
 
-added 7 packages in 4s
-2026-12-13T02:34:51.531398+00:00 exit 0
-2026-12-13T02:34:51.531516+00:00 $ npm ls --prefix slh-wallet/web --all --json
+added 7 packages in 3s
+2026-12-13T03:11:49.419586+00:00 exit 0
+2026-12-13T03:11:49.419690+00:00 $ npm ls --prefix slh-wallet/web --all --json
 {
   "version": "0.1.2",
   "name": "slh-wallet",
@@ -91,8 +91,8 @@ added 7 packages in 4s
     }
   }
 }
-2026-12-13T02:34:51.766685+00:00 exit 0
-2026-12-13T02:34:51.766784+00:00 $ npm test --prefix slh-wallet/web
+2026-12-13T03:11:49.661676+00:00 exit 0
+2026-12-13T03:11:49.661773+00:00 $ npm test --prefix slh-wallet/web
 
 > slh-wallet@0.1.2 test
 > node --test *.test.mjs
@@ -101,451 +101,451 @@ TAP version 13
 # Subtest: 10,000 rows, target extraction, lossless amounts and fresh independent P0 read
 ok 1 - 10,000 rows, target extraction, lossless amounts and fresh independent P0 read
   ---
-  duration_ms: 1068.534444
+  duration_ms: 947.942151
   type: 'test'
   ...
 # Subtest: live target does not skip invalid siblings, duplicate keys, depth, node, byte or count limits
 ok 2 - live target does not skip invalid siblings, duplicate keys, depth, node, byte or count limits
   ---
-  duration_ms: 453.441213
+  duration_ms: 410.954165
   type: 'test'
   ...
 # Subtest: P0 classifies worker LIMIT only as unavailable and keeps action socket open
 ok 3 - P0 classifies worker LIMIT only as unavailable and keeps action socket open
   ---
-  duration_ms: 119.22574
+  duration_ms: 118.658988
   type: 'test'
   ...
 # Subtest: ordered subscribe race, duplicates, removal and reorg use validated Map without refetch
 ok 4 - ordered subscribe race, duplicates, removal and reorg use validated Map without refetch
   ---
-  duration_ms: 554.67222
+  duration_ms: 544.536085
   type: 'test'
   ...
 # Subtest: explicit subscription error permits snapshot-only mode, malformed ack or identity does not
 ok 5 - explicit subscription error permits snapshot-only mode, malformed ack or identity does not
   ---
-  duration_ms: 164.153848
+  duration_ms: 171.940383
   type: 'test'
   ...
 # Subtest: inconsistent or hostile deltas invalidate without exposing a partial update
 ok 6 - inconsistent or hostile deltas invalidate without exposing a partial update
   ---
-  duration_ms: 450.742691
+  duration_ms: 452.936031
   type: 'test'
   ...
 # Subtest: snapshot and incremental cache caps fail without truncation, including buffered overflow
 ok 7 - snapshot and incremental cache caps fail without truncation, including buffered overflow
   ---
-  duration_ms: 527.5253
+  duration_ms: 507.170948
   type: 'test'
   ...
 # Subtest: disconnect fences old socket, retries read-only on same node and reconciles silent losses
 ok 8 - disconnect fences old socket, retries read-only on same node and reconciles silent losses
   ---
-  duration_ms: 422.496272
+  duration_ms: 431.588373
   type: 'test'
   ...
 # Subtest: reconnected snapshots reset backoff immediately and only consecutive failures exhaust retries
 ok 9 - reconnected snapshots reset backoff immediately and only consecutive failures exhaust retries
   ---
-  duration_ms: 225.441207
+  duration_ms: 259.438938
   type: 'test'
   ...
 # Subtest: lost worker reply times out with no result or retry on initial scan
 ok 10 - lost worker reply times out with no result or retry on initial scan
   ---
-  duration_ms: 21.760823
+  duration_ms: 20.585821
   type: 'test'
   ...
 # Subtest: stop while pending, abort, worker startup and worker crash all fail closed
 ok 11 - stop while pending, abort, worker startup and worker crash all fail closed
   ---
-  duration_ms: 62.325403
+  duration_ms: 42.460975
   type: 'test'
   ...
 # Subtest: pre-submit failure, spent input or changed witness makes no attempt
 ok 12 - pre-submit failure, spent input or changed witness makes no attempt
   ---
-  duration_ms: 28.082954
+  duration_ms: 25.229792
   type: 'test'
   ...
 # Subtest: import after restart requires an exact file, explicit consent and fresh status twice
 ok 13 - import after restart requires an exact file, explicit consent and fresh status twice
   ---
-  duration_ms: 33.06446
+  duration_ms: 21.777038
   type: 'test'
   ...
 # Subtest: a pending, accepted, unavailable or ambiguous status between review and send blocks replay
 ok 14 - a pending, accepted, unavailable or ambiguous status between review and send blocks replay
   ---
-  duration_ms: 33.030248
+  duration_ms: 29.141087
   type: 'test'
   ...
 # Subtest: a new lookup or node change revokes replay approval, and a missing input blocks the final write
 ok 15 - a new lookup or node change revokes replay approval, and a missing input blocks the final write
   ---
-  duration_ms: 60.47083
+  duration_ms: 27.467381
   type: 'test'
   ...
 # Subtest: manual lookup updates acceptance, warns on loss and never sends a replacement
 ok 16 - manual lookup updates acceptance, warns on loss and never sends a replacement
   ---
-  duration_ms: 6.556326
+  duration_ms: 4.391189
   type: 'test'
   ...
 # Subtest: known pending and accepted status block first submission even without journal history
 ok 17 - known pending and accepted status block first submission even without journal history
   ---
-  duration_ms: 10.175697
+  duration_ms: 6.614821
   type: 'test'
   ...
 # Subtest: node switch cannot turn missing into advanced approval, and an observed reorg cancels send
 ok 18 - node switch cannot turn missing into advanced approval, and an observed reorg cancels send
   ---
-  duration_ms: 10.954243
+  duration_ms: 16.571567
   type: 'test'
   ...
 # Subtest: restored claims cannot overwrite a locally known acceptance, including on a node switch
 ok 19 - restored claims cannot overwrite a locally known acceptance, including on a node switch
   ---
-  duration_ms: 8.816129
+  duration_ms: 6.004613
   type: 'test'
   ...
 # Subtest: session consent and separate advanced approval are both mandatory
 ok 20 - session consent and separate advanced approval are both mandatory
   ---
-  duration_ms: 5.371501
+  duration_ms: 3.497057
   type: 'test'
   ...
 # Subtest: advanced authorization does not survive hidden, cancel, changed evidence or missing input
 ok 21 - advanced authorization does not survive hidden, cancel, changed evidence or missing input
   ---
-  duration_ms: 16.576484
+  duration_ms: 13.304837
   type: 'test'
   ...
 # Subtest: shell preserves journal only for hot reentry and never forwards the offline envelope
 ok 22 - shell preserves journal only for hot reentry and never forwards the offline envelope
   ---
-  duration_ms: 12.005592
+  duration_ms: 6.652959
   type: 'test'
   ...
 # Subtest: both signed formats yield only a checked uint32 outpoint
 ok 23 - both signed formats yield only a checked uint32 outpoint
   ---
-  duration_ms: 6.085775
+  duration_ms: 3.125576
   type: 'test'
   ...
 # Subtest: explicit session mode, fallback and mandatory consent/guard fail closed
 ok 24 - explicit session mode, fallback and mandatory consent/guard fail closed
   ---
-  duration_ms: 8.468574
+  duration_ms: 9.457558
   type: 'test'
   ...
 # Subtest: unknown precedes session backup, synchronous guard and one timeout, never retries
 ok 25 - unknown precedes session backup, synchronous guard and one timeout, never retries
   ---
-  duration_ms: 2.587595
+  duration_ms: 3.867805
   type: 'test'
   ...
 # Subtest: canonical RPC copy pins nested data and bigint without structuredClone
 ok 26 - canonical RPC copy pins nested data and bigint without structuredClone
   ---
-  duration_ms: 0.806083
+  duration_ms: 1.139562
   type: 'test'
   ...
 # Subtest: only explicit rejection for this transaction counts as rejection
 ok 27 - only explicit rejection for this transaction counts as rejection
   ---
-  duration_ms: 3.950519
+  duration_ms: 8.128888
   type: 'test'
   ...
 # Subtest: archive requires depth and exact Full spend, keeps conflict index, reactivates on change or loss
 ok 28 - archive requires depth and exact Full spend, keeps conflict index, reactivates on change or loss
   ---
-  duration_ms: 3.597022
+  duration_ms: 8.06981
   type: 'test'
   ...
 # Subtest: same outpoint blocks other TXIDs and changes omitted from consensus TXID
 ok 29 - same outpoint blocks other TXIDs and changes omitted from consensus TXID
   ---
-  duration_ms: 1.387832
+  duration_ms: 3.161846
   type: 'test'
   ...
 # Subtest: stale review, stale observation and reused replay grant cannot write
 ok 30 - stale review, stale observation and reused replay grant cannot write
   ---
-  duration_ms: 2.769118
+  duration_ms: 3.276214
   type: 'test'
   ...
 # Subtest: in-flight attempt blocks concurrent observations and replay even during session backup
 ok 31 - in-flight attempt blocks concurrent observations and replay even during session backup
   ---
-  duration_ms: 6.045643
+  duration_ms: 2.211209
   type: 'test'
   ...
 # Subtest: public metadata cannot grant replay or replace local observations
 ok 32 - public metadata cannot grant replay or replace local observations
   ---
-  duration_ms: 2.48622
+  duration_ms: 7.248064
   type: 'test'
   ...
 # Subtest: restored metadata stays private and an untrusted scan cursor cannot grant replay
 ok 33 - restored metadata stays private and an untrusted scan cursor cannot grant replay
   ---
-  duration_ms: 1.638519
+  duration_ms: 2.340784
   type: 'test'
   ...
 # Subtest: strict imports are atomic under conflicting, malformed and duplicate data
 ok 34 - strict imports are atomic under conflicting, malformed and duplicate data
   ---
-  duration_ms: 3.180617
+  duration_ms: 5.835321
   type: 'test'
   ...
 # Subtest: volume totals are required safe integers with one-based parts, including empty backups
 ok 35 - volume totals are required safe integers with one-based parts, including empty backups
   ---
-  duration_ms: 13.004673
+  duration_ms: 4.816114
   type: 'test'
   ...
 # Subtest: session export ties all parts to one generation and limit, surviving duplicate merges
 ok 36 - session export ties all parts to one generation and limit, surviving duplicate merges
   ---
-  duration_ms: 1.489
+  duration_ms: 2.382334
   type: 'test'
   ...
 # Subtest: bounded session handoff, paged export and import beyond 1000, no eviction on overflow
 ok 37 - bounded session handoff, paged export and import beyond 1000, no eviction on overflow
   ---
-  duration_ms: 280.716641
+  duration_ms: 251.303108
   type: 'test'
   ...
 # Subtest: V2 reference 0 · script, address, SPK, two digests
 ok 38 - V2 reference 0 · script, address, SPK, two digests
   ---
-  duration_ms: 228.687321
+  duration_ms: 271.002112
   type: 'test'
   ...
 # Subtest: V2 reference 1 · script, address, SPK, two digests
 ok 39 - V2 reference 1 · script, address, SPK, two digests
   ---
-  duration_ms: 205.752308
+  duration_ms: 152.933767
   type: 'test'
   ...
 # Subtest: V2 reference 2 · script, address, SPK, two digests
 ok 40 - V2 reference 2 · script, address, SPK, two digests
   ---
-  duration_ms: 197.041026
+  duration_ms: 148.718479
   type: 'test'
   ...
 # Subtest: V2 reference 3 · script, address, SPK, two digests
 ok 41 - V2 reference 3 · script, address, SPK, two digests
   ---
-  duration_ms: 218.10887
+  duration_ms: 162.371702
   type: 'test'
   ...
 # Subtest: V2 reference 4 · script, address, SPK, two digests
 ok 42 - V2 reference 4 · script, address, SPK, two digests
   ---
-  duration_ms: 142.951924
+  duration_ms: 174.484117
   type: 'test'
   ...
 # Subtest: public signature · noble and independent reconstruction, negative mutations
 ok 43 - public signature · noble and independent reconstruction, negative mutations
   ---
-  duration_ms: 802.906227
+  duration_ms: 820.797996
   type: 'test'
   ...
 # Subtest: Max spend boundary at 17964600 sompi
 ok 44 - Max spend boundary at 17964600 sompi
   ---
-  duration_ms: 313.56762
+  duration_ms: 326.547246
   type: 'test'
   ...
 # Subtest: Max spend boundary at 20000000 sompi
 ok 45 - Max spend boundary at 20000000 sompi
   ---
-  duration_ms: 252.522389
+  duration_ms: 290.446931
   type: 'test'
   ...
 # Subtest: P2SH to P2PK list classification matches full mass checks near rounding boundaries
 ok 46 - P2SH to P2PK list classification matches full mass checks near rounding boundaries
   ---
-  duration_ms: 4.576516
+  duration_ms: 4.879412
   type: 'test'
   ...
 # Subtest: fees, storage, dangerous change and unsigned import fail closed
 ok 47 - fees, storage, dangerous change and unsigned import fail closed
   ---
-  duration_ms: 109.554681
+  duration_ms: 116.501392
   type: 'test'
   ...
 # Subtest: older browser cancellation blocks node writes before connect and while connecting
 ok 48 - older browser cancellation blocks node writes before connect and while connecting
   ---
-  duration_ms: 15.519196
+  duration_ms: 17.243193
   type: 'test'
   ...
 # Subtest: fee at or above the input cannot produce a payment or a zero output
 ok 49 - fee at or above the input cannot produce a payment or a zero output
   ---
-  duration_ms: 0.481523
+  duration_ms: 0.59992
   type: 'test'
   ...
 # Subtest: small amounts cannot be combined and exclusions do not count twice
 ok 50 - small amounts cannot be combined and exclusions do not count twice
   ---
-  duration_ms: 0.17817
+  duration_ms: 0.25108
   type: 'test'
   ...
 # Subtest: address scan + last input + snapshot · 999
 ok 51 - address scan + last input + snapshot · 999
   ---
-  duration_ms: 92.812976
+  duration_ms: 87.812453
   type: 'test'
   ...
 # Subtest: address scan + last input + snapshot · 1000
 ok 52 - address scan + last input + snapshot · 1000
   ---
-  duration_ms: 70.502945
+  duration_ms: 72.185804
   type: 'test'
   ...
 # Subtest: address scan + last input + snapshot · 1001
 ok 53 - address scan + last input + snapshot · 1001
   ---
-  duration_ms: 60.959273
+  duration_ms: 51.372523
   type: 'test'
   ...
 # Subtest: address scan + last input + snapshot · 10000
 ok 54 - address scan + last input + snapshot · 10000
   ---
-  duration_ms: 531.434313
+  duration_ms: 421.368474
   type: 'test'
   ...
 # Subtest: oversize, duplicate outpoint, malicious RPC and JSON input
 ok 55 - oversize, duplicate outpoint, malicious RPC and JSON input
   ---
-  duration_ms: 69.809114
+  duration_ms: 56.997193
   type: 'test'
   ...
 # Subtest: node rate hints are bounded, rounded upward and never change the fee
 ok 56 - node rate hints are bounded, rounded upward and never change the fee
   ---
-  duration_ms: 44.292536
+  duration_ms: 46.292776
   type: 'test'
   ...
 # Subtest: noble signature and both exports · 1001st target before verify and submit, complete reconstruction
 ok 57 - noble signature and both exports · 1001st target before verify and submit, complete reconstruction
   ---
-  duration_ms: 1805.770611
+  duration_ms: 1628.439621
   type: 'test'
   ...
 # Subtest: restore anchors a new scan before funding even when live verification works
 ok 58 - restore anchors a new scan before funding even when live verification works
   ---
-  duration_ms: 344.846508
+  duration_ms: 334.21822
   type: 'test'
   ...
 # Subtest: shared validator checks excluded and non-target rows and keeps exact totals
 ok 59 - shared validator checks excluded and non-target rows and keeps exact totals
   ---
-  duration_ms: 1.181137
+  duration_ms: 1.215139
   type: 'test'
   ...
 # Subtest: recorded V2 signed file and RPC verify independently with live or historical output
 ok 60 - recorded V2 signed file and RPC verify independently with live or historical output
   ---
-  duration_ms: 1691.704809
+  duration_ms: 1611.929366
   type: 'test'
   ...
 # Subtest: manual selection checks Full even with live UTXO, ignores supplied claims, and can reproduce the draft
 ok 61 - manual selection checks Full even with live UTXO, ignores supplied claims, and can reproduce the draft
   ---
-  duration_ms: 234.79545
+  duration_ms: 221.160123
   type: 'test'
   ...
 # Subtest: live missing, mismatch, ineligible and malformed data all block both paths
 ok 62 - live missing, mismatch, ineligible and malformed data all block both paths
   ---
-  duration_ms: 133.951329
+  duration_ms: 126.254338
   type: 'test'
   ...
 # Subtest: only a specific missing index or capacity error allows the Full fallback
 ok 63 - only a specific missing index or capacity error allows the Full fallback
   ---
-  duration_ms: 413.425391
+  duration_ms: 439.4534
   type: 'test'
   ...
 # Subtest: mandatory eligibility and exact Full txid, including omitted fields, coinbase and covenant binding
 ok 64 - mandatory eligibility and exact Full txid, including omitted fields, coinbase and covenant binding
   ---
-  duration_ms: 139.020969
+  duration_ms: 146.383909
   type: 'test'
   ...
 # Subtest: REST provides only a locator. Explicit hash disables REST and is never silently replaced
 ok 65 - REST provides only a locator. Explicit hash disables REST and is never silently replaced
   ---
-  duration_ms: 70.763988
+  duration_ms: 81.78401
   type: 'test'
   ...
 # Subtest: advanced path rejects altered signatures, transaction structure and imported qualification claims
 ok 66 - advanced path rejects altered signatures, transaction structure and imported qualification claims
   ---
-  duration_ms: 1154.242637
+  duration_ms: 1162.781903
   type: 'test'
   ...
 # Subtest: replay needs a complete, well-formed cursor scan and exact pool miss
 ok 67 - replay needs a complete, well-formed cursor scan and exact pool miss
   ---
-  duration_ms: 4.055726
+  duration_ms: 4.007292
   type: 'test'
   ...
 # Subtest: one fence pins the sink before scanning, stops at coverage on a moving chain and rejects an early empty page
 ok 68 - one fence pins the sink before scanning, stops at coverage on a moving chain and rejects an early empty page
   ---
-  duration_ms: 0.65718
+  duration_ms: 0.689457
   type: 'test'
   ...
 # Subtest: replay checks historical acceptance and ID or REST hints against Full records
 ok 69 - replay checks historical acceptance and ID or REST hints against Full records
   ---
-  duration_ms: 3.235872
+  duration_ms: 2.690083
   type: 'test'
   ...
 # Subtest: synchronous guardChain pins the first successful revision, detects later reorgs, cancellation and closure
 ok 70 - synchronous guardChain pins the first successful revision, detects later reorgs, cancellation and closure
   ---
-  duration_ms: 3.002688
+  duration_ms: 4.489331
   type: 'test'
   ...
 # Subtest: 8 MiB overflow only closes the isolated read. Identity failures on either connection stop review
 ok 71 - 8 MiB overflow only closes the isolated read. Identity failures on either connection stop review
   ---
-  duration_ms: 311.609908
+  duration_ms: 308.388576
   type: 'test'
   ...
 # Subtest: wallet file round trip and password buffer cleanup
 ok 72 - wallet file round trip and password buffer cleanup
   ---
-  duration_ms: 1816.019344
+  duration_ms: 1894.767585
   type: 'test'
   ...
 # Subtest: authentication covers public metadata and ciphertext
 ok 73 - authentication covers public metadata and ciphertext
   ---
-  duration_ms: 3564.19068
+  duration_ms: 3327.990916
   type: 'test'
   ...
 # Subtest: file format rejects duplicates, unsupported parameters and noncanonical encodings
 ok 74 - file format rejects duplicates, unsupported parameters and noncanonical encodings
   ---
-  duration_ms: 535.036997
+  duration_ms: 533.300203
   type: 'test'
   ...
 # Subtest: only whole minutes from 1 through 60 are allowed
 ok 75 - only whole minutes from 1 through 60 are allowed
   ---
-  duration_ms: 0.262465
+  duration_ms: 0.266579
   type: 'test'
   ...
 1..75
@@ -556,14 +556,14 @@ ok 75 - only whole minutes from 1 through 60 are allowed
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6007.689174
-2026-12-13T02:34:57.906625+00:00 exit 0
-2026-12-13T02:34:57.906718+00:00 $ npm run --prefix slh-wallet/web build
+# duration_ms 5847.769663
+2026-12-13T03:11:55.645106+00:00 exit 0
+2026-12-13T03:11:55.645210+00:00 $ npm run --prefix slh-wallet/web build
 
 > slh-wallet@0.1.2 build
 > node pack.mjs
 
 9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d  slh-wallet-cold.html
-b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea  slh-wallet-hot.html
-41a0ca760352fc1efa4adfc15ac9c3b7d46d1e9c71fba8773cd0166516711179  slh-wallet.html
-2026-12-13T02:34:58.268246+00:00 exit 0
+0456d4c6d5a9166c51f196e49554ecd04bad00996054fb8ae492b57747bb87a2  slh-wallet-hot.html
+3893860a23af8ae70af215d96dd8c5f07d5edb9340888bac0ac94c8d3b98164e  slh-wallet.html
+2026-12-13T03:11:56.009330+00:00 exit 0

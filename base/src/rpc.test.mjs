@@ -108,3 +108,26 @@ test('oversize, binary, count and aggregate queue overflow reject before decodin
     await assert.rejects(p,message); assert.equal(calls,0); assert.equal(rpc.ws,null);
   }
 });
+
+test('scoped chain reads survive unrelated tip churn but fail on watched or malformed removals',async()=>{
+  const a='1'.repeat(64), p='2'.repeat(64), tip='3'.repeat(64);
+  const notify=(rpc,removed)=>rpc.ws.receive(JSON.stringify({method:'virtualChainChangedNotification',
+    params:{VirtualChainChanged:{removedChainBlockHashes:removed}}}));
+  const rpc=client();
+  const pending=rpc.withChainRead(async view=>{
+    view.watch(p);
+    notify(rpc,[tip]);
+    const call=view.call('getSinkBlueScore'); await tick();
+    rpc.ws.receive(JSON.stringify({id:rpc.ws.sent.at(-1).id,params:{blueScore:10}}));
+    return call;
+  },new Set([a]));
+  await tick(); rpc.ws.receive(JSON.stringify({id:rpc.ws.sent[0].id,params:{id:1}}));
+  assert.deepEqual(await pending,{blueScore:10});
+  for(const bad of [[a],[p],['bad'],null]) {
+    await assert.rejects(rpc.withChainRead(async view=>{
+      view.watch(p); notify(rpc,bad);
+    },new Set([a])),/CHAIN_READ_CHANGED/);
+  }
+  await assert.rejects(rpc.withChainRead(async()=>{notify(rpc,[tip]);}),/CHAIN_READ_CHANGED/);
+  rpc.close();
+});

@@ -1,6 +1,6 @@
-# SLH Wallet v0.1.2 · Local unsigned TN10 candidate
+# SLH Wallet v0.1.2 · Experimental unsigned TN10 release
 
-See the [0.1.2 report](../docs/VALIDATION.md) and [N2/N3 evidence](n23/). The [build records](n23/build/) reference the same Cold, Hot and Combined bytes as the scoped browser tests. New funded TN10 payments are blocked. The transactions in `followup/` predate this candidate.
+See the [0.1.2 validation report](../docs/VALIDATION.md), [0.1.2 live TN10 acceptance](../docs/TN10-0.1.2.md) and [N2/N3 evidence](n23/). The [build records](n23/build/) reference the same final Cold, Hot and Combined bytes as the scoped browser, Moto X40 and Spend 2 Advanced broadcast tests. The transactions in `followup/` belong to the historical v0.1.1 release.
 
 ## Historical v0.1.1 evidence
 

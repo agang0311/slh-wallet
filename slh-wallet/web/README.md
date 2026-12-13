@@ -1,6 +1,6 @@
 # SLH Wallet user guide
 
-**Version 0.1.2 · Kaspa Testnet 10 · Local unsigned candidate**
+**Version 0.1.2 · Kaspa Testnet 10 · Experimental unsigned release**
 
 Use two devices if possible. Use only test funds and a fresh test backup. Keep the signing device disconnected, with browser extensions, cloud keyboards, clipboard synchronization and screen sharing disabled. An infected browser can steal secrets even without a network connection.
 

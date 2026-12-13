@@ -1,12 +1,12 @@
-# SLH Wallet 0.1.2 · Local unsigned TN10 candidate
+# SLH Wallet 0.1.2 · Experimental TN10 release
 
 A local, single-file wallet for experimenting with **SLH-DSA-SHA2-128s on Kaspa Testnet 10**. It uses one fixed P2SH address and a stateless hash-based signature for each payment. The redeem script checks the signature and the transaction fields using existing Kaspa Script operations.
 
-> **Testnet only.** Use a disposable test backup. Never enter recovery words from a wallet holding real assets. This local candidate is unsigned and has no independent security audit. Check the version and scope in the [validation report](docs/VALIDATION.md). All 0.1.1 evidence is historical.
+> **Testnet only.** Use a disposable test backup. Never enter recovery words from a wallet holding real assets. This release is unsigned and has no independent security audit. Check the version and scope in the [validation report](docs/VALIDATION.md) and [0.1.2 TN10 acceptance](docs/TN10-0.1.2.md). All 0.1.1 evidence is historical.
 
 [User guide](slh-wallet/web/README.md) · [Broadcast journal](slh-wallet/web/docs/JOURNAL.md) · [Security](SECURITY.md) · [Build instructions](docs/BUILD.md)
 
-## Local candidate files
+## Release files
 
 | File | Use it for |
 | --- | --- |

@@ -2,51 +2,57 @@ TAP version 13
 # Subtest: asynchronous frame parser preserves notification order and response ids
 ok 1 - asynchronous frame parser preserves notification order and response ids
   ---
-  duration_ms: 9.239243
+  duration_ms: 6.399635
   type: 'test'
   ...
 # Subtest: exclusive single-call parser preserves errors, prior default and subsequent synchronous reads
 ok 2 - exclusive single-call parser preserves errors, prior default and subsequent synchronous reads
   ---
-  duration_ms: 2.067516
+  duration_ms: 1.936466
   type: 'test'
   ...
 # Subtest: closed epoch, asynchronous rejection and mismatched ids cannot complete another call
 ok 3 - closed epoch, asynchronous rejection and mismatched ids cannot complete another call
   ---
-  duration_ms: 1.321833
+  duration_ms: 1.286199
   type: 'test'
   ...
 # Subtest: parser cancellation and timeout discard late notifications
 ok 4 - parser cancellation and timeout discard late notifications
   ---
-  duration_ms: 51.454395
+  duration_ms: 50.460628
   type: 'test'
   ...
 # Subtest: a simultaneous result and error cannot prove rejection or an exact mempool miss
 ok 5 - a simultaneous result and error cannot prove rejection or an exact mempool miss
   ---
-  duration_ms: 3.172328
+  duration_ms: 2.240683
   type: 'test'
   ...
 # Subtest: address frames above the general 64 MiB ceiling still report LIMIT
 ok 6 - address frames above the general 64 MiB ceiling still report LIMIT
   ---
-  duration_ms: 2.405996
+  duration_ms: 1.920036
   type: 'test'
   ...
 # Subtest: oversize, binary, count and aggregate queue overflow reject before decoding
 ok 7 - oversize, binary, count and aggregate queue overflow reject before decoding
   ---
-  duration_ms: 2.220235
+  duration_ms: 1.550665
   type: 'test'
   ...
-1..7
-# tests 7
+# Subtest: scoped chain reads survive unrelated tip churn but fail on watched or malformed removals
+ok 8 - scoped chain reads survive unrelated tip churn but fail on watched or malformed removals
+  ---
+  duration_ms: 1.865197
+  type: 'test'
+  ...
+1..8
+# tests 8
 # suites 0
-# pass 7
+# pass 8
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 139.623237
+# duration_ms 126.116464

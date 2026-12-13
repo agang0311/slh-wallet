@@ -29,9 +29,9 @@ export function acceptanceFromPage(v, txid, accepting, sink = null) {
       covenantId: i.verboseData.utxoEntry.covenantId ?? null, spk: i.verboseData.utxoEntry.scriptPublicKey,
     } : null)};
 }
-function fenced(rpc, task) {
+function fenced(rpc, task, watch = null) {
   check(typeof rpc?.withChainRead === 'function', 'CHAIN_READ_FENCE_REQUIRED');
-  return rpc.withChainRead(task);
+  return watch ? rpc.withChainRead(task, watch) : rpc.withChainRead(task);
 }
 
 /** Fresh Full acceptance read on one connection. A later reorg may invalidate the returned observation. */
@@ -41,12 +41,13 @@ export function acceptedAt(rpc, txid, accepting) {
     const b = (await view.call('getBlock', {hash: accepting, includeTransactions: false})).block;
     check(b?.header?.hash === accepting && b.verboseData?.isChainBlock === true, 'NOT_CHAIN');
     const parent = hash32(b.verboseData.selectedParentHash);
+    view.watch?.(parent);
     const sink = rpcUint((await view.call('getSinkBlueScore')).blueScore), score = rpcUint(b.header.blueScore);
     check(sink >= score, 'SINK_BEHIND');
     const v = await view.call('getVirtualChainFromBlockV2', {startHash: parent, dataVerbosityLevel: 'Full',
       minConfirmationCount: sink > score ? sink - score - 1n : 0n});
     return acceptanceFromPage(v, txid, accepting, sink);
-  });
+  }, new Set([accepting]));
 }
 /** DAA distance only. Caller chooses a policy threshold and performs a new acceptedAt read after it. */
 export function acceptanceDepth(virtualDaa, acceptingDaa) {

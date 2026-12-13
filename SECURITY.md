@@ -1,6 +1,6 @@
 # Security and support
 
-SLH Wallet 0.1.2 is a local, unsigned Kaspa Testnet 10 candidate. **Never use mainnet funds, real wallet recovery words or a password reused elsewhere.** There is no independent security audit. Check the version in the [validation report](docs/VALIDATION.md). The [0.1.1 evidence](docs/TN10-CANDIDATE.md) is historical.
+SLH Wallet 0.1.2 is a local, unsigned Kaspa Testnet 10 release. **Never use mainnet funds, real wallet recovery words or a password reused elsewhere.** There is no independent security audit. Check the version in the [validation report](docs/VALIDATION.md) and [0.1.2 TN10 acceptance](docs/TN10-0.1.2.md). The [0.1.1 evidence](docs/TN10-CANDIDATE.md) is historical.
 
 ## Protect the signer
 

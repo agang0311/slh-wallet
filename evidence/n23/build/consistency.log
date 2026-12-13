@@ -1,4 +1,4 @@
-PASS SHA-256, ZIP and 20 documents. Publisher authentication BLOCKED (unsigned).
+PASS SHA-256, ZIP and 21 documents. Publisher authentication BLOCKED (unsigned).
 PASS rejected one-bit change in SHA256SUMS.txt
 PASS rejected one-bit change in slh-wallet-cold.html
 PASS rejected one-bit change in slh-wallet-hot.html
@@ -10,5 +10,8 @@ PASS Moto content URI, synthetic journal, native vault cycle and simulated RPC
 PASS vm/tests 144 records
 PASS vm/current/tests 144 records
 PASS browser/exports 6 records
-PASS TN10 read-only. This check excludes live payments and publisher authentication.
-PASS unsigned candidate consistency. Manifest SHA-256 39a3331f9ecb83295c98c54f0fe41e1c3d98399df62b49c1483385beed7c00fe
+PASS three-node Full recheck dbc0a98387ade55bd24b9cce5bb33a3dffb68438660bd945388551fd320ef991
+PASS three-node Full recheck 637919793f9a0c657e69a2baa2a5b295f341c72bf46f8d777c9718ce6690f045
+PASS three-node Full recheck f7f57b88df61f87cb340f3bce364e44c503bdfcea8165b77a509843367fc4b0a
+PASS live TN10 three-node Full recheck, offline replay and IndexedDB archive
+PASS unsigned candidate consistency. Manifest SHA-256 f378200f783c1c4f97da3eacb3bd06994c4ce96fbfce03eccdf1e64087af680c

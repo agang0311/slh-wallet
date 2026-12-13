@@ -1,16 +1,18 @@
 # Changelog
 
-## 0.1.2 · Local unsigned TN10 candidate
+## 0.1.2 · Experimental unsigned TN10 release
 
 - Keep V2 scripts, payment digest, 400 CBU budget, key derivation and vault format unchanged.
 - Record `unknown` before submission. Standalone Hot probes IndexedDB and checks conflicts atomically across tabs sharing the database. Combined and fallback sessions require consent and request a backup before sending.
 - Replace the 1,000-input journal limit with paged history, reversible archiving and [JSON volumes](slh-wallet/web/docs/JOURNAL.md). Session storage remains bounded. There is no migration from the 0.1.1 journal.
 - Add read-only **Watch changes** with worker validation and periodic address snapshots. The cache is provisional. Hot passes no snapshot to Cold.
 - Separate local signature verification from live input checks. Add single-output lookup and explicit advanced broadcast using TN10 Full history when the address scan exceeds capacity or the UTXO index is unavailable.
+- Scope `acceptedAt` chain-removal watches to the verified accepting block and its selected parent so 10-BPS tip churn does not spuriously abort historical Full checks, while keeping watched-block removals, malformed notifications and unscoped replay scans fail-closed.
+- Live [0.1.2 TN10 acceptance](docs/TN10-0.1.2.md) passed for receipt, standard payment with change, live `Watch changes` UTXO delta observation, change re-spend via manual Full lookup and Advanced broadcast (with simulated 10,001-row address `LIMIT`), IndexedDB UI archiving, three-node Full recheck and offline VM/Python/OpenSSL replay.
 
 See the [validation report](docs/VALIDATION.md) for version-specific evidence.
 
-## 0.1.1 · Historical unsigned TN10 candidate
+## 0.1.1 · Historical unsigned TN10 release
 
 - Keep V2 bytecode, derivation, payment encoding, 400 CBU, addresses and vault format unchanged. Existing V2 backups require no migration.
 - Show input availability separately from the total. Reject change that cannot fund a modeled Max payment at the same fee. Show 100 eligible entries at a time with a 10,000-entry address limit.

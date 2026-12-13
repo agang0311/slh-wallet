@@ -1,0 +1,34 @@
+{
+  "format": "slh-pay-v2-journal-2",
+  "network": "testnet-10",
+  "batch": "832fedc8cc3e2fe37482e400103cbf1b6e248ce5dbd975d22eb6f90ea7b13db8",
+  "part": 1,
+  "parts": 1,
+  "count": 2,
+  "records": [
+    {
+      "txid": "f7f57b88df61f87cb340f3bce364e44c503bdfcea8165b77a509843367fc4b0a",
+      "outpoint": "637919793f9a0c657e69a2baa2a5b295f341c72bf46f8d777c9718ce6690f045:1",
+      "fingerprint": "65dc57b782dcde5b6a54be8e6cf69830aae76d1ec118d57f300cd9a7f01ae5d5",
+      "cursor": "319d83b1e75e0d0689ec09925c1936f286d45d75327249c50422aaecef88d7b8",
+      "attemptedAt": "2026-12-13T03:04:16.055Z",
+      "outcome": "submitted",
+      "updatedAt": "2026-12-13T03:06:04.703Z",
+      "status": "accepted",
+      "accepting": "0a7f24094eb6ee2e96bf77b4843e07468944f6539d0266721e976f66e4876606",
+      "archived": true
+    },
+    {
+      "txid": "637919793f9a0c657e69a2baa2a5b295f341c72bf46f8d777c9718ce6690f045",
+      "outpoint": "dbc0a98387ade55bd24b9cce5bb33a3dffb68438660bd945388551fd320ef991:0",
+      "fingerprint": "5c800fd5005b84b9d9061f4095511ba73e5f7402484ac3813e814b039f03fac1",
+      "cursor": "0dc546c278519464eec8535de6f76cb4dea7f4100687977feb2dab0ecf028b94",
+      "attemptedAt": "2026-12-13T02:53:51.571Z",
+      "outcome": "submitted",
+      "updatedAt": "2026-12-13T03:05:58.104Z",
+      "status": "accepted",
+      "accepting": "44876ee8a7174cd95c52b913c79d323a54c11d3f2eadb0741d62e38b9ac011c8",
+      "archived": true
+    }
+  ]
+}

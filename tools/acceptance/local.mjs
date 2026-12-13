@@ -17,7 +17,7 @@ const s=statSync(scratch);check(s.isDirectory()&&s.uid===process.getuid()&&!(s.m
 export const read=name=>readFileSync(join(scratch,name));
 export const save=(name,data)=>writeFileSync(join(scratch,name),data,{flag:'wx',mode:0o600});
 export const sha=data=>createHash('sha256').update(data).digest('hex');
-export const pins=n23?{cold:'9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d',hot:'b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea'}:{cold:'3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953',hot:'f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f'};
+export const pins=n23?{cold:'9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d',hot:'0456d4c6d5a9166c51f196e49554ecd04bad00996054fb8ae492b57747bb87a2'}:{cold:'3c4d5eae29196704a7e0f03872c44add455038be3b7601fe6fff2f5b31abc953',hot:'f6c6b16173287d25a0574e558997502b3e7d7fd562f77efda25b9a31a6e06e0f'};
 export const now=()=>new Date().toISOString();
 export async function launch(mode){
  const file=resolve(n23?'evidence/supply/candidate-v012/dist':'evidence/supply/candidate-v011/dist','slh-wallet-'+mode+'.html');check(sha(readFileSync(file))===pins[mode]);

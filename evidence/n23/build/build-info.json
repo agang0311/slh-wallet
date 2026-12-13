@@ -1,28 +1,28 @@
 {
-  "base_revision": "2f6c0ba9db6e8e14975b32ac98d4e9c9b98e4c94",
+  "base_revision": "3fa34331360e94a455a7c532f7864d8f6fe980ae",
   "builds": [
     {
-      "SHA256SUMS.txt": "39a3331f9ecb83295c98c54f0fe41e1c3d98399df62b49c1483385beed7c00fe",
+      "SHA256SUMS.txt": "f378200f783c1c4f97da3eacb3bd06994c4ce96fbfce03eccdf1e64087af680c",
       "slh-wallet-cold.html": "9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d",
-      "slh-wallet-hot.html": "b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea",
-      "slh-wallet-tn10.zip": "f00e2e2ea092d83a5e66595a386386bd10acb6618da6defeead54acf9f555927",
-      "slh-wallet.html": "41a0ca760352fc1efa4adfc15ac9c3b7d46d1e9c71fba8773cd0166516711179"
+      "slh-wallet-hot.html": "0456d4c6d5a9166c51f196e49554ecd04bad00996054fb8ae492b57747bb87a2",
+      "slh-wallet-tn10.zip": "2991c80fdaf231eae9849cc59d95f21f73ef8a44479cc46dea59b528dc5c9472",
+      "slh-wallet.html": "3893860a23af8ae70af215d96dd8c5f07d5edb9340888bac0ac94c8d3b98164e"
     },
     {
-      "SHA256SUMS.txt": "39a3331f9ecb83295c98c54f0fe41e1c3d98399df62b49c1483385beed7c00fe",
+      "SHA256SUMS.txt": "f378200f783c1c4f97da3eacb3bd06994c4ce96fbfce03eccdf1e64087af680c",
       "slh-wallet-cold.html": "9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d",
-      "slh-wallet-hot.html": "b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea",
-      "slh-wallet-tn10.zip": "f00e2e2ea092d83a5e66595a386386bd10acb6618da6defeead54acf9f555927",
-      "slh-wallet.html": "41a0ca760352fc1efa4adfc15ac9c3b7d46d1e9c71fba8773cd0166516711179"
+      "slh-wallet-hot.html": "0456d4c6d5a9166c51f196e49554ecd04bad00996054fb8ae492b57747bb87a2",
+      "slh-wallet-tn10.zip": "2991c80fdaf231eae9849cc59d95f21f73ef8a44479cc46dea59b528dc5c9472",
+      "slh-wallet.html": "3893860a23af8ae70af215d96dd8c5f07d5edb9340888bac0ac94c8d3b98164e"
     }
   ],
-  "end": "2026-12-13T02:35:07.880633+00:00",
-  "inputs_sha256": "254d70c30b3aace3f44ddb789d77819ed336823bbe9447c7b5cf7a2bf7d97a07",
+  "end": "2026-12-13T03:12:05.645192+00:00",
+  "inputs_sha256": "e4502d31e92105513fde13e0310966308a5ccc23bb86adee5c83147451d96ce2",
   "lock_sha256": "33f145453d76435b889e9e25129b4ea27fee0fd55337b9a854a38beb15a38338",
   "packages_sha256": "d32e7aed4f3e3998f43c23d4d1d49763829a68e86a202359917afcacf93eedb5",
   "publisher_signature": "BLOCKED",
   "reproducibility": "PASS",
   "source": "worktree",
-  "start": "2026-12-13T02:34:47.580969+00:00",
+  "start": "2026-12-13T03:11:46.293633+00:00",
   "version": "0.1.2"
 }

@@ -310,6 +310,28 @@ test('synchronous guardChain pins the first successful revision, detects later r
   await withNode(nodes[0],controller.signal,rpc=>{
     controller.abort(Error('cancelled')); assert.throws(rpc.guardChain,/cancelled/);
   });
+  const tip='f'.repeat(64), parent='e'.repeat(64);
+  await withNode(nodes[0],signal,async rpc=>{
+    await rpc.withChainRead(async view=>{
+      view.watch(parent);
+      socket.change([tip]);
+    },new Set([accepting]));
+    socket.change([tip]);
+    assert.equal(rpc.guardChain(),undefined);
+    socket.change([parent]);
+    assert.throws(rpc.guardChain,/CHAIN_READ_CHANGED/);
+    assert.throws(()=>rpc.call('submitTransaction'),/CHAIN_READ_CHANGED/);
+  },true);
+  await withNode(nodes[0],signal,async rpc=>{
+    await rpc.withChainRead(async()=>{},new Set([accepting]));
+    socket.change([accepting]);
+    assert.throws(rpc.guardChain,/CHAIN_READ_CHANGED/);
+  },true);
+  await withNode(nodes[0],signal,async rpc=>{
+    await rpc.withChainRead(async()=>{},new Set([accepting]));
+    socket.change(['not-a-hash']);
+    assert.throws(rpc.guardChain,/CHAIN_READ_CHANGED/);
+  },true);
   assert.ok(!methods.includes('submitTransaction'));
 });
 

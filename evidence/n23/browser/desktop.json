@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "started": "2026-12-13T02:32:34.914Z",
+  "started": "2026-12-13T03:06:19.113Z",
   "os": "Linux 6.12.117+deb13-cloud-amd64 x64",
   "node": "v22.23.2",
   "protocol": "file:",
@@ -50,8 +50,8 @@
   "chromium": "156.0.8078.149",
   "sha256": {
     "slh-wallet-cold.html": "9af9659358b1228c3fd8f5043cd395ae453ec996110191a257c5e0766d82506d",
-    "slh-wallet-hot.html": "b4dd8fbf73e7046ad15cf73a090c452a547c4fdb5b32b0c2b92f5821f1f036ea",
-    "slh-wallet.html": "41a0ca760352fc1efa4adfc15ac9c3b7d46d1e9c71fba8773cd0166516711179"
+    "slh-wallet-hot.html": "0456d4c6d5a9166c51f196e49554ecd04bad00996054fb8ae492b57747bb87a2",
+    "slh-wallet.html": "3893860a23af8ae70af215d96dd8c5f07d5edb9340888bac0ac94c8d3b98164e"
   },
   "mock": {
     "reads": 11,
@@ -78,5 +78,5 @@
     }
   ],
   "passed": 31,
-  "finished": "2026-12-13T02:33:16.706Z"
+  "finished": "2026-12-13T03:06:59.123Z"
 }
