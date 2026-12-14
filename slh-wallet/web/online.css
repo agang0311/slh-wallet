@@ -1,7 +1,4 @@
 .online .explorer{display:flex;width:fit-content;max-width:100%;align-items:center;min-height:44px;font:600 14px/1.5 system-ui,sans-serif;color:var(--accent);text-underline-offset:4px;text-decoration-color:#86acbf;overflow-wrap:anywhere}
 .online .explorer:hover,.online .explorer:focus-visible{text-decoration-color:currentColor}
-.online dd .explorer{margin-bottom:-8px}
+.online .caution{white-space:pre-line;overflow-wrap:anywhere}
 #txExplorer:not(:empty){margin-top:4px}
-.historyRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:12px}
-.historyRow .record{margin:0;justify-content:start;text-align:left}
-@media(max-width:640px){.historyRow{grid-template-columns:minmax(0,1fr);gap:0}.historyRow .explorer{justify-self:end}}

@@ -3,6 +3,7 @@
 import {bytesToHex as hex, hexToBytes as bytes} from '@noble/hashes/utils.js';
 import {check, cat, same} from '../../base/src/bytes.js';
 import {jsonText} from '../../base/src/json.js';
+import {prefix} from './domain.js';
 import {spkToAddress} from '../../base/src/address.js';
 import {sompiToKas, parseSompi} from '../../base/src/amount.js';
 import {slots} from 'wallet:template';
@@ -59,7 +60,7 @@ async function rebuild(raw,watch,coin) {
   check(fee > 0n,'FEE');
   const spk = rpcFile ? pay.scriptPublicKey : pay.spk;
   check(typeof spk === 'string' && spk.startsWith('0000'),'SIGNED');
-  const recipient = spkToAddress({version:0,script:spk.slice(4)},'kaspatest');
+  const recipient = spkToAddress({version:0,script:spk.slice(4)},prefix);
   const p = plan(watch,{coin,recipient,payment:sompiToKas(value(pay)),fee:sompiToKas(fee),sequence:String(i.sequence)});
   const sig = bytes(i.signatureScript.slice(6,6+SIGNATURE_BYTES*2));
   const rebuilt = exportSigned(p,watch,sig);

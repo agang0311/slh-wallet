@@ -1,4 +1,4 @@
-// Existing public TN10 evidence only. No key generation, signing or submit RPC.
+// Existing public TN10 evidence only. No key generation, signing or live submissions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -21,7 +21,7 @@ registerHooks({resolve(id,context,next){
   const code='export const {template,slots,redeemBytes}='+JSON.stringify(defs);
   return {url:'data:text/javascript;base64,'+Buffer.from(code).toString('base64'),shortCircuit:true};
 }});
-const {reviewSigned,selectPrevout,checkLivePrevout}=await import('./prevout.js');
+const {reviewSigned,selectPrevout,checkLivePrevout,signedOutpoint}=await import('./prevout.js');
 const {verifySignedWithPrevout,identify,inspect}=await import('./inspect.js');
 const {nodes,status,withNode}=await import('./network.js');
 const {validateCoins}=await import('./coins.js');
@@ -32,31 +32,26 @@ const [fund,spend,change]=[0,1,2].map(i=>evidence(`repeat-vector-10.kaspa.green-
 const rawOf=record=>readPublic(jsonText(txToRpc(txFromRpc(record.acceptedTransaction))));
 const raw=rawOf(spend),watch=identify(raw),review=evidence('spend-1-review');
 const coin=review.input,op={transactionId:coin.transactionId,index:coin.index};
-const accepting=fund.chainBlockHeader.hash,zero='0'.repeat(64),cursor='a'.repeat(64);
+const accepting=fund.chainBlockHeader.hash,zero='0'.repeat(64);
 const addressMethod='getUtxosByAddresses';
 const entry=(patch={})=>({address:watch.address,outpoint:{...op},utxoEntry:{amount:coin.amount,
   scriptPublicKey:coin.spk,blockDaaScore:100,isCoinbase:false,covenantId:null,...patch}});
 const limit=()=>{throw new Error('LIMIT');};
-const miss=()=>{throw new RpcError('getMempoolEntry',`Transaction ${op.transactionId} not found`);};
-const page=(hashes=[])=>({removedChainBlockHashes:[],addedChainBlockHashes:hashes,
-  acceptedTransactionIds:hashes.map(acceptingBlockHash=>({acceptingBlockHash,acceptedTransactionIds:[]}))});
-function mock({entries=[entry()],record=fund,chain=true,pool=miss,scan=()=>page(),removed=[],tip=cursor}={}) {
+const miss=id=>{throw new RpcError('getMempoolEntry',`Transaction ${id} not found`);};
+function mock({entries=[entry()],record=fund,chain=true,pool=miss,removed=[]}={}) {
   const methods=[];
   const rpc={methods,withChainRead:task=>task(rpc),async call(method,params) {
     methods.push(method);
     const {chainBlockHeader:header,acceptedTransaction:tx}=record;
     switch(method) {
       case addressMethod: return {entries:typeof entries==='function'?entries():entries};
-      case 'getBlock': return {block:{header:params.hash===cursor?{hash:cursor,blueScore:header.blueScore}:header,
-        verboseData:{isChainBlock:chain,selectedParentHash:record.query.startHash}}};
-      case 'getSink': return {sink:tip};
+      case 'getBlock': return {block:{header,verboseData:{isChainBlock:chain,selectedParentHash:record.query.startHash}}};
       case 'getSinkBlueScore': return {blueScore:header.blueScore+10};
       case 'getVirtualChainFromBlockV2':
         assert.equal(params.dataVerbosityLevel,'Full'); assert.equal(params.startHash,record.query.startHash);
         return {removedChainBlockHashes:removed,addedChainBlockHashes:[header.hash],
           chainBlockAcceptedTransactions:[{chainBlockHeader:header,acceptedTransactions:[tx]}]};
-      case 'getVirtualChainFromBlock': return scan(params);
-      case 'getMempoolEntry': assert.equal(params.includeOrphanPool,true); return pool();
+      case 'getMempoolEntry': assert.equal(params.includeOrphanPool,true); return pool(params.transactionId);
       default: assert.fail(`unexpected RPC ${method}`);
     }
   }};
@@ -68,11 +63,12 @@ function signedFile() {
   return {version:1n,inputs:[input],outputs:review.outputs,gas:'0',lockTime:'0',payload:'',subnetworkId:raw.subnetworkId};
 }
 
-test('restore anchors a new scan before funding even when live verification works',async()=>{
-  const result=await reviewSigned(mock(),raw,watch,{accepting,restore:true});
-  assert.equal(result.anchor,fund.query.startHash);assert.equal(result.advanced,false);
-  await assert.rejects(reviewSigned(mock({chain:false}),raw,watch,{accepting,restore:true}),/PREVOUT/);
-  await assert.rejects(reviewSigned(mock({entries:[entry({amount:'99999999'})]}),raw,watch,{accepting,restore:true}),/UTXO/);
+test('signedOutpoint accepts one exact uint32 index from either signed format',()=>{
+  for(const file of [raw,signedFile()]) assert.deepEqual(signedOutpoint(file),op);
+  for(const index of [0n,0xffffffffn]) assert.equal(signedOutpoint({inputs:[{...op,index}]}).index,Number(index));
+  for(const index of [null,'7',7,-1n,0x100000000n]) assert.throws(()=>signedOutpoint({inputs:[{...op,index}]}),/SIGNED/);
+  for(const inputs of [null,[],[null],[op,op],[{...op,index:0n,previousOutpoint:null}],[{transactionId:'bad',index:0n}]])
+    assert.throws(()=>signedOutpoint({inputs}),/SIGNED/);
 });
 test('shared validator checks excluded and non-target rows and keeps exact totals',()=>{
   const a=entry(),b=entry({isCoinbase:true}); b.outpoint.index=1;
@@ -143,7 +139,7 @@ test('only a specific missing index or capacity error allows the Full fallback',
   }
   for(const e of [new RpcError('getServerInfo',message),new RpcError(addressMethod,message+'?'),
     new RpcError(addressMethod,'LIMIT'),...['RPC_TIMEOUT','NODE_DISCONNECTED','NETWORK','RPC_FRAME','RPC_ABORTED',
-      'COINS_WORKER','COINS_WORKER_TIMEOUT','JSON_DEPTH','NODE_UTXO_INDEX_REQUIRED'].map(m=>Error(m))]) {
+      'RPC_RESPONSE_ID','JSON_DUPLICATE','JSON_DEPTH','NODE_UTXO_INDEX_REQUIRED'].map(m=>Error(m))]) {
     const rpc=mock({entries:()=>{throw e;}});
     await assert.rejects(reviewSigned(rpc,raw,watch,{accepting}),e);
     assert.deepEqual(rpc.methods,[addressMethod]);
@@ -205,73 +201,58 @@ test('advanced path rejects altered signatures, transaction structure and import
   await assert.rejects(reviewSigned(mock(),raw,watch,{signal:controller.signal}),/cancelled/);
 });
 
-test('replay needs a complete, well-formed cursor scan and exact pool miss',async t=>{
-  t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));
-  const id=op.transactionId;
-  const complete=mock({tip:accepting,scan:({startHash})=>page(startHash===cursor?[accepting]:[])});
-  assert.equal((await status(complete,id,cursor)).pending,false);
-  assert.equal(complete.methods[0],'getMempoolEntry');
-  assert.equal((await status(mock(),id,null)).pending,undefined);
-  assert.equal((await status(mock(),id,cursor,undefined,zero)).pending,undefined);
-  const stalled=()=>{throw Error('RPC_TIMEOUT');};
-  const malformed=()=>{const p=page([accepting]); p.acceptedTransactionIds[0].acceptedTransactionIds=['x']; return p;};
-  let count=0;
-  for(const options of [{pool:stalled},{pool:()=>{throw new Error(`Transaction ${id} not found`);}},
-    {pool:()=>{throw new RpcError('getMempoolEntry',`Transaction ${zero} not found`);}},
-    {scan:stalled},{chain:false},{scan:()=>page()},{scan:()=>page([String(++count).repeat(64)])},
-    {scan:()=>({...page([accepting]),acceptedTransactionIds:[]})},
-    {scan:()=>({...page(),removedChainBlockHashes:[zero]})},{scan:()=>page([cursor])},{scan:malformed}]) {
-    const result=await status(mock({tip:accepting,...options}),id,cursor);
-    assert.equal(result.pending,undefined); assert.equal(result.hit,undefined);
+test('payment fields and canonical encoding are bound for both live and historical reviews',async()=>{
+  const changes=[
+    tx=>tx.outputs[0].scriptPublicKey='000020'+'ab'.repeat(32)+'ac',
+    tx=>tx.outputs[0].value++,tx=>tx.outputs[1].value--,
+    tx=>tx.outputs[1].scriptPublicKey=tx.outputs[0].scriptPublicKey,
+    tx=>tx.inputs[0].sequence++,tx=>tx.inputs[0].previousOutpoint.index++,
+    tx=>tx.inputs[0].computeBudget--,tx=>tx.storageMass++,
+    tx=>tx.inputs[0].signatureScript='4e'+tx.inputs[0].signatureScript.slice(2)
+  ];
+  for(const entries of [[entry()],limit]) for(const change of changes) {
+    const tx=structuredClone(raw); change(tx);
+    await assert.rejects(reviewSigned(mock({entries}),tx,watch,{accepting}));
   }
-  assert.equal(count,3);
-  const pending=mock({pool:()=>({mempoolEntry:{transaction:{},fee:1,isOrphan:true}})});
-  assert.equal((await status(pending,id,cursor)).pending,true);
-  const ctrl=new AbortController(); ctrl.abort(Error('cancelled'));
-  await assert.rejects(status(mock(),id,cursor,ctrl.signal),/cancelled/);
 });
 
-test('one fence pins the sink before scanning, stops at coverage on a moving chain and rejects an early empty page',async t=>{
+test('status reports the requested pool transaction or unknown without a negative proof',async t=>{
+  const id=op.transactionId;
   const rest=t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));
-  const id=op.transactionId,first='b'.repeat(64),next='c'.repeat(64);
-  for (const early of [false,true]) {
-    const calls=[],starts=[];
-    const adapter=mock({tip:accepting,scan:({startHash})=>{
-      starts.push(startHash);
-      if (startHash===cursor) return page([first]);
-      if (startHash===first) return early ? page() : page([accepting,next]);
-      return page([zero]);
-    }});
-    let fences=0;
-    const rpc={call(method){assert.equal(method,'getMempoolEntry'); return miss();},
-      withChainRead(task){
-        fences++;
-        return task({call(method,params){calls.push(method); return adapter.call(method,params);}});
-      }};
-    const result=await status(rpc,id,cursor);
-    assert.equal(result.pending,early?undefined:false);
-    assert.equal(fences,1);
-    assert.deepEqual(calls,['getSink','getBlock','getSinkBlueScore','getVirtualChainFromBlock','getVirtualChainFromBlock']);
-    assert.deepEqual(starts,[cursor,first]); assert.equal(rest.mock.callCount(),early?1:0);
+  for(const flags of [{is_orphan:true},{isOrphan:false}]) {
+    const rpc=mock({pool:()=>({mempoolEntry:{transaction:fund.acceptedTransaction,fee:1,...flags}})});
+    const result=await status(rpc,id);
+    assert.equal(result.status,'mempool'); assert.equal(result.pending,true);
+    assert.match(result.label,flags.is_orphan?/Orphan/:/Mempool/);
+    assert.deepEqual(rpc.methods,['getMempoolEntry']);
   }
-  const same=mock({tip:cursor});
-  assert.equal((await status(same,id,cursor)).pending,false);
-  assert.deepEqual(same.methods,['getMempoolEntry','getSink','getBlock','getSinkBlueScore']);
+  assert.equal(rest.mock.callCount(),0);
+  for(const pool of [miss,()=>miss(zero),()=>{throw Error('RPC_TIMEOUT');},
+    ()=>({mempoolEntry:{transaction:spend.acceptedTransaction,fee:1,isOrphan:false}})]) {
+    const rpc=mock({pool});
+    const result=await status(rpc,id);
+    assert.equal(result.status,'unknown'); assert.equal(result.pending,undefined); assert.equal(result.hit,undefined);
+    assert.deepEqual(rpc.methods,['getMempoolEntry']);
+  }
+  const ctrl=new AbortController(); ctrl.abort(Error('cancelled'));
+  await assert.rejects(status(mock(),id,ctrl.signal),/cancelled/);
 });
 
-test('replay checks historical acceptance and ID or REST hints against Full records',async t=>{
-  const id=op.transactionId;
-  t.mock.method(globalThis,'fetch',async()=>new Response(JSON.stringify({transaction_id:id,is_accepted:true,accepting_block_hash:accepting})));
-  const scan=()=>{const r=page([accepting]); r.acceptedTransactionIds[0].acceptedTransactionIds=[id]; return r;};
-  assert.equal((await status(mock({tip:accepting}),id,cursor)).hit.accepting,accepting);
-  for (const [at,prior] of [[cursor,accepting],[cursor,null],[null,null]]) {
-    const rpc=mock({scan,tip:accepting});
-    const result=await status(rpc,id,at,undefined,prior);
-    assert.equal(result.hit.txid,id); assert.equal(result.hit.accepting,accepting);
-    assert.equal(result.pending,undefined); assert.ok(rpc.methods.includes('getVirtualChainFromBlockV2'));
-    const invalid=await status(mock({scan,removed:[cursor],tip:accepting}),id,at,undefined,prior);
-    assert.equal(invalid.pending,undefined); assert.equal(invalid.hit,undefined);
+test('only a fresh Full record establishes acceptance, a reorg permits a fresh review of the original input',async t=>{
+  const id=review.txid,hash=spend.chainBlockHeader.hash;
+  t.mock.method(globalThis,'fetch',async()=>new Response(JSON.stringify({transaction_id:id,is_accepted:true,accepting_block_hash:hash})));
+  const rpc=mock({record:spend});
+  const result=await status(rpc,id);
+  assert.equal(result.status,'accepted'); assert.equal(result.hit.txid,id); assert.equal(result.hit.accepting,hash);
+  assert.deepEqual(rpc.methods,['getMempoolEntry','getBlock','getSinkBlueScore','getVirtualChainFromBlockV2']);
+  await assert.rejects(reviewSigned(mock({entries:[]}),raw,watch),/SPENT/);
+  for(const options of [{chain:false},{removed:[hash]},{record:fund}]) {
+    const stale=await status(mock({record:spend,...options}),id);
+    assert.equal(stale.status,'unknown'); assert.equal(stale.hit,undefined);
   }
+  const restored=mock(),fresh=await reviewSigned(restored,raw,watch);
+  assert.equal(fresh.p.txId,id); assert.deepEqual(readPublic(jsonText(fresh.rpc)),raw);
+  assert.deepEqual(restored.methods,[addressMethod]);
 });
 
 test('synchronous guardChain pins the first successful revision, detects later reorgs, cancellation and closure',async t=>{
@@ -285,7 +266,8 @@ test('synchronous guardChain pins the first successful revision, detects later r
     send(text){
       const {id,method}=parseJson(text); methods.push(method);
       const server={networkId:'testnet-10',hasUtxoIndex:true,isSynced:true,virtualDaaScore:1};
-      const params={getServerInfo:server,getBlockDagInfo:{network:'testnet-10'},subscribe:{id:1}}[method];
+      const params={getServerInfo:server,getBlockDagInfo:{network:'testnet-10'},subscribe:{id:1},
+        submitTransaction:{transactionId:review.txid}}[method];
       this.onmessage({data:jsonText({id,params})});
     }
     change(removedChainBlockHashes){
@@ -297,10 +279,10 @@ test('synchronous guardChain pins the first successful revision, detects later r
   await withNode(nodes[0],signal,async rpc=>{
     closedGuard=rpc.guardChain;
     assert.equal(rpc.guardChain(),undefined);
-    await assert.rejects(rpc.withChainRead(async()=>{socket.change([cursor]);}),/CHAIN_READ_CHANGED/);
+    await assert.rejects(rpc.withChainRead(async()=>{socket.change([zero]);}),/CHAIN_READ_CHANGED/);
     await rpc.withChainRead(async()=>{});
     socket.change([]); assert.equal(rpc.guardChain(),undefined);
-    socket.change([cursor]); assert.throws(rpc.guardChain,/CHAIN_READ_CHANGED/);
+    socket.change([zero]); assert.throws(rpc.guardChain,/CHAIN_READ_CHANGED/);
     await rpc.withChainRead(async()=>{});
     assert.throws(rpc.guardChain,/CHAIN_READ_CHANGED/);
     assert.throws(()=>rpc.call('submitTransaction'),/CHAIN_READ_CHANGED/);
@@ -332,7 +314,21 @@ test('synchronous guardChain pins the first successful revision, detects later r
     socket.change(['not-a-hash']);
     assert.throws(rpc.guardChain,/CHAIN_READ_CHANGED/);
   },true);
+  const request={transaction:raw,allowOrphan:false};
+  await withNode(nodes[0],signal,async rpc=>{
+    await rpc.withChainRead(async()=>{},new Set([accepting]));
+    const pending=rpc.call('submitTransaction',request);
+    socket.change([accepting]);
+    await assert.rejects(pending,/CHAIN_READ_CHANGED/);
+  },true);
   assert.ok(!methods.includes('submitTransaction'));
+  await withNode(nodes[0],signal,async rpc=>{
+    assert.throws(()=>rpc.call('submitTransaction',{...request,allowOrphan:true}),/RPC_METHOD/);
+    const pending=rpc.call('submitTransaction',request);
+    assert.throws(()=>rpc.call('submitTransaction',request),/RPC_METHOD/);
+    assert.equal((await pending).transactionId,review.txid);
+  },true);
+  assert.equal(methods.filter(m=>m==='submitTransaction').length,1);
 });
 
 test('8 MiB overflow only closes the isolated read. Identity failures on either connection stop review',async t=>{
@@ -378,11 +374,7 @@ test('8 MiB overflow only closes the isolated read. Identity failures on either 
 if(process.env.N3_TN10_READ==='1') test('TN10 read-only · recorded funding output and V2 signature',async t=>{
   const node=nodes[0];
   t.diagnostic(`${new Date().toISOString()} ${node} ${op.transactionId}:${op.index} ${accepting}`);
-  const current=await withNode(node,new AbortController().signal,async rpc=>{
-    // Node lacks the Hot Worker. Request raw validated RPC data on this socket.
-    const adapter={call:(method,params)=>rpc.call(method,params)};
-    return checkLivePrevout(adapter,watch,op,coin);
-  });
+  const current=await withNode(node,new AbortController().signal,rpc=>checkLivePrevout(rpc,watch,op,coin));
   assert.equal(current.status,'missing');
   t.diagnostic('PASS · live read found no such unspent output');
   const result=await withNode(node,new AbortController().signal,async rpc=>{

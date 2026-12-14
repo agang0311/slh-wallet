@@ -1,4 +1,5 @@
 // Offline worker. Only an authenticated vault session may sign transactions.
+import {network} from './domain.js';
 import {encryptVault,decryptVault} from './vault.js';
 import {timeoutMs} from './vault-format.js';
 import {xchacha20poly1305} from '@noble/ciphers/chacha.js';
@@ -35,7 +36,9 @@ async function derive(data, allowPublic=false) {
     phrase = mnemonic(untext(data.phrase),allowPublic);
     if (data.op === 'backup') check(data.commitment === hex(sha256(phrase)), 'BACKUP');
     salt = ascii('mnemonic' + untext(data.pass).normalize('NFKD'));
-    const domain = ascii('kaspa/slh-wallet/v1'), info = ascii('FIPS205/keygen/testnet-10');
+    // The shared public known-answer signature uses the historical TN10 key.
+    // Real backup and restoration always use this signer's compiled network.
+    const domain = ascii('kaspa/slh-wallet/v1'), info = ascii(`FIPS205/keygen/${allowPublic?'testnet-10':network}`);
     if (crypto.subtle) {
       const password = await crypto.subtle.importKey('raw',phrase,'PBKDF2',false,['deriveBits']);
       seed = new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-512',iterations:2048,salt},password,512));

@@ -1,4 +1,4 @@
-"""Emit the TN10 V2 public template and unsigned examples for the HTML packer.
+"""Emit V2 public templates and unsigned examples for the HTML packer.
 
 No key generation, signing, verification or network access.
 """
@@ -13,7 +13,7 @@ from wallet.transaction import descriptor, make_draft
 
 
 def emit():
-    network = 'testnet-10'
+    network = sys.argv[1] if len(sys.argv) > 1 else 'testnet-10'
     pk = (ROOT / 'wallet/fixtures/testnet-10-under1/pk.bin').read_bytes()
     watch, redeem = descriptor(network, pk)
     examples = []

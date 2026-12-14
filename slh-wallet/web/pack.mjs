@@ -65,7 +65,7 @@ const modules = {
 };
 async function bundle(entry,solo=false) {
   const result = await build({absWorkingDir:here,entryPoints:[entry],bundle:true,write:false,charset:'utf8',
-    define:{__SOLO__:String(solo),...(entry==='online.js' ? {__COINS_WORKER__:JSON.stringify(coinsWorker)} : {})},
+    define:{__SOLO__:String(solo)},
     platform:'browser',target:'es2022',format:'iife',metafile:true,legalComments:'inline',
     plugins:[{name:'inline',setup(ctx) {
       ctx.onResolve({filter:/^wallet:/},args=>({path:args.path,namespace:'local'}));
@@ -81,8 +81,6 @@ async function bundle(entry,solo=false) {
   }
   return result.outputFiles[0].text;
 }
-// Only the Hot entry receives this script. The Worker has no transport or signing code.
-const coinsWorker = await bundle('coins-worker.js');
 modules['wallet:worker'] = await bundle('signer.js');
 const version = JSON.parse(read('package.json')).version;
 const notices = ['@noble/ciphers/LICENSE','@noble/post-quantum/LICENSE','@noble/hashes/LICENSE','qr/LICENSE-MIT','qr/LICENSE']

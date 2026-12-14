@@ -13,3 +13,9 @@ rpc-transaction*.json
 *.zip
 /slh-wallet/slh-wallet*.html
 /slh-wallet/*.sha256
+/android/assets/
+/dist/
+*.jks
+*.p12
+*.keystore
+*.mobileprovision

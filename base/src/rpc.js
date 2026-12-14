@@ -1,6 +1,6 @@
 // Kaspa JSON wRPC: KCI transport shape + Kaswin lossless framing/error boundaries.
 import {check,abortIfNeeded} from './bytes.js';
-import {parseJson, jsonText} from './json.js';
+import {parseJson, jsonText, uint} from './json.js';
 
 export const READ_METHODS = Object.freeze(['getServerInfo', 'getInfo', 'getBlockDagInfo', 'getSink',
   'getSinkBlueScore', 'getBlock', 'getBlocks', 'getUtxosByAddresses', 'getVirtualChainFromBlock',
@@ -26,18 +26,32 @@ export function jsonEndpoint(value) {
 }
 const timeout = n => { check(Number.isSafeInteger(n) && n > 0 && n <= 30000, 'RPC_TIMEOUT_RANGE'); return n; };
 
+const addressRead = 'getUtxosByAddresses';
+const addressBytes = 8 * 1024 * 1024;
+
+// All numeric fields in a UTXO reply are unsigned integers. A fraction or
+// exponent can round to an apparently valid integer during JSON conversion.
+function checkAddressNumbers(raw) {
+  let quoted = false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (c === '"') quoted = !quoted;
+    else if (quoted && c === '\\') i++;
+    else if (!quoted && (c === '.' || c === '-' ||
+        ((c === 'e' || c === 'E') && raw[i-1] >= '0' && raw[i-1] <= '9'))) throw new Error('RPC_INTEGER');
+  }
+}
+
 export class JsonRpcClient {
   constructor({url, timeoutMs = 15000, WebSocketImpl = globalThis.WebSocket, allowedMethods = READ_METHODS,
-    maxFrameChars = 64 * 1024 * 1024, parseFrame = null} = {}) {
+    maxFrameChars = 64 * 1024 * 1024} = {}) {
     this.url = nodeUrl(url); this.timeoutMs = timeout(timeoutMs); this.WS = WebSocketImpl;
     check(typeof this.WS === 'function', 'WEBSOCKET_REQUIRED');
-    check(parseFrame === null || typeof parseFrame === 'function', 'RPC_PARSER');
     check(Number.isSafeInteger(maxFrameChars) && maxFrameChars > 0, 'RPC_FRAME_LIMIT');
     this.allowed = new Set(allowedMethods); this.maxFrameChars = maxFrameChars;
     this.ws = null; this.connecting = null; this.cancelConnect = null;
-    this.parseFrame = parseFrame; this.inbox = null;
     this.pending = new Map(); this.listeners = new Map(); this.next = 0;
-    this.epoch = 0; this.chainRevision = 0; this.observation = null; this.info = null;
+    this.epoch = 0; this.chainRevision = 0; this.observation = null;
   }
   addEventListener(kind, fn) {
     if (!this.listeners.has(kind)) this.listeners.set(kind, new Set());
@@ -66,8 +80,7 @@ export class JsonRpcClient {
     return this.connecting;
   }
   close(reason = new Error('NODE_CLOSED')) {
-    const ws = this.ws; this.ws = null; this.epoch++; this.chainRevision++; this.observation = null; this.info = null;
-    this.inbox = null;
+    const ws = this.ws; this.ws = null; this.epoch++; this.chainRevision++; this.observation = null;
     this.cancelConnect?.(reason); this.cancelConnect = null; this.connecting = null;
     if (ws) { ws.onopen = ws.onclose = ws.onerror = ws.onmessage = null; try { ws.close(); } catch {} }
     for (const p of [...this.pending.values()]) p.finish(reason);
@@ -77,35 +90,18 @@ export class JsonRpcClient {
   handleMessage(raw) {
     try {
       check(typeof raw === 'string', 'RPC_FRAME');
-      const request = this.pending.values().next().value;
-      const parser = request?.parseFrame ?? this.parseFrame;
-      const readingCoins = parser || [...this.pending.values()].some(p=>p.method==='getUtxosByAddresses');
-      if (readingCoins && raw.length>8*1024*1024) throw new Error('LIMIT');
+      const coins = this.pending.values().next().value?.method === addressRead;
+      if (coins && (raw.length > addressBytes ||
+          (/[^\x00-\x7f]/.test(raw) && new TextEncoder().encode(raw).length > addressBytes))) throw new Error('LIMIT');
       check(raw.length <= this.maxFrameChars, 'RPC_FRAME');
-      if (parser) return this.queueFrame(raw, parser, request);
-      this.dispatch(parseJson(raw,readingCoins?160000:2_000_000));
-    } catch (e) { this.close(e); }
-  }
-  // One parser at a time, including notifications. A late result must never
-  // complete a call on a replacement socket or run after its request expired.
-  queueFrame(raw, parser, request) {
-    const queue = this.inbox ??= {tail:Promise.resolve(), count:0, chars:0};
-    check(queue.count < 64 && queue.chars + raw.length <= 12*1024*1024, 'RPC_BACKLOG');
-    queue.count++; queue.chars += raw.length;
-    const current = () => this.inbox === queue && (this.parseFrame !== null || this.pending.get(request.id) === request);
-    queue.tail = queue.tail.then(async () => {
-      try {
-        if (!current()) return;
-        const m = await parser(raw, {id:request?.id, method:request?.method});
-        if (!current()) return;
-        check(m?.id == null || (request && m.id === request.id && this.pending.get(m.id) === request), 'RPC_RESPONSE_ID');
-        this.dispatch(m);
-      } catch (error) {
-        if (current()) this.close(error);
-      } finally {
-        queue.count--; queue.chars -= raw.length;
+      const m = parseJson(raw, coins ? 160000 : 2_000_000);
+      if (coins && m?.id != null) {
+        check(this.pending.has(m.id), 'RPC_RESPONSE_ID');
+        if (m.error == null) checkAddressNumbers(raw);
+        else check(raw.length <= 65536, 'RPC_CONTROL_SIZE');
       }
-    });
+      this.dispatch(m);
+    } catch (e) { this.close(e); }
   }
   dispatch(m) {
     check(m && typeof m === 'object' && !Array.isArray(m), 'RPC_MESSAGE');
@@ -114,6 +110,7 @@ export class JsonRpcClient {
     if (m.id != null) {
       const p = this.pending.get(m.id);
       if (!p) return;
+      check(p.sent, 'RPC_RESPONSE_ID');
       if (m.error != null) p.finish(new RpcError(p.method, m.error));
       else {
         if (m.params?.removedChainBlockHashes?.length) {
@@ -134,16 +131,13 @@ export class JsonRpcClient {
         this.emit('chain-removed', {removed: valid ? removed : null});
       }
       this.emit('virtual-chain-changed', {data});
-    } else if (m.method === 'utxosChangedNotification' || params.UtxosChanged) {
-      this.emit('utxos-changed', {data: params.UtxosChanged ?? params});
     }
   }
-  call(method, params = {}, timeoutMs = this.timeoutMs, {signal, parseFrame = this.parseFrame} = {}) {
+  call(method, params = {}, timeoutMs = this.timeoutMs, {signal, beforeSend} = {}) {
     check(this.allowed.has(method), 'RPC_METHOD'); timeout(timeoutMs); abortIfNeeded(signal);
-    // A request-scoped parser owns the entire frame, before the id is known.
-    check(!this.parseFrame || parseFrame === this.parseFrame, 'RPC_PARSER');
-    check(parseFrame ? typeof parseFrame === 'function' && !this.pending.size :
-      ![...this.pending.values()].some(p => p.parseFrame), 'RPC_PARSER_BUSY');
+    // Apply the smaller address frame budget before decoding the response id.
+    check(!this.pending.size || (method !== addressRead &&
+      this.pending.values().next().value.method !== addressRead), 'RPC_BUSY');
     check(this.next < Number.MAX_SAFE_INTEGER, 'RPC_ID_EXHAUSTED');
     const id = ++this.next, payload = jsonText({id, method, params});
     if ((method === 'subscribe' || method === 'unsubscribe') && Object.hasOwn(params, 'VirtualChainChanged')) {
@@ -154,22 +148,22 @@ export class JsonRpcClient {
       const finish = (error, value) => {
         if (done) return; done = true;
         clearTimeout(timer); signal?.removeEventListener('abort', onAbort); this.pending.delete(id);
-        if (parseFrame && !this.parseFrame) this.inbox = null;
         if (error) reject(error); else resolve(value);
       };
       const onAbort = () => finish(signal.reason ?? new Error('RPC_ABORTED'));
       const timer = setTimeout(() => finish(new Error(`RPC_TIMEOUT: ${method}`)), timeoutMs);
-      this.pending.set(id, {id, method, finish, parseFrame}); signal?.addEventListener('abort', onAbort, {once: true});
+      const request = {method, finish, sent:false};
+      this.pending.set(id, request); signal?.addEventListener('abort', onAbort, {once: true});
       this.connect().then(() => {
         if (done) return;
         try {
-          abortIfNeeded(signal); check(this.ws?.readyState === 1, 'NODE_DISCONNECTED'); this.ws.send(payload);
+          beforeSend?.();
+          abortIfNeeded(signal); check(this.ws?.readyState === 1, 'NODE_DISCONNECTED');
+          request.sent = true; this.ws.send(payload);
         } catch (e) { finish(e); }
       }, e => finish(e));
     });
   }
-  subscribeUtxosChanged(addresses) { return this.call('subscribe', {UtxosChanged: {addresses}}); }
-  unsubscribeUtxosChanged(addresses) { return this.call('unsubscribe', {UtxosChanged: {addresses}}); }
   subscribeVirtualChainChanged(includeAccepted = false) {
     return this.call('subscribe', {VirtualChainChanged: {include_accepted_transaction_ids: Boolean(includeAccepted)}});
   }
@@ -178,13 +172,17 @@ export class JsonRpcClient {
    *  malformed notifications or response-level removals invalidate this read. */
   async withChainRead(task, watch = null) {
     check(watch === null || watch instanceof Set, 'CHAIN_READ_CHANGED');
-    await this.connect();
-    const epoch = this.epoch;
+    const connection = this.connect(), epoch = this.epoch;
+    await connection;
+    check(this.ws?.readyState === 1 && this.epoch === epoch, 'CHAIN_READ_CHANGED');
     if (!this.observation || this.observation.epoch !== epoch) {
       this.observation = {epoch, ready: this.subscribeVirtualChainChanged(false)};
     }
     const observation = this.observation;
-    try { await observation.ready; } catch (e) {
+    try {
+      const ack = await observation.ready;
+      check(uint(ack?.id, 'CHAIN_READ_CHANGED') < (1n << 64n), 'CHAIN_READ_CHANGED');
+    } catch (e) {
       if (this.observation === observation) this.observation = null;
       throw e;
     }
@@ -194,7 +192,7 @@ export class JsonRpcClient {
       if (watch && (removed === null || removed.some(h => watch.has(h)))) invalidated = true;
     };
     if (watch) this.addEventListener('chain-removed', onRemoved);
-    const current = () => check(this.ws?.readyState === 1 && this.epoch === epoch &&
+    const current = () => check(this.ws?.readyState === 1 && this.epoch === epoch && this.observation === observation &&
       (watch ? !invalidated : this.chainRevision === revision), 'CHAIN_READ_CHANGED');
     try {
       current();

@@ -1,0 +1,33 @@
+name: SLH Wallet V2 Android (unsigned)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Package current embedded wallet from source
+        run: |
+          npm ci --prefix slh-wallet/web --ignore-scripts --no-audit --no-fund
+          node slh-wallet/web/pwa/build.mjs android/assets --android
+      - name: Build unsigned APK with installed Android SDK
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/d8" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+          bash android/build.sh --unsigned
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: slh-wallet-v2-unsigned
+          path: |
+            dist/slh-wallet-v2-unsigned.apk
+            dist/slh-wallet-v2-unsigned.apk.sha256
+          if-no-files-found: error
+          retention-days: 7

@@ -12,7 +12,7 @@ export function installCoinStress(count=10000) {
   let body='';
   for(let i=0;i<count;i+=500) body+=(i?',':'')+Array.from({length:Math.min(500,count-i)},(_,j)=>JSON.stringify(entry(i+j))).join(',');
   const stats={count,ua:navigator.userAgent,methods:[],denied:0,frames:0,maxGapMs:0,peakSampledJsHeap:null};
-  let start,last,request,socket;
+  let start,last,request;
   function tick() {
     const now=performance.now();
     stats.frames++; stats.maxGapMs=Math.max(stats.maxGapMs,now-last); last=now;
@@ -33,7 +33,6 @@ export function installCoinStress(count=10000) {
       if(method==='getServerInfo') result={networkId:'testnet-10',hasUtxoIndex:true,isSynced:true,virtualDaaScore:1};
       else if(method==='getBlockDagInfo') result={network:'testnet-10'};
       else if(method==='getFeeEstimate') result={estimate:{normalBuckets:[{feerate:100}]}};
-      else if(method==='subscribe' && params.UtxosChanged?.addresses?.[0]===watch.address) { result={id:1}; socket=this; }
       else if(method==='getUtxosByAddresses' && params.addresses?.[0]===watch.address) {
         raw=`{"id":${id},"params":{"entries":[${body}]}}`;
         stats.frameBytes=raw.length; stats.deliveryMs=performance.now()-start;
@@ -42,9 +41,8 @@ export function installCoinStress(count=10000) {
     }
   };
   window.coinStress={
-    run(action='refresh') {
-      if(!['refresh','follow'].includes(action)) throw Error('ACTION');
-      const refresh=document.getElementById(action);
+    run() {
+      const refresh=document.getElementById('refresh');
       if(start!==undefined || refresh.disabled || document.getElementById('address').textContent!==watch.address) throw Error('WATCH');
       start=last=performance.now(); tick(); refresh.click();
     },
@@ -53,10 +51,6 @@ export function installCoinStress(count=10000) {
       const text=id=>document.getElementById(id)?.textContent;
       return {...stats,elapsedMs:performance.now()-start,balance:text('balance'),status:text('count'),notice:text('notice'),
         options:document.getElementById('coins').options.length};
-    },
-    removeLast() {
-      if(!socket || socket.readyState!==1) throw Error('RUN_FOLLOW_FIRST');
-      socket.onmessage({data:JSON.stringify({method:'utxosChangedNotification',params:{UtxosChanged:{added:[],removed:[entry(count-1)]}}})});
     }
   };
   return watch;

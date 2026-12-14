@@ -1,218 +1,187 @@
+// Public broadcast attempts only. These records never authorize a payment.
+import {network as networkId,prefix,isRecipient} from './domain.js';
 import {sha256} from '@noble/hashes/sha2.js';
+import {decodeAddress} from '../../base/src/address.js';
+import {parseSompi} from '../../base/src/amount.js';
 import {ascii,check,hex,KaspaError} from '../../base/src/bytes.js';
 import {jsonText} from '../../base/src/json.js';
-import {RpcError} from '../../base/src/rpc.js';
-import {hashId,journalFile,journalLimit,nonce,readJournal} from './journal-format.js';
-import {metadataFree,openDatabase,order,SessionStore} from './journal-store.js';
+import {readPublic} from './public-json.js';
 
-export const archiveDepth=100n; // Selected-chain blue score distance, not finality.
-const rpcTimeout=30000, leaseMs=45000;
-export function signedOutpoint(raw) {
-  const input=raw?.inputs?.[0];
-  const op=input && Object.hasOwn(input,'previousOutpoint') ? input.previousOutpoint : input;
-  check(Array.isArray(raw?.inputs) && raw.inputs.length===1 && hashId(op?.transactionId) && typeof op.index==='bigint' &&
-    op.index>=0n && op.index<=0xffffffffn,'SIGNED');
-  return {transactionId:op.transactionId,index:Number(op.index)};
-}
-const point=op=>{
-  check(hashId(op?.transactionId) && Number.isInteger(op.index) && op.index>=0 && op.index<=0xffffffff,'SIGNED');
-  return `${op.transactionId}:${op.index}`;
-};
-const now=()=>new Date().toISOString();
+const limit=1000; // Per backup and per session, never per database.
+const hash=value=>typeof value==='string' && /^[0-9a-f]{64}$/.test(value);
 
-// Only acceptedAt supplies a Full record. Missing or ambiguous results cannot authorize a replay.
-export function observation(id,result) {
-  if (result?.hit!=null) {
-    check(result.hit.txid===id && hashId(result.hit.accepting) && result.pending!==true,'STATUS');
-    return 'accepted';
-  }
-  if (result?.pending===true) return 'pending';
-  return result?.pending===false ? 'unconfirmed' : 'unavailable';
+// Hash the canonical DTO rebuilt by exportSigned, including witness, budget and mass.
+export function fingerprint(rpcDTO) {
+  return hex(sha256(ascii(jsonText(rpcDTO))));
 }
-function stableSpend(row,hit) {
-  const inputs=hit?.tx?.inputs;
-  const op=inputs?.[0]?.previousOutpoint;
-  return typeof hit?.confirmations==='bigint' && hit.confirmations>=archiveDepth &&
-    (!row.accepting || row.accepting===hit.accepting) && Array.isArray(inputs) && inputs.length===1 &&
-    hashId(op?.transactionId) && Number.isInteger(op.index) && `${op.transactionId}:${op.index}`===row.outpoint;
-}
-// Copy only the rebuilt RPC DTO. Preserve bigint fields and property order
-// on browsers without a native deep copy API.
-function copyRpc(value) {
-  if(Array.isArray(value)) return value.map(copyRpc);
-  if(value===null || typeof value!=='object') return value;
-  return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,copyRpc(item)]));
-}
-// The consensus ID alone does not bind witness, budget or mass.
-function identity({p,rpc}) {
-  const outpoint=point(p.tx.inputs[0]), txid=p.txId;
-  check(hashId(txid) && p.tx.inputs.length===1 && rpc.inputs.length===1 &&
-    outpoint===point(rpc.inputs[0].previousOutpoint),'SIGNED');
-  return {outpoint,txid,fingerprint:hex(sha256(ascii(jsonText(rpc))))};
-}
-async function match(store,entry) {
-  const [old,sameId]=await Promise.all([store.byPoint(entry.outpoint),store.byId(entry.txid)]);
-  if(old) {
-    check(old.txid===entry.txid,'CONFLICT');
-    check(old.fingerprint===entry.fingerprint,'WITNESS_CONFLICT');
-    check(sameId?.outpoint===old.outpoint,'JOURNAL_STORAGE');
-  } else check(!sameId,'JOURNAL_CONFLICT');
-  return old;
-}
-function same(row,prior) {
-  return row===undefined ? prior===undefined : row.token===prior?.token && row.version===prior.version && row.txid===prior.txid;
-}
-function available(row) {
-  check(!row || row.lease<=Date.now(),'JOURNAL_BUSY');
-}
-function limitCheck(limit,max) { check(Number.isInteger(limit) && limit>=1 && limit<=max,'JOURNAL_LIMIT'); }
 
-export class Journal {
-  #store;
-  #opening;
-  #openError=null;
-  #replay=null;
-  #epoch=0;
-  get persistent() { return !!this.#store && !(this.#store instanceof SessionStore); }
-  get openError() { return this.#openError; }
-  open(solo) {
-    return this.#opening??=this.#init(solo);
+function exact(obj,keys) {
+  check(obj && typeof obj==='object' && !Array.isArray(obj) && Object.keys(obj).length===keys.length &&
+    keys.every(key=>Object.hasOwn(obj,key)),'JOURNAL');
+}
+function record(row) {
+  exact(row,['network','txid','outpoint','fingerprint','recipient','paymentSompi','feeSompi','lastAttemptAt','outcome']);
+  const {network,txid,outpoint,fingerprint,recipient,paymentSompi,feeSompi,lastAttemptAt,outcome}=row;
+  exact(outpoint,['transactionId','index']);
+  const {transactionId}=outpoint;
+  // readPublic preserves unquoted JSON integers as bigint.
+  const index=typeof outpoint.index==='bigint' ? Number(outpoint.index) : outpoint.index;
+  check(network===networkId && hash(txid) && hash(fingerprint) && hash(transactionId) &&
+    Number.isInteger(index) && index>=0 && index<=0xffffffff &&
+    isRecipient(recipient) &&
+    typeof paymentSompi==='string' && typeof feeSompi==='string' &&
+    typeof lastAttemptAt==='string' && lastAttemptAt.length===24 && Number.isFinite(Date.parse(lastAttemptAt)) &&
+    new Date(lastAttemptAt).toISOString()===lastAttemptAt && ['unknown','submitted','rejected'].includes(outcome),'JOURNAL');
+  try {
+    decodeAddress(recipient,prefix);
+    check(parseSompi(paymentSompi)>0n && parseSompi(feeSompi)>0n,'JOURNAL');
+  } catch { throw new KaspaError('JOURNAL','JOURNAL'); }
+  return {network,txid,outpoint:{transactionId,index},fingerprint,recipient,paymentSompi,feeSompi,lastAttemptAt,outcome};
+}
+function records(values) {
+  check(Array.isArray(values),'JOURNAL');
+  check(values.length<=limit,'JOURNAL_LIMIT');
+  const rows=Array.from(values,record);
+  check(new Set(rows.map(r=>r.txid)).size===rows.length,'JOURNAL_CONFLICT');
+  return rows;
+}
+export function encodeRecords(values) {
+  return JSON.stringify(records(values));
+}
+function decodeRecords(text) {
+  check(typeof text==='string','JOURNAL');
+  check(text.length<=1024*1024 && ascii(text).length<=1024*1024,'JOURNAL_LIMIT');
+  let data;
+  try { data=readPublic(text); } catch { throw new KaspaError('JOURNAL','JOURNAL'); }
+  return records(data);
+}
+
+function connect(walletPk) {
+  if (walletPk) check(hash(walletPk),'JOURNAL');
+  const name=`slh-broadcast-${networkId}${walletPk?':'+walletPk:''}`;
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(name,1);
+    req.onupgradeneeded=()=>{
+      const store=req.result.createObjectStore('records',{keyPath:'txid'});
+      store.createIndex('time','lastAttemptAt');
+      const point=['outpoint.transactionId','outpoint.index'];
+      store.createIndex('input',point);
+      store.createIndex('payment',['recipient','paymentSompi','outcome',...point]);
+    };
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>{
+      const db=req.result;
+      db.onversionchange=()=>db.close();
+      resolve(db);
+    };
+  });
+}
+// A successful request can still roll back. Only transaction completion releases put().
+async function run(db,mode,enqueue) {
+  try {
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('records',mode,{durability:'strict'});
+      tx.oncomplete=()=>resolve();
+      tx.onabort=()=>reject(tx.error);
+      try { enqueue(tx.objectStore('records')); }
+      catch(error) { tx.abort(); reject(error); }
+    });
+  } catch(error) {
+    const code=error?.name==='QuotaExceededError' ? 'JOURNAL_QUOTA' : 'JOURNAL_STORAGE';
+    throw new KaspaError(code,code);
   }
-  async #init(solo) {
-    if(solo===true) {
-      try { this.#store=await openDatabase(); return; }
-      catch(error) { this.#openError=error.code; }
-    }
-    this.#store=new SessionStore();
-  }
-  async byId(id) {
-    if(!hashId(id)) return;
-    return this.#store.run(false,store=>store.byId(id));
-  }
-  async byPoint(op) {
-    const key=point(op); return this.#store.run(false,store=>store.byPoint(key));
-  }
-  async locks(coins) {
-    // Look up only the current address inputs, never enumerate the journal.
-    return this.#store.run(false,async store=>{
-      const matches=new Map();
-      if(!await store.count()) return matches;
-      for(let i=0;i<coins.length;i+=200) {
-        const rows=await Promise.all(coins.slice(i,i+200).map(c=>store.byPoint(point(c))));
-        for(const row of rows) if(row) matches.set(row.outpoint,row.txid);
+}
+
+export async function openJournal(sessionOnly=false,walletPk='') {
+  const db=sessionOnly ? null : await connect(walletPk).catch(()=>null);
+  const memory=db ? null : new Map();
+  return {
+    persistent:!!db,
+    close() { db?.close(); },
+    sessionText() {
+      return memory?.size ? encodeRecords([...memory.values()]) : null;
+    },
+    async clear() {
+      check(memory,'JOURNAL_STORAGE');
+      memory.clear();
+    },
+    async put(value) {
+      const row=record(value);
+      if(memory) {
+        check(memory.has(row.txid) || memory.size<limit,'JOURNAL_LIMIT');
+        memory.set(row.txid,row);
+      } else await run(db,'readwrite',store=>store.put(row));
+    },
+    async import(text) {
+      const rows=decodeRecords(text);
+      if(memory) {
+        const fresh=rows.filter(row=>!memory.has(row.txid));
+        check(memory.size+fresh.length<=limit,'JOURNAL_LIMIT');
+        for(const row of fresh) memory.set(row.txid,row);
+        return fresh.length;
       }
-      return matches;
-    });
-  }
-  async identify(fresh) {
-    const entry=identity(fresh);
-    return {identity:entry,previous:await this.#store.run(false,store=>match(store,entry))};
-  }
-  file() {
-    check(this.#store instanceof SessionStore,'JOURNAL_STORAGE');
-    return journalFile(this.#store.all().map(metadataFree));
-  }
-  async merge(file) {
-    this.#replay=null; this.#epoch++;
-    const {records}=readJournal(file);
-    await this.#store.run(true,async store=>{
-      const existing=await Promise.all(records.map(row=>match(store,row)));
-      // Files never confer a live observation, a lease or a replay capability.
-      await Promise.all(records.map(async(row,i)=>{
-        if(!existing[i]) await store.put({...row,archived:false,imported:true,checked:false,token:nonce(),version:1,lease:0});
-      }));
-    });
-  }
-  async page(after=null,limit=50) {
-    limitCheck(limit,200);
-    return this.#store.run(false,async store=>{
-      const [records,total]=await Promise.all([store.list(after,limit+1,false),store.count()]);
-      const more=records.length>limit;
-      if(more) records.pop();
-      return {records,total,next:more ? order(records.at(-1)) : null};
-    });
-  }
-  async volume(after=null,limit=after?.limit??500) {
-    limitCheck(limit,journalLimit);
-    const {batch,part,key,generation:expected}=after??{batch:nonce(),part:1,key:null};
-    if(after!==null) check(after.limit===limit && hashId(batch) && Number.isSafeInteger(part) &&
-      part>1 && typeof key==='string','JOURNAL_CHANGED');
-    return this.#store.run(false,async store=>{
-      // Read the generation, size and records in one snapshot across both stores.
-      const generation=await store.generation();
-      check(after===null || generation===expected,'JOURNAL_CHANGED');
-      const [total,records]=await Promise.all([store.count(),store.list(key,limit,true)]);
-      const parts=Math.max(1,Math.ceil(total/limit));
-      check(part<=parts && records.length===Math.min(limit,total-(part-1)*limit),'JOURNAL_CHANGED');
-      return {file:journalFile(records.map(metadataFree),batch,part,parts),
-        next:part<parts ? {batch,part:part+1,key:records.at(-1).outpoint,limit,generation} : null};
-    });
-  }
-  async observe(id,result,prior,anchor=null) {
-    this.#replay=null; const epoch=++this.#epoch;
-    check(hashId(id),'STATUS');
-    const observed=observation(id,result);
-    // A backup may supply a cursor after an earlier acceptance. Its negative
-    // scan has no authority without an independent funding-chain anchor.
-    const status=observed==='unconfirmed' && prior?.imported && !hashId(anchor) ? 'unavailable' : observed;
-    const updated=await this.#store.run(true,async store=>{
-      const row=await store.byId(id);
-      check(same(row,prior),'CHANGED');
-      if(!row) return;
-      available(row);
-      const next={...row,status,checked:true,updatedAt:now(),version:row.version+1,lease:0,
-        accepting:status==='accepted' ? result.hit.accepting : row.accepting,
-        archived:status==='accepted' && stableSpend(row,result.hit)};
-      await store.put(next); return next;
-    });
-    if(updated && status==='unconfirmed' && !updated.accepting && epoch===this.#epoch) this.#replay=updated;
-    return status;
-  }
-  async #finish(row,outcome) {
-    return this.#store.run(true,async store=>{
-      const current=await store.byPoint(row.outpoint);
-      check(same(current,row),'CHANGED');
-      const updated={...row,updatedAt:now(),status:outcome,outcome,version:row.version+1,lease:0};
-      await store.put(updated); return updated;
-    });
-  }
-  async submit(rpc,fresh,cursor,previous,guard,sessionBackup) {
-    const live=this.#replay;
-    this.#replay=null; this.#epoch++;
-    check(typeof guard==='function' && (this.persistent || typeof sessionBackup==='function') && hashId(cursor),'CHANGED');
-    // Pin the same canonical transaction across storage and user interaction.
-    const transaction=copyRpc(fresh.rpc), entry=identity({p:fresh.p,rpc:transaction});
-    const row=await this.#store.run(true,async store=>{
-      const old=await match(store,entry);
-      available(old);
-      check(same(old,previous) && (!old || same(old,live)),'CHANGED');
-      const time=now();
-      const attempt={...entry,cursor,imported:false,checked:false,attemptedAt:time,updatedAt:time,outcome:'unknown',status:'unknown',
-        accepting:old?.accepting??null,archived:false,version:(old?.version??0)+1,token:nonce(),
-        lease:this.persistent ? Date.now()+leaseMs : Number.MAX_SAFE_INTEGER};
-      await store.put(attempt); return attempt;
-    });
-    try {
-      if(!this.persistent) check(await sessionBackup(this.file(),row)===true,'CHANGED');
-      const allowed=guard();
-      check(allowed===undefined || allowed===true,'CHANGED');
-      // A suspended tab must not start a new write at the end of its lease.
-      check(row.lease-Date.now()>=rpcTimeout,'CHANGED');
-    } catch(error) {
-      await this.#finish(row,'unknown').catch(()=>{}); // A failed release expires without retrying.
-      throw error;
+      let added=0;
+      await run(db,'readwrite',store=>{
+        for(const row of rows) {
+          const req=store.add(row);
+          req.onsuccess=()=>added++;
+          // Only a duplicate primary key is harmless. Other errors abort the whole import.
+          req.onerror=event=>{ if(req.error.name==='ConstraintError') event.preventDefault(); };
+        }
+      });
+      return added;
+    },
+    async page(offset=0,count=50) {
+      check(Number.isSafeInteger(offset) && offset>=0 && offset<=0xffffffff &&
+        Number.isSafeInteger(count) && count>0,'JOURNAL_LIMIT');
+      if(memory) {
+        const rows=[...memory.values()].sort((a,b)=>b.lastAttemptAt.localeCompare(a.lastAttemptAt) || b.txid.localeCompare(a.txid));
+        return rows.slice(offset,offset+count).map(record);
+      }
+      const rows=[];
+      await run(db,'readonly',store=>{
+        const req=store.index('time').openCursor(null,'prev');
+        req.onsuccess=()=>{
+          const cursor=req.result;
+          if(!cursor) return;
+          if(offset) { cursor.advance(offset); offset=0; return; }
+          rows.push(cursor.value);
+          if(rows.length<count) cursor.continue();
+        };
+      });
+      return rows.map(record);
+    },
+    async warnings({outpoint,recipient,paymentSompi,txid,fingerprint}) {
+      let replay,competing,duplicate;
+      function inspect(old) {
+        if(!old) return;
+        if(old.outpoint.transactionId===outpoint.transactionId && old.outpoint.index===outpoint.index) {
+          if(old.txid===txid && old.fingerprint===fingerprint) replay=old.txid;
+          else competing??=old.txid;
+        } else if(old.recipient===recipient && old.paymentSompi===paymentSompi && old.outcome!=='rejected') {
+          duplicate??=old.txid;
+        }
+      }
+      if(memory) memory.forEach(inspect);
+      else await run(db,'readonly',store=>{
+        const point=[outpoint.transactionId,outpoint.index];
+        if(txid) store.get(txid).onsuccess=e=>inspect(e.target.result);
+        // At most one TXID can be an exact replay, so two hits suffice for competition.
+        store.index('input').getAll(point,2).onsuccess=e=>e.target.result.forEach(inspect);
+        const payment=store.index('payment');
+        for(const outcome of ['unknown','submitted']) {
+          // Seek on either side of this input, even if thousands of attempts share it.
+          const prefix=[recipient,paymentSompi,outcome], here=[...prefix,...point];
+          payment.get(IDBKeyRange.bound(prefix,here,true,true)).onsuccess=e=>inspect(e.target.result);
+          payment.get(IDBKeyRange.bound(here,[...prefix,[]],true,true)).onsuccess=e=>inspect(e.target.result);
+        }
+      });
+      check([replay,competing,duplicate].every(id=>id===undefined || hash(id)),'JOURNAL_STORAGE');
+      return [
+        replay && `Exact replay of the same signed transaction. Check original TXID ${replay}`,
+        competing && `Same input as a previous attempt. A different transaction competes for that input and cannot cancel the original. Original TXID ${competing}`,
+        duplicate && `Same recipient and amount on a different input. Both payments could succeed. Original TXID ${duplicate}`
+      ].filter(Boolean).join('\n');
     }
-    let outcome='unknown';
-    try {
-      const reply=await rpc.call('submitTransaction',{transaction,allowOrphan:false},rpcTimeout);
-      if(reply?.transactionId===row.txid) outcome='submitted';
-    } catch(e) {
-      const reason=typeof e?.rpc==='string' ? e.rpc : e?.rpc?.message;
-      const prefix=`Rejected transaction ${row.txid}: `;
-      if(e instanceof RpcError && e.method==='submitTransaction' && typeof reason==='string' &&
-          reason.startsWith(prefix) && reason.slice(prefix.length).trim()) outcome='rejected';
-    }
-    try { return await this.#finish(row,outcome); }
-    catch { throw new KaspaError('JOURNAL_UPDATE','JOURNAL_UPDATE'); }
-  }
+  };
 }

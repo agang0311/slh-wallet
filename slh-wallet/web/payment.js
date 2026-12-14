@@ -9,8 +9,8 @@ import {quoteMass} from '../../base/src/mass.js';
 import {template, slots} from 'wallet:template';
 import {BUDGET,MAX_SOMPI,MAX_COINS,feeSompi,canSpendMax,maxShape,SIGNATURE_BYTES,REDEEM_OFFSET,WITNESS_BYTES} from './policy.js';
 export {BUDGET,SIGNATURE_BYTES,REDEEM_OFFSET,WITNESS_BYTES};
-const native = '00'.repeat(20), prefix = 'kaspatest';
-const network = 'testnet-10', contract = 'slh-pay-v2';
+import {network,prefix,isRecipient} from './domain.js';
+const native = '00'.repeat(20), contract = 'slh-pay-v2';
 const unpack = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 export function redeem(pk) {
   check(pk.length === 32, 'KEY');
@@ -28,7 +28,7 @@ export function readWatch(obj) {
   check(obj?.contract === contract,'VERSION');
   check(obj.network === network && typeof obj.pk === 'string' && /^[a-f0-9]{64}$/.test(obj.pk), 'WATCH');
   exact(obj,'address contract experimental network pk spk'+(Object.hasOwn(obj,'status')?' status':''));
-  check(obj.experimental===true && (!Object.hasOwn(obj,'status') || obj.status==='EXPERIMENTAL / TESTNET-10 ONLY / MANUAL OFFLINE EXPORT (NO AUTO-BROADCAST)'),'WATCH');
+  check(obj.experimental===true && (!Object.hasOwn(obj,'status') || (network==='testnet-10' && obj.status==='EXPERIMENTAL / TESTNET-10 ONLY / MANUAL OFFLINE EXPORT (NO AUTO-BROADCAST)')),'WATCH');
   const watch = watchOf(bytes(obj.pk));
   check(watch.address === obj.address && watch.spk === obj.spk, 'WATCH');
   return watch;
@@ -102,7 +102,7 @@ export function readDraft(tx, watch) {
 }
 function draftDigest(i, outputs) {
   const spkHash = key => sha256(bytes(key));
-  return sha256(cat(ascii('Kaspa/SLH-DSA-SHA2-128s/pay/v2\x00testnet-10\x00'),
+  return sha256(cat(ascii(`Kaspa/SLH-DSA-SHA2-128s/pay/v2\x00${network}\x00`),
     bytes(i.transactionId), le(BigInt(i.index),8), le(BigInt(i.sequence),8), le(amount(i.amount),8), spkHash(i.spk),
     Uint8Array.of(outputs.length), ...outputs.flatMap(o => [le(amount(o.amount),8),spkHash(o.spk)])));
 }
@@ -113,7 +113,7 @@ export function plan(watch, {coin, recipient, payment, fee, sequence}) {
   check(typeof transactionId === 'string' && /^[a-f0-9]{64}$/.test(transactionId) &&
     Number.isInteger(index) && index >= 0 && index <= 0xffffffff, 'INDEX');
   check(typeof sequence === 'string' && /^(0|[1-9][0-9]{0,19})$/.test(sequence) && BigInt(sequence) < 2n**64n, 'SEQ');
-  check(typeof recipient === 'string' && /^kaspatest:[a-z0-9]{61}$/.test(recipient), 'RECIPIENT');
+  check(isRecipient(recipient), 'RECIPIENT');
   const dest = addressToSpk(recipient,prefix);
   check(spkToAddress(dest,prefix) === recipient && recipient !== watch.address, 'RECIPIENT');
   let pay;

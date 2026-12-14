@@ -1,4 +1,5 @@
 // Both the offline editor and the online draft editor spend one selected UTXO.
+import {unit} from './domain.js';
 import {maxPayment} from './payment.js';
 import {sompiToKas} from '../../base/src/amount.js';
 
@@ -29,5 +30,5 @@ export function bindAmount(selected,click,changed=()=>{}) {
 
 export function changeRows(p,address) {
   if (p.change===0n) return [['Change','None · Full input less fee']];
-  return [['Change',sompiToKas(p.change)+' TKAS'],['Change address · This wallet',address]];
+  return [['Change',`${sompiToKas(p.change)} ${unit}`],['Change address · This wallet',address]];
 }

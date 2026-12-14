@@ -4,14 +4,20 @@ import {acceptedAt} from '../../base/src/acceptance.js';
 import {abortIfNeeded,check} from '../../base/src/bytes.js';
 import {RpcError} from '../../base/src/rpc.js';
 import {spkText} from '../../base/src/spk.js';
-import {signedOutpoint} from './journal.js';
 import {verifySignedWithPrevout} from './inspect.js';
-import {checkedChainRead,fetchCoins,locateAccepting} from './network.js';
+import {fetchCoins,locateAccepting} from './network.js';
 import {readWatch} from './payment.js';
 import {MAX_SOMPI} from './policy.js';
 
 const noIndex='Method unavailable. Run the node with the --utxoindex argument.';
 const hash=value=>typeof value==='string' && /^[a-f0-9]{64}$/.test(value);
+export function signedOutpoint(raw) {
+  const input=raw?.inputs?.[0];
+  const op=input && Object.hasOwn(input,'previousOutpoint') ? input.previousOutpoint : input;
+  check(Array.isArray(raw?.inputs) && raw.inputs.length===1 && hash(op?.transactionId) &&
+    typeof op.index==='bigint' && op.index>=0n && op.index<=0xffffffffn,'SIGNED');
+  return {transactionId:op.transactionId,index:Number(op.index)};
+}
 function point(op) {
   const transactionId=op?.transactionId;
   let index=op?.index;
@@ -57,35 +63,25 @@ function requireUsable(live) {
 
 async function historical(rpc,w,op,{signal,accepting}) {
   abortIfNeeded(signal);
-  let hit,anchor;
+  let hit;
   try {
     if (accepting==null || accepting==='') accepting=await locateAccepting(op.transactionId,signal);
     check(hash(accepting),'PREVOUT');
     abortIfNeeded(signal);
-    // txFromRpc normalizes an omitted covenant to null. Require an explicit
-    // field in this Full response before allowing that conversion for funding.
-    const strict=checkedChainRead(rpc,'getVirtualChainFromBlockV2',(page,params)=>{
-      // Include the accepting block itself in a restored payment's scan.
-      anchor=params.startHash;
-      const i=page.addedChainBlockHashes.indexOf(accepting);
-      const row=page.chainBlockAcceptedTransactions[i];
-      const raw=row?.acceptedTransactions.find(t=>t.verboseData?.transactionId===op.transactionId);
-      const out=raw?.outputs?.[op.index];
-      check(out?.covenant!==undefined && out.covenantId==null,'PREVOUT');
-    });
-    hit=await acceptedAt(strict,op.transactionId,accepting);
+    hit=await acceptedAt(rpc,op.transactionId,accepting);
   } catch (cause) {
     abortIfNeeded(signal);
     throw new Error('PREVOUT',{cause});
   }
   abortIfNeeded(signal);
   const tx=hit.tx,output=tx.outputs[op.index];
+  check(output,'PREVOUT');
   // rusty-kaspa v2.1.0 Transaction::is_coinbase uses the reserved subnetwork.
   check(tx.subnetworkId!=='01'+'00'.repeat(19) && tx.inputs.length>0 && output.covenant===null,'COIN');
   const spk=spkText(output.scriptPublicKey);
   check(spk===w.spk && output.value>0n && output.value<=MAX_SOMPI,'UTXO');
   return {coin:{...op,amount:output.value.toString(),spk,isCoinbase:false,covenantId:null},
-    source:'full',accepting:hit.accepting,anchor,observedAt:new Date().toISOString()};
+    source:'full',accepting:hit.accepting,observedAt:new Date().toISOString()};
 }
 
 // Manual choice is always rooted in a Full transaction. Also check the live
@@ -108,9 +104,8 @@ export async function reviewSigned(rpc,raw,watch,options={}) {
   abortIfNeeded(options.signal);
   requireUsable(live);
   const advanced=live.status==='unavailable';
-  const source=advanced || options.restore ? await historical(rpc,w,op,options) :
+  const source=advanced ? await historical(rpc,w,op,options) :
     {coin:live.coin,source:'live',accepting:null,observedAt:new Date().toISOString()};
-  if (!advanced && options.restore) check(live.coin.amount===source.coin.amount && live.coin.spk===source.coin.spk,'UTXO');
   const verified=await verifySignedWithPrevout(raw,source.coin,w);
   abortIfNeeded(options.signal);
   rpc.guardChain?.();

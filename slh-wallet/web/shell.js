@@ -1,7 +1,6 @@
 // One live document at a time. The shell has no file, key, RPC or storage API of its own.
 import pages from 'wallet:pages';
 import {requirePage} from './bridge.js';
-import {readJournal} from './journal-format.js';
 requirePage(true);
 const cold = document.getElementById('cold'), hot = document.getElementById('hot');
 let active, frame, handoff = null, locked = true, offline = null, journal = null;
@@ -40,8 +39,9 @@ window.addEventListener('message',e => {
         openMode('hot',{watch:data?.watch,signed:data?.signed,journal});
         journal=null;
       } else {
-        journal=readJournal(data?.journal);
-        openMode('cold',{watch:data?.watch,draft:data?.draft,snapshot:data?.snapshot,offline});
+        // Only Hot receives and validates its own bounded public record backup.
+        journal=typeof data?.journal==='string' && data.journal.length<=1048576 ? data.journal : null;
+        openMode('cold',{watch:data?.watch,draft:data?.draft,offline});
         offline=null;
       }
       break;
