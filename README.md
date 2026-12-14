@@ -1,6 +1,6 @@
 # SLH Wallet V2
 
-**[Open the mobile wallet](https://agang0311.github.io/slh-wallet/v2.0.1/) · [Download v2.0.1](https://github.com/agang0311/slh-wallet/releases/tag/v2.0.1) · [中文使用说明](docs/V2-DELIVERY.md)**
+**[Open the mobile wallet](https://agang0311.github.io/slh-wallet/v2.0.2/) · [Download v2.0.2](https://github.com/agang0311/slh-wallet/releases/tag/v2.0.2) · [中文使用说明](docs/V2-DELIVERY.md)**
 
 SLH Wallet uses SLH-DSA-SHA2-128s with a Kaspa L1 P2SH script and a 400 CBU budget. Each payment spends one UTXO, pays one recipient and returns any change to the original address.
 
@@ -8,16 +8,20 @@ SLH Wallet uses SLH-DSA-SHA2-128s with a Kaspa L1 P2SH script and a 400 CBU budg
 | --- | --- | --- |
 | Cold | [Cold HTML](https://github.com/agang0311/slh-wallet/releases/download/v2.0.1/slh-wallet-cold.html) | Open on an offline device to create or restore a wallet, review payments and sign. |
 | Hot | [Hot HTML](https://github.com/agang0311/slh-wallet/releases/download/v2.0.1/slh-wallet-hot.html) | Check balances, prepare drafts, verify signed transactions and broadcast. Only import public watch files, public records or signed transactions. |
-| iPhone PWA | [Open in Safari](https://agang0311.github.io/slh-wallet/v2.0.1/) | Tap Share → Add to Home Screen. Open the new icon and stay online until you see “Ready for offline use”. |
+| iPhone PWA | [Open in Safari](https://agang0311.github.io/slh-wallet/v2.0.2/) | Tap Share → Add to Home Screen. Enable “Open as Web App” if shown. Launch the new icon online and wait for “Home Screen app · Ready for offline use”. |
 | Android 11+ | [Signed APK](https://github.com/agang0311/slh-wallet/releases/download/v2.0.1/slh-wallet-v2.apk) | Install the app with bundled wallet files and optional biometric unlock. |
 
 All four wallets open in English by default. On mobile, tap **中文** to use Chinese or **English** to switch back. Changing language locks the wallet and keeps the current network. The app remembers your language on this device.
 
 The standalone HTML wallets use Kaspa mainnet. Mobile starts on mainnet (`kaspa:`, KAS). Tap the network name to switch to TN10 (`kaspatest:`, TKAS). The networks use separate key derivation, encrypted wallets and broadcast records.
 
+## Offline startup on iPhone
+
+“Browser tab” means the page is running in the browser. Open the icon on the Home Screen to finish setup there. If setup fails, reconnect and tap Retry. This restores missing application files and leaves wallet storage alone. Once cached, the wallet can open, unlock by password and show your receiving address offline. Live balances, history and payments require a connection. iOS can evict website data.
+
 ## Updating and moving wallets
 
-Keep your old app and export an encrypted JSON backup of each wallet. Keep its password. The v2.0.0 home screen icon opens the old version. Install v2.0.1 from the new link. iOS may store data separately for each installation. The Android APK uses the same package and installation signing identity as v2.0.0. Install it over v2.0.0 without uninstalling first. The earlier TN10 preview is a separate app.
+Keep your old app and export an encrypted JSON backup of each wallet. Keep its password. Existing icons keep their original version. Install v2.0.2 from the new link. iOS may store data separately for each installation. The standalone downloads and Android APK remain at v2.0.1. The APK uses the same package and installation signing identity as v2.0.0. Install it over v2.0.0 without uninstalling first. The earlier TN10 preview is a separate app.
 
 GitHub Pages cannot access wallets stored on the previous host. If a wallet is missing, select the original network, import its encrypted file and compare the full receiving address. Re-enable quick unlock if needed. Backups exclude passkeys, local broadcast records and node settings.
 

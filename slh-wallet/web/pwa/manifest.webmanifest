@@ -3,7 +3,7 @@
   "short_name": "SLH V2",
   "lang": "en",
   "id": "./",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#083f32",

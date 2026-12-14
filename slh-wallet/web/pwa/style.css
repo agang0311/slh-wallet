@@ -86,6 +86,12 @@ dd:first-of-type {font-size:22px;font-weight:700}
 #explorer {display:block;padding:12px 0;font-weight:650;color:var(--green)}
 footer {padding:24px 0;text-align:center}
 footer p {font-size:12px;margin:10px 0}
+main > #offlinePanel {margin:0 0 16px;padding:10px 14px;background:#e4f1e9;border-radius:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+main > #offlinePanel p {flex:1 1 180px;order:-1;margin:0;color:#184635;font-size:13px}
+main > #offlinePanel[data-error] {background:#fff0da}
+main > #offlinePanel[data-error] p {color:#7c410b}
+#install.noAction {display:none}
+main > #offlinePanel button {background:white;font-size:13px}
 #phrase {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
 #phrase label {display:flex;align-items:center;gap:4px;background:#f4f8f5;border:1px solid var(--line);border-radius:10px;padding:0 5px;margin:0;font:12px ui-monospace,monospace;color:var(--soft)}
 #phrase input {background:none;padding:11px 0;margin:0;border:0;border-radius:3px;font:16px system-ui,sans-serif;letter-spacing:-.4px}

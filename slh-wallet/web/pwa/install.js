@@ -1,107 +1,124 @@
 import {t} from './i18n.js';
 
-const unavailable = t('Offline storage is unavailable. Check your connection, browser storage permissions, and available space, then reopen the app while online.','离线缓存不可用。请检查网络、浏览器存储权限和可用空间，再联网重新打开。');
+const unavailable=t('Offline setup failed. Check your connection, storage space and browser permissions, then retry.',
+  '离线准备失败。请检查网络、存储空间和浏览器权限，然后重试。');
+const timeout=t('Offline setup timed out. Stay online and retry from this icon.',
+  '离线准备超时。请保持联网，从当前图标重试。');
+const missing=t('Offline files are missing or damaged. Go online and tap Retry to restore them.',
+  '离线文件缺失或损坏。请联网后点「重试」修复。');
 
-async function prepare(scope) {
-  if (!('serviceWorker' in navigator) || !('caches' in window) || !window.MessageChannel) {
-    return t('This browser does not support offline installation. Open the app in a regular Safari or Chrome window.','此浏览器不支持离线安装。请用 Safari 或 Chrome 的普通窗口打开。');
+// Registration alone says nothing about which worker controls this launch.
+// Require the exact scope, a controlling worker and a full cache read-back.
+async function prepare(scope,repair) {
+  const service=navigator.serviceWorker;
+  const script=new URL('sw.js',scope).href;
+  let registration=await service.getRegistration(scope);
+  if (registration?.scope!==scope || (!registration.active && !registration.installing && !registration.waiting)) {
+    registration=await service.register(script,{scope,updateViaCache:'none'});
   }
-  const service = navigator.serviceWorker;
-  const script = new URL('sw.js',scope).href;
-  let registration = await service.getRegistration(scope);
-  // Reuse the installed worker on offline launches, including the first standalone launch.
-  if (registration?.scope!==scope) {
-    registration = await service.register(script,{scope,updateViaCache:'none'});
-  }
-  const worker = registration.active || registration.waiting || registration.installing;
-  if (!worker || worker.scriptURL!==script || (registration.active && registration.waiting)) {
-    return t('This directory already contains another version or has a pending update. Install the new version from a separate directory.','当前目录已有其他版本或有更新等待中。请从独立的新版本目录安装。');
+  const worker=registration.active || registration.waiting || registration.installing;
+  if (!worker || registration.scope!==scope || worker.scriptURL!==script || (registration.active && registration.waiting)) {
+    return t('This directory has a different or pending version. Open the official version link.',
+      '当前目录已有其他版本或有更新等待中。请打开官方版本链接。');
   }
   return new Promise(resolve=>{
-    const {port1,port2} = new MessageChannel();
-    const timer = setTimeout(()=>finish(t('Offline setup timed out. Check your connection and available storage, then reopen the app.','离线准备超时。请检查网络和存储空间后重新打开。')),60000);
+    const {port1,port2}=new MessageChannel();
+    let sent=false;
+    const timer=setTimeout(()=>finish(timeout),60000);
     function finish(error) {
       clearTimeout(timer);
       worker.removeEventListener('statechange',check);
+      service.removeEventListener('controllerchange',check);
       port1.close();
       resolve(error);
     }
     function check() {
       if (worker.state==='redundant') return finish(unavailable);
-      if (worker.state!=='activated') return;
-      worker.removeEventListener('statechange',check);
-      port1.onmessage = event=>finish(event.data===true ? '' : t('Offline files are missing or damaged. Go online and reinstall from the official directory for the new version.','离线文件缺失或损坏。请联网后从官方新版本目录重新安装。'));
-      port1.onmessageerror = ()=>finish(unavailable);
-      try { worker.postMessage('offline-status',[port2]); } catch { finish(unavailable); }
+      if (sent || worker.state!=='activated' || service.controller?.scriptURL!==script) return;
+      sent=true;
+      port1.onmessage=event=>finish(event.data===true && service.controller?.scriptURL===script?'':missing);
+      port1.onmessageerror=()=>finish(unavailable);
+      try { service.controller.postMessage(repair?'offline-repair':'offline-status',[port2]); }
+      catch { finish(unavailable); }
     }
     worker.addEventListener('statechange',check);
+    service.addEventListener('controllerchange',check);
     check();
   });
 }
 
 export function installApp() {
-  const button = document.getElementById('install');
-  const state = document.getElementById('installState');
-  if (!button || !state) return;
-  button.type = 'button';
-  button.disabled = true;
-  button.textContent = t('Install app','安装应用');
-  state.setAttribute('aria-live','polite');
-  if (location.protocol!=='https:') {
-    state.textContent = t('Open the app over HTTPS to enable offline installation.','请通过 HTTPS 打开应用以启用离线安装。');
+  const panel=document.getElementById('offlinePanel');
+  const button=document.getElementById('install');
+  const state=document.getElementById('installState');
+  const scope=new URL('./',location.href).href;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const standalone=navigator.standalone===true || window.matchMedia?.('(display-mode: standalone)').matches;
+  const iosTab=ios && !standalone;
+  const guide=t('In Safari, tap Share → Add to Home Screen. Turn on “Open as Web App” if shown. Launch the new icon online and wait for “Home Screen app · Ready for offline use”.',
+    '用 Safari 点「分享 → 添加到主屏幕」。若有「作为网页 App 打开」，请开启。首次点新图标时保持联网，等到显示「主屏幕应用 · 离线就绪」。');
+  const mode=standalone?t('Home Screen app','主屏幕应用'):t('Browser tab','浏览器标签页');
+  const ready=standalone?t('Ready for offline use','离线就绪'):t('Offline files saved in this browser','离线文件已保存在此浏览器');
+  let busy=false,failed=false,promptEvent,installed=false;
+  button.type='button';
+  if (iosTab) document.getElementById('installTip').textContent=t(
+    'Safari and the Home Screen app may store wallets separately.',
+    'Safari 和主屏幕应用可能分开保存钱包。');
+  if (ios || standalone) document.getElementById('notice').before(panel);
+  function show(message,action='',error=false) {
+    panel.toggleAttribute('data-error',error);
+    state.textContent=`${mode} · ${message}`;
+    button.disabled=!action;
+    button.textContent=action;
+    button.classList.toggle('noAction',!action);
+  }
+  function complete() {
+    if (iosTab) return show(guide);
+    if (standalone) return show(ready);
+    if (installed) return show(t('Open the new icon online to finish offline setup.','请联网打开新图标以完成离线准备。'));
+    show(ready,promptEvent?t('Install app','安装应用'):t('Show instructions','查看添加步骤'));
+  }
+  async function setup(repair=false) {
+    if (busy) return;
+    busy=true;
+    show(iosTab?guide:t('Checking offline files…','正在检查离线文件…'));
+    let error;
+    try { error=await prepare(scope,repair); }
+    catch { error=unavailable; }
+    busy=false;
+    failed=!!error;
+    if (error) show(error,t('Retry','重试'),true);
+    else complete();
+  }
+  if (!('serviceWorker' in navigator) || !('caches' in window) || !window.MessageChannel) {
+    show(t('Offline storage is unavailable. Open the wallet in a regular Safari or Chrome window.',
+      '离线存储不可用。请在 Safari 或 Chrome 的普通窗口中打开钱包。'),'',true);
     return;
   }
-  const scope = new URL('./',location.href).href;
-  const page = location.href.split('#')[0];
-  if (page!==scope && page!==scope+'index.html' && page!==scope+'tn10.html') {
-    state.textContent = t('Open the release directory or index.html over HTTPS without query parameters.','请通过不带查询参数的 HTTPS 版本目录或 index.html 打开。');
+  if (location.protocol!=='https:' || ![scope,scope+'index.html',scope+'tn10.html'].includes(location.href)) {
+    show(t('Open the original HTTPS version link without extra parameters.','请打开不带额外参数的 HTTPS 版本链接。'),'',true);
     return;
-  }
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-  const guide = ios ? t('Open in Safari, tap “Share”, then “Add to Home Screen”. The first time you open the app from the Home Screen, stay online until it says “Ready for offline use”.','请用 Safari 打开，轻点“分享”→“添加到主屏幕”。首次从主屏幕打开时请保持联网，直至显示离线就绪。') :
-    t('In the browser menu, select “Install app” or “Add to Home screen”.','请在浏览器菜单中选择“安装应用”或“添加到主屏幕”。');
-  let installed = navigator.standalone===true || window.matchMedia?.('(display-mode: standalone)').matches;
-  let promptEvent, ready = false, prompting = false;
-  function show(note='') {
-    if (!ready || prompting) return;
-    button.disabled = installed;
-    button.textContent = installed ? t('Installed','已安装') : promptEvent ? t('Install app','安装应用') : t('Show instructions','查看添加步骤');
-    state.textContent = t('Ready for offline use. ','离线就绪。') + (installed ? t('Installed on your home screen.','已安装到主屏幕。') : note || (promptEvent ? t('You can install the app on your home screen.','可安装到主屏幕。') : t('You can add the app to your home screen manually.','可手动添加到主屏幕。')));
   }
   window.addEventListener('beforeinstallprompt',event=>{
-    event.preventDefault();
-    promptEvent = event;
-    show();
+    event.preventDefault(); promptEvent=event;
+    if (!busy && !failed) complete();
   });
   window.addEventListener('appinstalled',()=>{
-    installed = true;
-    promptEvent = null;
-    prompting = false;
-    show();
+    installed=true; promptEvent=null;
+    if (!busy && !failed) complete();
   });
   button.addEventListener('click',async ()=>{
-    if (!ready || installed || prompting) return;
-    if (!promptEvent) return show(guide);
-    const request = promptEvent;
-    promptEvent = null;
-    prompting = true;
-    button.disabled = true;
-    state.textContent = t('Ready for offline use. Confirm installation when your device prompts you.','离线就绪。请在系统提示中确认安装。');
-    let note;
+    if (busy) return;
+    if (failed) return setup(true);
+    if (!promptEvent) return show(t('Select “Install app” or “Add to Home screen” in your browser menu.',
+      '请在浏览器菜单中选择「安装应用」或「添加到主屏幕」。'));
+    const request=promptEvent; promptEvent=null;
+    button.disabled=true;
     try {
       await request.prompt();
-      const choice = await request.userChoice;
-      note = choice.outcome==='accepted' ? t('Installation confirmed. Wait for your device to finish installing the app.','已确认安装，请等待系统完成。') : t('Installation canceled. ','已取消安装。')+guide;
-    } catch {
-      note = t('Unable to show the installation prompt. ','无法显示安装提示。')+guide;
-    } finally {
-      prompting = false;
-      show(note);
-    }
+      if ((await request.userChoice).outcome==='accepted') installed=true;
+    } catch { /* Manual installation is still available. */ }
+    complete();
   });
-  state.textContent = t('Preparing and checking offline files…','正在准备并核对离线文件…');
-  prepare(scope).then(error=>{
-    if (error) state.textContent = error;
-    else { ready = true; show(); }
-  }).catch(()=>{ state.textContent = unavailable; });
+  void setup();
 }

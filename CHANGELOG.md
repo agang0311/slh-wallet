@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 · Home Screen offline setup
+
+- Launch the [PWA](https://agang0311.github.io/slh-wallet/v2.0.2/) directly at the version directory. Cache the same verified HTML for both that address and `index.html`.
+- Distinguish Safari tabs from the Home Screen app. Show offline readiness inside the app only after its service worker controls the page and verifies the cached files. Retry can restore missing static assets using the release hashes.
+- Keep prior installations intact. Cold, Hot and Android downloads are unchanged from v2.0.1. iPhone offline launches have not been tested for this release.
+
 ## 2.0.1 · English by default
 
 - Open the PWA and Android wallet in English on first launch, regardless of system language. Select 中文 in the header to switch to Chinese. The app remembers this choice across launches and networks.

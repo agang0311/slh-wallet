@@ -1,6 +1,6 @@
 # SLH Wallet V2 构建说明
 
-此文档对应 v2.0.1 的冷钱包、热钱包、PWA 和 Android APK。`V2` 表示单输入合约。Web 依赖锁中的 `0.1.3` 是历史开发包版本。`npm run build` 和 `pack.mjs` 属于历史 TN10 流程。请使用下方命令构建本次发行物。
+此文档对应 v2.0.2。此版只更新 PWA，独立冷、热端和已签名的 Android 2.0.1 APK 直接沿用 v2.0.1 发行物。重建这三个原文件时请使用 v2.0.1 标签的源码。`V2` 表示单输入合约。Web 依赖锁中的 `0.1.3` 是历史开发包版本。`npm run build` 和 `pack.mjs` 属于历史 TN10 流程。请使用下方命令构建本次发行物。
 
 ## 页面
 
@@ -19,7 +19,7 @@ node slh-wallet/web/pwa/build.mjs android/assets --android
 
 ## GitHub Pages
 
-`gh-pages` 分支根目录包含 `.nojekyll` 和 `pages/index.html` 的副本，入口转到 `./v2.0.1/`。该目录包含完整 `dist/pwa/`。Pages 配置为从分支根目录发布并使用 HTTPS。后续更新保留历史目录，新增版本目录并更新根入口。已安装的旧图标继续使用原版本。
+`gh-pages` 分支根目录包含 `.nojekyll` 和 `pages/index.html` 的副本，入口转到 `./v2.0.2/`。该目录包含完整 `dist/pwa/`。Pages 配置为从分支根目录发布并使用 HTTPS。后续更新保留历史目录，新增版本目录并更新根入口。已安装的旧图标继续使用原版本。
 
 ## Android 安装包
 

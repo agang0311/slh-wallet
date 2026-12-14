@@ -337,6 +337,11 @@ async function start() {
       });
       await connectNative();
     }
+    if (!android) {
+      // Offline setup must not hold up access to local wallets or their backups.
+      try { installApp(); }
+      catch { text('installState',t('Offline setup unavailable. Reopen while online.','离线准备不可用，请联网后重新打开。')); }
+    }
     const controller=new AbortController();
     check((await signer({op:'init'},controller.signal)).checked,'CRYPTO');
     wallets=await localWallet(controller.signal);
@@ -345,6 +350,5 @@ async function start() {
   } catch(e) {
     text('busy',t('Unable to start the wallet.','启动失败，未开放钱包操作。')); problem(e); return;
   }
-  if (!android) installApp();
 }
 void start();
