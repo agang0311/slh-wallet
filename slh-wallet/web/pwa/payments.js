@@ -22,7 +22,7 @@ const reviewTime=120000;
 export function payments({on,run,active,home,watch,authenticate,hasKey}) {
   let current=null,expiry;
   const call=(data,signal)=>request(node(),['status','fee','history'].includes(data.action)?data:{...data,watch:watch()},signal);
-  const balance=funds({watch,on,run,call});
+  const balance=funds({watch,on,run,call,active});
   const interrupted=new Map(),journals=new Map();
   const submittedHere=new Set();
   const unresolved=()=>interrupted.get(watch()?.pk);

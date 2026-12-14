@@ -1,8 +1,9 @@
-# Security · SLH Wallet v2.0.2
+# Security · SLH Wallet v2.0.3
 
 The standalone Cold and Hot pages use Kaspa mainnet. Android and the PWA default to mainnet and can switch to TN10. This experimental release is unaudited. Its applications have not undergone a fresh browser, device, VM or payment test run. Historical TN10 results apply only to the builds identified in those reports.
 
-- Install the PWA from the [versioned Pages directory](https://agang0311.github.io/slh-wallet/v2.0.2/). Other projects under `agang0311.github.io` share its browser origin. Offline caching and CSP do not isolate browser storage from same-origin applications. Trust in the initial page, device, browser and hosting account remains necessary.
+- Install the PWA from the [versioned Pages directory](https://agang0311.github.io/slh-wallet/v2.0.3/). Other projects under `agang0311.github.io` share its browser origin. Offline caching and CSP do not isolate browser storage from same-origin applications. Trust in the initial page, device, browser and hosting account remains necessary.
+- QR scanning uses a local decoder. A valid checksum does not authenticate the recipient. Compare the complete address with a trusted source before signing. The wallet ignores any QR amount and never follows links in scanned text.
 - A change of web origin requires importing the encrypted wallet on the matching network and re-enrolling any biometric shortcut. Keep the old wallet until the complete address matches. Preserve pending transaction IDs separately.
 - The APK has an Android installation signature. Future upgrades must use the same signing identity. Keep signing material outside the repository. Release checksums do not prove publisher identity.
 - Use a trusted HTML copy and a physically disconnected signing device. A compromised page, browser, extension or keyboard can steal secrets. Checksums alone cannot authenticate the publisher.

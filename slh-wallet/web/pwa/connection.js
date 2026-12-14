@@ -24,7 +24,7 @@ export function request(node,data,signal) {
   return new Promise((resolve,reject)=>{
     const frame=document.createElement('iframe');
     frame.setAttribute('sandbox','allow-scripts');
-    frame.setAttribute('allow','publickey-credentials-get \'none\'; publickey-credentials-create \'none\'');
+    frame.setAttribute('allow',"camera 'none'; microphone 'none'; publickey-credentials-get 'none'; publickey-credentials-create 'none'");
     frame.hidden=true;
     frame.referrerPolicy='no-referrer';
     const {port1,port2}=new MessageChannel();

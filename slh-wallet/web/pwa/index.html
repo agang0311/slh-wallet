@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'; worker-src 'self' blob:; connect-src 'none'; manifest-src 'self'; img-src 'self'; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'; worker-src 'self' blob:; connect-src 'none'; manifest-src 'self'; img-src 'self'; media-src blob: mediastream:; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f8f4"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SLH V2">
@@ -73,7 +73,7 @@
   <div class="total"><strong id="balance">—</strong> @@UNIT@@</div>
   <p id="maximum" data-zh="最大单个输入 —">Largest single input —</p><p id="asOf" role="status" data-zh="正在同步…">Syncing…</p>
  </div>
- <div class="pair"><button id="receive" data-zh="收款">Receive</button><button class="primary" id="send" data-zh="发送">Send</button></div>
+ <div class="walletActions"><button id="receive" data-zh="收款">Receive</button><button id="homeScan" data-zh="扫一扫">Scan QR</button><button class="primary" id="send" data-zh="发送">Send</button></div>
  <button class="row" id="history" data-zh="收付款记录">Transaction history</button>
  <div id="homeList">
   <div id="utxoPanel">
@@ -88,8 +88,17 @@
  <button id="copy" class="primary" data-zh="复制地址">Copy address</button>
  <p data-zh="仅接收 {label} 的 @@UNIT@@。每笔支付只能使用一个输入，小额输出无法合并。">Only receive @@UNIT@@ on @@LABEL@@ at this address. Each payment can use only one input. Small outputs cannot be combined.</p><button data-back data-zh="返回">Back</button>
 </section>
+<section id="scanner" hidden>
+ <h1 data-zh="扫描收款码">Scan recipient QR</h1>
+ <p id="cameraState" role="status"></p>
+ <div class="viewfinder"><video id="camera" autoplay muted playsinline disablepictureinpicture aria-label="Camera preview" data-zh-aria="相机预览"></video></div>
+ <button id="cancelScan" data-zh="返回发送页">Back to Send</button>
+</section>
 <section id="compose" hidden>
- <h1 data-zh="发送 @@UNIT@@">Send @@UNIT@@</h1><label for="to" data-zh="收款地址">Recipient address</label><textarea id="to" rows="2" placeholder="@@PREFIX@@:…" maxlength="90" autocomplete="off"></textarea>
+ <h1 data-zh="发送 @@UNIT@@">Send @@UNIT@@</h1>
+ <div class="pair qrActions"><button id="scan" data-zh="扫一扫">Scan QR</button><button id="photo" data-zh="从相册选取">From photo</button></div>
+ <input id="qrFile" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden>
+ <label for="to" data-zh="收款地址">Recipient address</label><textarea id="to" rows="3" placeholder="@@PREFIX@@:…" maxlength="90" autocomplete="off"></textarea>
  <label for="pay" data-zh="金额">Amount</label><div class="line"><input id="pay" inputmode="decimal" autocomplete="off" maxlength="24"><button id="max" class="small" aria-pressed="false" data-zh="全部">Max</button></div>
  <div class="inputCard">
   <div class="line"><strong id="inputMode" data-zh="自动匹配 UTXO">Automatic UTXO selection</strong><button id="chooseInput" class="small" data-zh="选择">Choose</button></div>

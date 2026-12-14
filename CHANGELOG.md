@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3 · Scan recipient addresses
+
+- Use **Scan QR** on the PWA and Android home screen or in **Send**. Use **From photo** to select an image. Images are decoded locally with the existing bundled QR library.
+- Check the address checksum and current network. Fill only the address and require manual amount entry. Keep payment review, signing and broadcast separate.
+- Android now requests optional camera access on demand. Cold and Hot are unchanged. No new device or payment tests were run.
+
 ## 2.0.2 · Home Screen offline setup
 
 - Launch the [PWA](https://agang0311.github.io/slh-wallet/v2.0.2/) directly at the version directory. Cache the same verified HTML for both that address and `index.html`.

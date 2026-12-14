@@ -1,10 +1,13 @@
 package cn.cd311.slh;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -21,6 +24,8 @@ import org.json.JSONObject;
 /** The top document receives a private port. No JavaScript interface is injected into frames. */
 public final class MainActivity extends Activity {
     private static final String ORIGIN="https://appassets.androidplatform.net";
+    private static final long CAMERA_WINDOW_MS=3000;
+    private static int nextPermissionCode;
     private String home, relay;
     private boolean testnet, switching, switchNetwork, chinese;
     private java.util.regex.Pattern publicQuery;
@@ -32,6 +37,9 @@ public final class MainActivity extends Activity {
     private WebMessagePort bridge;
     private BiometricVault vault;
     private WalletFiles files;
+    private QrPhoto photo;
+    private int cameraId, permissionCode, armedId;
+    private long cameraUntil;
     private boolean foreground, started;
     private int pending;
     private Runnable deferred;
@@ -73,6 +81,18 @@ public final class MainActivity extends Activity {
         settings.setGeolocationEnabled(false);
         CookieManager.getInstance().setAcceptCookie(false);
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                boolean armed=armedId!=0 && SystemClock.elapsedRealtime()<cameraUntil;
+                armedId=0; // Even an invalid request consumes the opportunity.
+                String origin=String.valueOf(request.getOrigin());
+                String[] resources=request.getResources();
+                if (armed && visibleWallet() && cameraGranted()
+                        && (ORIGIN.equals(origin) || (ORIGIN+"/").equals(origin))
+                        && resources!=null && resources.length==1
+                        && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resources[0])) {
+                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                } else request.deny();
+            }
             @Override public boolean onJsConfirm(WebView view,String url,String message,JsResult result) {
                 if (!home.equals(url) || !foreground || isFinishing()) { result.cancel(); return true; }
                 new android.app.AlertDialog.Builder(MainActivity.this).setMessage(message)
@@ -95,7 +115,14 @@ public final class MainActivity extends Activity {
                 Map<String,String> headers=new HashMap<>();
                 headers.put("X-Content-Type-Options","nosniff");
                 headers.put("Cache-Control","no-store");
-                if (req.isForMainFrame()) headers.put("Content-Security-Policy","frame-ancestors 'none'");
+                // PermissionRequest identifies an origin, not a frame. Isolate the only permitted child.
+                if (req.isForMainFrame()) {
+                    headers.put("Content-Security-Policy","frame-ancestors 'none'");
+                    headers.put("Permissions-Policy","camera=(self), microphone=()");
+                } else {
+                    headers.put("Permissions-Policy","camera=(), microphone=()");
+                    if (relay.equals(url)) headers.put("Content-Security-Policy","sandbox allow-scripts");
+                }
                 try {
                     return new WebResourceResponse(icon?"image/png":"text/html",icon?null:"UTF-8",200,"OK",headers,
                         getAssets().open(url.substring(ORIGIN.length()+1)));
@@ -132,10 +159,16 @@ public final class MainActivity extends Activity {
             JSONObject args=message.getJSONObject("args");
             if (id<1) return;
             if ("cancel".equals(op)) {
-                if (id==pending) { pending=0; deferred=null; vault.cancel(); files.cancel(); }
+                if (id==armedId) armedId=0;
+                if (id==pending) {
+                    pending=0; deferred=null; clearCamera();
+                    if (photo!=null) photo.cancel();
+                    vault.cancel(); files.cancel();
+                }
                 return;
             }
             if (pending!=0) return;
+            armedId=0;
             pending=id;
             if ("capabilities".equals(op)) {
                 chinese=args.optBoolean("zh",false);
@@ -160,11 +193,76 @@ public final class MainActivity extends Activity {
                     startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(site+"/transactions/"+txid)));
                     ok.accept(new JSONObject());
                     break;
+                case "scanCamera":
+                    if (args.length()!=0) { fail.accept("CAMERA"); break; }
+                    if (!visibleWallet()) { fail.accept("CANCELLED"); break; }
+                    scanCamera(id);
+                    break;
+                case "qrPhoto":
+                    if (args.length()!=0) { fail.accept("PHOTO"); break; }
+                    if (!visibleWallet()) { fail.accept("CANCELLED"); break; }
+                    photo=new QrPhoto((result,error)->{
+                        photo=null;
+                        reply(id,result,error);
+                    });
+                    photo.start(this);
+                    break;
                 case "seal": case "open": case "delete": vault.handle(op,args,ok,fail); break;
                 case "import": case "export": files.handle(op,args,ok,fail); break;
                 default: fail.accept("NATIVE");
             }
         } catch (JSONException | RuntimeException error) { if (pending!=0) reply(pending,null,"NATIVE"); }
+    }
+    private boolean visibleWallet() {
+        return foreground && !switching && !isFinishing() && !isDestroyed() && bridge!=null
+            && hasWindowFocus() && web.isShown() && web.getWindowVisibility()==View.VISIBLE
+            && home.equals(web.getUrl());
+    }
+    private boolean cameraGranted() {
+        return checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED;
+    }
+    private void clearCamera() {
+        cameraId=permissionCode=armedId=0;
+        cameraUntil=0;
+    }
+    private void scanCamera(int id) {
+        cameraId=id;
+        try {
+            if (cameraGranted()) {
+                completeCamera();
+            } else {
+                permissionCode=0x5400 | (nextPermissionCode++ & 0xff);
+                requestPermissions(new String[]{Manifest.permission.CAMERA},permissionCode);
+            }
+        } catch (RuntimeException error) {
+            clearCamera();
+            reply(id,null,"CAMERA");
+        }
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) {
+        super.onRequestPermissionsResult(code,permissions,results);
+        if (permissionCode==0 || code!=permissionCode) return;
+        permissionCode=0;
+        if (permissions.length!=1 || !Manifest.permission.CAMERA.equals(permissions[0])
+                || results.length!=1 || results[0]!=PackageManager.PERMISSION_GRANTED) {
+            int id=cameraId;
+            clearCamera();
+            reply(id,null,results.length==0?"CANCELLED":"CAMERA");
+            return;
+        }
+        completeCamera();
+    }
+    // The runtime prompt can return before resume or window focus. Start the clock at the reply.
+    private void completeCamera() {
+        if (cameraId==0 || permissionCode!=0 || !foreground || !hasWindowFocus()) return;
+        int id=cameraId;
+        clearCamera();
+        if (id!=pending) return;
+        if (!visibleWallet()) { reply(id,null,"CANCELLED"); return; }
+        if (!cameraGranted()) { reply(id,null,"CAMERA"); return; }
+        armedId=id;
+        cameraUntil=SystemClock.elapsedRealtime()+CAMERA_WINDOW_MS;
+        reply(id,new JSONObject(),null);
     }
     private void reply(int id,JSONObject result,String error) {
         if (pending!=id || bridge==null) return;
@@ -177,23 +275,39 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int req,int code,Intent data) {
         super.onActivityResult(req,code,data);
+        if (photo!=null) photo.result(req,code,data,getApplicationContext().getContentResolver());
         files.result(req,code,data);
+    }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) completeCamera(); else armedId=0;
     }
     @Override protected void onResume() {
         super.onResume(); foreground=true;
         Runnable task=deferred; deferred=null;
         if (task!=null) web.post(task);
+        completeCamera();
+    }
+    @Override protected void onPause() {
+        foreground=false;
+        armedId=0;
+        super.onPause();
     }
     @Override protected void onStop() {
         foreground=false;
-        if (!files.busy()) {
+        int id=cameraId;
+        clearCamera();
+        if (id!=0) reply(id,null,"CANCELLED");
+        if (!files.busy() && (photo==null || !photo.picking())) {
+            if (photo!=null) photo.cancel();
             vault.cancel();
             web.evaluateJavascript("window.dispatchEvent(new Event('slh-lock'))",null);
         }
         super.onStop();
     }
     @Override protected void onDestroy() {
-        pending=0; deferred=null;
+        pending=0; deferred=null; clearCamera();
+        if (photo!=null) photo.cancel();
         if (bridge!=null) { bridge.close(); bridge=null; }
         vault.cancel(); files.cancel(); web.destroy(); super.onDestroy();
     }

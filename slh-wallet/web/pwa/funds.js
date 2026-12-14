@@ -2,6 +2,7 @@ import {check} from '../../../base/src/bytes.js';
 import {kasToSompi,sompiToKas} from '../../../base/src/amount.js';
 import {readCoins} from '../payment.js';
 import {MAX_COINS,MAX_SOMPI,minimumInput,maxShape} from '../policy.js';
+import {initScan} from './scan.js';
 import {draftFields,pricedPlan} from './pricing.js';
 import {nodes,request} from './connection.js';
 import {endpoint} from '../endpoints.js';
@@ -54,7 +55,7 @@ function decodeRows(reply,wallet) {
   return readCoins({...wallet,utxos},wallet);
 }
 
-export function funds({watch,on,run,call}) {
+export function funds({watch,on,run,call,active}) {
   let rows=[],eligible=[],byPoint=new Map(),offset=0;
   let at=0,loading=null,error='',staleTimer,total=null;
   let pinned=null,full=false;
@@ -93,6 +94,7 @@ export function funds({watch,on,run,call}) {
     pinned=id; full=false; $('max').setAttribute('aria-pressed','false');
   }
   function clearDraft() {
+    $('qrFile').onchange=null; $('qrFile').value='';
     setPinned(null); $('pay').value=$('to').value=''; text('point',''); text('match','');
   }
   function stop() {
@@ -253,6 +255,10 @@ export function funds({watch,on,run,call}) {
   function compose() {
     $('homeList').append($('utxoPanel')); page('compose'); suggest(); refresh();
   }
+  initScan({on,run,watch,active,compose,clearDraft,apply(address) {
+    // A new recipient must never inherit Max or a previous payment amount.
+    setPinned(pinned); $('pay').value=''; $('to').value=address; suggest();
+  }});
   on('send',()=>{ clearDraft(); compose(); });
   on('chooseInput',()=>{ $('pickList').append($('utxoPanel')); page('picker'); display(0); refresh(); });
   on('autoInput',()=>{ setPinned(null); compose(); }); on('closePicker',compose);

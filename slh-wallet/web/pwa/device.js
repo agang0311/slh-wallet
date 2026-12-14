@@ -3,7 +3,7 @@ import {zh} from './i18n.js';
 export const android=__SLH_ANDROID__;
 let port,serial=0,pending,capable=false;
 export const hasBiometric=()=>capable;
-export const fileDialog=()=>android && ['import','export'].includes(pending?.operation);
+export const fileDialog=()=>android && ['import','export','qrPhoto'].includes(pending?.operation);
 export function connectNative() {
   if (!android) return;
   return new Promise((resolve,reject)=>{
