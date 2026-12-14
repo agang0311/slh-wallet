@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'; worker-src 'self' blob:; connect-src 'none'; manifest-src 'self'; img-src 'self'; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f8f4"><meta name="referrer" content="no-referrer">
@@ -7,158 +7,170 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png">
 <title>SLH Wallet V2 · @@LABEL@@</title><style>@@CSS@@</style></head>
 <body spellcheck="false" translate="no" autocapitalize="off" autocorrect="off">
-<header><div class="brand"><img src="./icon-192.png" width="34" height="34" alt="">SLH Wallet</div><button id="switchNetwork" class="tag" aria-label="切换网络" disabled>@@LABEL@@ ▾</button><button id="lock" class="small" hidden>锁定</button></header>
+<header>
+ <div class="brand"><img src="./icon-192.png" width="34" height="34" alt="">SLH Wallet</div>
+ <div class="headerActions">
+  <button id="switchNetwork" class="tag" aria-label="Switch network" data-zh-aria="切换网络" data-zh="{label} ▾" disabled>@@LABEL@@ ▾</button>
+  <button id="language" disabled>中文</button>
+  <button id="lock" class="small" data-zh="锁定" hidden>Lock</button>
+ </div>
+</header>
 <main>
 <p id="notice" role="alert" hidden></p>
-<p id="busy" role="status">正在启动本地签名器…</p>
-<noscript>请用 Safari 或 Chrome 打开应用网址并启用 JavaScript。</noscript>
+<p id="busy" role="status" data-zh="正在启动本地签名器…">Starting the local signer…</p>
+<noscript data-zh="请用 Safari 或 Chrome 打开应用网址并启用 JavaScript。">Open the app in Safari or Chrome and enable JavaScript.</noscript>
 <div id="content" hidden>
 <section id="walletList" hidden>
- <h1>选择钱包</h1><p>选择后需单独解锁。名称和地址尾号在锁定时也可见。</p>
- <div id="walletRows"></div><button id="add" class="primary">＋ 添加钱包</button>
+ <h1 data-zh="选择钱包">Choose a wallet</h1>
+ <p data-zh="选择后需单独解锁。名称和地址尾号在锁定时也可见。">Unlock each wallet separately after selecting it. Wallet names and the last characters of addresses remain visible while locked.</p>
+ <div id="walletRows"></div><button id="add" class="primary" data-zh="＋ 添加钱包">＋ Add wallet</button>
 </section>
 <section id="start" hidden>
- <h1 id="startTitle">你的 @@LABEL@@ 钱包</h1>
- <button id="create" class="primary">创建钱包</button><button id="restore">用 24 个单词恢复</button><button id="import">导入加密钱包文件</button>
+ <h1 id="startTitle" data-zh="你的 {label} 钱包">Your @@LABEL@@ wallet</h1>
+ <button id="create" class="primary" data-zh="创建钱包">Create wallet</button>
+ <button id="restore" data-zh="用 24 个单词恢复">Restore with 24 words</button>
+ <button id="import" data-zh="导入加密钱包文件">Import encrypted wallet file</button>
  <input id="vaultFile" type="file" accept=".json,application/json" hidden>
- <button id="backToList" hidden>返回钱包列表</button>
- <p class="hint">建议先添加到主屏幕，再从主屏幕打开并创建钱包。系统可能将主屏幕应用与浏览器的数据分开保存。</p>
+ <button id="backToList" data-zh="返回钱包列表" hidden>Back to wallet list</button>
+ <p id="installTip" class="hint" data-zh="建议先添加到主屏幕，再从主屏幕打开并创建钱包。系统可能将主屏幕应用与浏览器的数据分开保存。">Add this app to your home screen and open it from there before creating a wallet. Your device may store app and browser data separately.</p>
 </section>
 <section id="backup" hidden>
- <h1>备份 24 个单词</h1><p>按顺序记下 24 个单词，下一步需要核对。切到后台会清空这些单词。</p>
- <ol id="words" class="secret"></ol><button class="primary" id="written">已抄好，开始核对</button><button data-back>取消</button>
+ <h1 data-zh="备份 24 个单词">Back up your 24 words</h1>
+ <p data-zh="按顺序记下 24 个单词，下一步需要核对。切到后台会清空这些单词。">Write down all 24 words in order. You’ll verify them next. The app clears the words when it goes into the background.</p>
+ <ol id="words" class="secret"></ol><button class="primary" id="written" data-zh="已抄好，开始核对">I’ve written them down. Verify now</button><button data-back data-zh="取消">Cancel</button>
 </section>
 <section id="setup" hidden>
  <h1 id="setupTitle"></h1>
- <p>按顺序填写 24 个英文单词，空格换格。</p>
- <div class="line"><span id="wordCount"></span><button class="small" id="maskWords">隐藏单词</button></div>
- <div id="phrase" role="group" aria-label="24 个英文助记词"></div><p id="wordError" aria-live="polite"></p>
- <details id="extra"><summary>可选的 BIP39 附加口令</summary>
- <p>不同附加口令会生成不同地址。请单独备份它。</p>
- <label for="pass">附加口令</label><input class="secret" id="pass" type="password" autocomplete="off" maxlength="1024">
- <label for="passAgain">确认附加口令</label><input class="secret" id="passAgain" type="password" autocomplete="off" maxlength="1024"></details>
- <h2>钱包保护</h2>
- <label class="biometric"><input type="checkbox" id="useFace"><span>同时启用 Face ID / 指纹解锁</span></label>
+ <p data-zh="按顺序填写 24 个英文单词，空格换格。">Enter the 24 English words in order. Press Space to move to the next field.</p>
+ <div class="line"><span id="wordCount"></span><button class="small" id="maskWords" data-zh="隐藏单词">Hide words</button></div>
+ <div id="phrase" role="group" aria-label="24 English recovery words" data-zh-aria="24 个英文助记词"></div><p id="wordError" aria-live="polite"></p>
+ <details id="extra"><summary data-zh="可选的 BIP39 附加口令">Optional BIP39 passphrase</summary>
+ <p data-zh="不同附加口令会生成不同地址。请单独备份它。">Each passphrase generates a different address. Back up your passphrase separately.</p>
+ <label for="pass" data-zh="附加口令">Passphrase</label><input class="secret" id="pass" type="password" autocomplete="off" maxlength="1024">
+ <label for="passAgain" data-zh="确认附加口令">Confirm passphrase</label><input class="secret" id="passAgain" type="password" autocomplete="off" maxlength="1024"></details>
+ <h2 data-zh="钱包保护">Wallet security</h2>
+ <label class="biometric"><input type="checkbox" id="useFace"><span data-zh="同时启用 Face ID / 指纹解锁">Also enable Face ID or fingerprint unlock</span></label>
  <p id="faceHelp"></p>
- <label for="newPassword">设置钱包密码，至少 @@MIN_PASSWORD@@ 个字符</label><input class="secret" id="newPassword" type="password" autocomplete="new-password" maxlength="1024">
- <label for="again">确认钱包密码</label><input class="secret" id="again" type="password" autocomplete="new-password" maxlength="1024">
- <button class="primary" id="save">加密并保存钱包</button><button data-back>取消</button>
+ <label for="newPassword" data-zh="设置钱包密码，至少 @@MIN_PASSWORD@@ 个字符">Set a wallet password (at least @@MIN_PASSWORD@@ characters)</label><input class="secret" id="newPassword" type="password" autocomplete="new-password" maxlength="1024">
+ <label for="again" data-zh="确认钱包密码">Confirm wallet password</label><input class="secret" id="again" type="password" autocomplete="new-password" maxlength="1024">
+ <button class="primary" id="save" data-zh="加密并保存钱包">Encrypt and save wallet</button><button data-back data-zh="取消">Cancel</button>
 </section>
 <section id="faceSetup" hidden>
- <h1>设置 Face ID / 指纹解锁</h1><p id="faceWallet"></p>
- <p>已用钱包密码加密保存。接下来创建系统通行密钥，再用钱包密码和系统验证加密快捷副本。系统也可能使用设备锁屏密码。</p>
- <button id="createFace" class="primary">创建通行密钥</button><button data-back>稍后在钱包管理中设置</button>
+ <h1 data-zh="设置 Face ID / 指纹解锁">Set up Face ID or fingerprint unlock</h1><p id="faceWallet"></p>
+ <p data-zh="已用钱包密码加密保存。接下来创建系统通行密钥，再用钱包密码和系统验证加密快捷副本。系统也可能使用设备锁屏密码。">Your wallet is saved and encrypted with your password. Next, create a passkey, then use your wallet password and device authentication to encrypt a copy for quick unlock. Your device may ask for its screen lock passcode.</p>
+ <button id="createFace" class="primary" data-zh="创建通行密钥">Create passkey</button><button data-back data-zh="稍后在钱包管理中设置">Set up later in Manage wallet</button>
 </section>
 <section id="login" hidden>
- <h1 id="loginTitle">钱包已锁定</h1><p id="loginNote"></p>
- <button class="primary" id="quick" hidden>用 Face ID / 指纹或通行密钥解锁</button>
- <label for="password">钱包密码</label><input id="password" type="password" class="secret" autocomplete="off" maxlength="1024">
- <button id="unlock">用密码解锁</button><button id="cancelImport" data-back hidden>取消导入</button><button id="chooseLocked">切换或添加钱包</button>
+ <h1 id="loginTitle" data-zh="钱包已锁定">Wallet locked</h1><p id="loginNote"></p>
+ <button class="primary" id="quick" data-zh="用 Face ID / 指纹或通行密钥解锁" hidden>Unlock with Face ID, fingerprint or passkey</button>
+ <label for="password" data-zh="钱包密码">Wallet password</label><input id="password" type="password" class="secret" autocomplete="off" maxlength="1024">
+ <button id="unlock" data-zh="用密码解锁">Unlock with password</button><button id="cancelImport" data-back data-zh="取消导入" hidden>Cancel import</button><button id="chooseLocked" data-zh="切换或添加钱包">Switch or add wallet</button>
 </section>
 <section id="home" hidden>
- <div class="line walletBar"><button id="chooseHome" class="line"><span id="currentName"></span><span>切换 ›</span></button><button class="small" id="settings">钱包管理</button></div>
+ <div class="line walletBar"><button id="chooseHome" class="line"><span id="currentName"></span><span data-zh="切换 ›">Switch ›</span></button><button class="small" id="settings" data-zh="钱包管理">Manage wallet</button></div>
  <div class="hero">
-  <div class="line"><span>钱包余额</span><button id="refresh" class="small">刷新</button></div>
+  <div class="line"><span data-zh="钱包余额">Wallet balance</span><button id="refresh" class="small" data-zh="刷新">Refresh</button></div>
   <div class="total"><strong id="balance">—</strong> @@UNIT@@</div>
-  <p id="maximum">最大单个输入 —</p><p id="asOf" role="status">正在同步…</p>
+  <p id="maximum" data-zh="最大单个输入 —">Largest single input —</p><p id="asOf" role="status" data-zh="正在同步…">Syncing…</p>
  </div>
- <div class="pair"><button id="receive">收款</button><button class="primary" id="send">发送</button></div>
- <button class="row" id="history">收付款记录</button>
+ <div class="pair"><button id="receive" data-zh="收款">Receive</button><button class="primary" id="send" data-zh="发送">Send</button></div>
+ <button class="row" id="history" data-zh="收付款记录">Transaction history</button>
  <div id="homeList">
   <div id="utxoPanel">
    <div class="line"><h2>UTXO <span id="utxoCount"></span></h2><span id="utxoMeta"></span></div>
    <p id="utxoHint"></p><div id="utxos"></div>
-   <div id="pages" class="line" hidden><button id="prev" class="small">上一页</button><span id="range"></span><button id="next" class="small">下一页</button></div>
+   <div id="pages" class="line" hidden><button id="prev" class="small" data-zh="上一页">Previous</button><span id="range"></span><button id="next" class="small" data-zh="下一页">Next</button></div>
   </div>
  </div>
 </section>
 <section id="addressPage" hidden>
- <h1>收款</h1><canvas id="qr" aria-label="收款地址二维码"></canvas><code id="address"></code>
- <button id="copy" class="primary">复制地址</button><p>仅接收 @@LABEL@@ 的 @@UNIT@@。每笔支付只能使用一个输入，小额输出无法合并。</p><button data-back>返回</button>
+ <h1 data-zh="收款">Receive</h1><canvas id="qr" aria-label="QR code for receiving address" data-zh-aria="收款地址二维码"></canvas><code id="address"></code>
+ <button id="copy" class="primary" data-zh="复制地址">Copy address</button>
+ <p data-zh="仅接收 {label} 的 @@UNIT@@。每笔支付只能使用一个输入，小额输出无法合并。">Only receive @@UNIT@@ on @@LABEL@@ at this address. Each payment can use only one input. Small outputs cannot be combined.</p><button data-back data-zh="返回">Back</button>
 </section>
 <section id="compose" hidden>
- <h1>发送 @@UNIT@@</h1><label for="to">收款地址</label><textarea id="to" rows="2" placeholder="@@PREFIX@@:…" maxlength="90" autocomplete="off"></textarea>
- <label for="pay">金额</label><div class="line"><input id="pay" inputmode="decimal" autocomplete="off" maxlength="24"><button id="max" class="small" aria-pressed="false">全部</button></div>
+ <h1 data-zh="发送 @@UNIT@@">Send @@UNIT@@</h1><label for="to" data-zh="收款地址">Recipient address</label><textarea id="to" rows="2" placeholder="@@PREFIX@@:…" maxlength="90" autocomplete="off"></textarea>
+ <label for="pay" data-zh="金额">Amount</label><div class="line"><input id="pay" inputmode="decimal" autocomplete="off" maxlength="24"><button id="max" class="small" aria-pressed="false" data-zh="全部">Max</button></div>
  <div class="inputCard">
-  <div class="line"><strong id="inputMode">自动匹配 UTXO</strong><button id="chooseInput" class="small">选择</button></div>
+  <div class="line"><strong id="inputMode" data-zh="自动匹配 UTXO">Automatic UTXO selection</strong><button id="chooseInput" class="small" data-zh="选择">Choose</button></div>
   <p id="match" role="status"></p><code id="point"></code>
-  <button id="retryBalance" hidden>重新同步余额</button>
+  <button id="retryBalance" data-zh="重新同步余额" hidden>Sync balance again</button>
  </div>
- <p id="estimate">核对付款时自动计算手续费，最高 0.25 @@UNIT@@。</p><button id="review" class="primary">核对付款</button><button data-back>取消</button>
+ <p id="estimate" data-zh="核对付款时自动计算手续费，最高 0.25 @@UNIT@@。">The fee is calculated automatically when you review the payment, up to 0.25 @@UNIT@@.</p><button id="review" class="primary" data-zh="核对付款">Review payment</button><button data-back data-zh="取消">Cancel</button>
 </section>
 <section id="picker" hidden>
- <div class="line"><h1>付款输入</h1><button id="closePicker" class="small">返回</button></div>
- <button id="autoInput">按金额自动匹配</button><div id="pickList"></div>
+ <div class="line"><h1 data-zh="付款输入">Payment input</h1><button id="closePicker" class="small" data-zh="返回">Back</button></div>
+ <button id="autoInput" data-zh="按金额自动匹配">Select automatically by amount</button><div id="pickList"></div>
 </section>
 <section id="payment" hidden>
- <h1 id="reviewTitle">核对付款</h1><p id="warning" class="hint" hidden></p><div id="summary"></div>
+ <h1 id="reviewTitle" data-zh="核对付款">Review payment</h1><p id="warning" class="hint" hidden></p><div id="summary"></div>
  <div id="signing">
-  <p>确认无误后，在本机验证身份并签名。签名后还需单独确认广播。</p>
-  <button class="primary" id="quickSign" hidden>系统验证并签名</button>
-  <label for="signPassword">钱包密码</label><input type="password" class="secret" id="signPassword" maxlength="1024" autocomplete="off">
-  <button id="sign">用密码签名</button>
+  <p data-zh="确认无误后，在本机验证身份并签名。签名后还需单独确认广播。">Check the details, then verify your identity on this device and sign. You’ll confirm the broadcast separately after signing.</p>
+  <button class="primary" id="quickSign" data-zh="系统验证并签名" hidden>Verify with device and sign</button>
+  <label for="signPassword" data-zh="钱包密码">Wallet password</label><input type="password" class="secret" id="signPassword" maxlength="1024" autocomplete="off">
+  <button id="sign" data-zh="用密码签名">Sign with password</button>
  </div>
  <div id="broadcast" hidden>
-  <p id="signedHint">请保存原交易和交易 ID。持有签名文件的人也可以广播它。</p>
-  <button id="exportSigned">保存签名交易</button><button id="retryCheck">重新核验输入</button><button id="submit" class="primary">确认广播</button>
+  <p id="signedHint" data-zh="请保存原交易和交易 ID。持有签名文件的人也可以广播它。">Save the original transaction and its ID. Anyone with the signed file can broadcast it.</p>
+  <button id="exportSigned" data-zh="保存签名交易">Save signed transaction</button><button id="retryCheck" data-zh="重新核验输入">Recheck input</button><button id="submit" class="primary" data-zh="确认广播">Confirm broadcast</button>
  </div>
- <button data-back>取消</button>
+ <button data-back data-zh="取消">Cancel</button>
 </section>
 <section id="records" hidden>
- <div class="line historyBar"><h1>收付款记录</h1><button id="refreshRows" class="small">刷新</button></div>
- <p id="historyTitle"></p><button id="checkInterrupted" hidden>核对上次未确认的付款</button>
+ <div class="line historyBar"><h1 data-zh="收付款记录">Transaction history</h1><button id="refreshRows" class="small" data-zh="刷新">Refresh</button></div>
+ <p id="historyTitle"></p><button id="checkInterrupted" data-zh="核对上次未确认的付款" hidden>Check last unconfirmed payment</button>
  <div id="rows"></div>
- <div id="historyPages" class="line" hidden><button id="newer" class="small">上一页</button><span id="historyNumber"></span><button id="older" class="small">下一页</button></div>
+ <div id="historyPages" class="line" hidden><button id="newer" class="small" data-zh="上一页">Previous</button><span id="historyNumber"></span><button id="older" class="small" data-zh="下一页">Next</button></div>
  <p id="syncHistory" role="status"></p>
- <p id="historyNote">金额和地址来自 @@LABEL@@ 索引，可能延迟或不完整。状态未知时请勿重复付款。</p>
- <details id="historyTools"><summary>高级设置</summary>
-  <label for="txid">按交易 ID 查询</label><input id="txid" maxlength="64" placeholder="粘贴完整交易 ID" autocomplete="off">
-  <button id="lookup">查询状态</button>
-  <button id="lastBroadcast">核对本机最近一次广播</button>
-  <div id="exportGroup"><button id="exportRows">导出本页收付款记录</button><p>包含交易 ID、地址和金额，请妥善保存。</p></div>
-  <button id="reopen">重新核对原签名文件</button><input id="signedFile" type="file" accept=".json,application/json" hidden>
-  <p>选择已签名的交易文件。核验后仍需手动确认广播。</p>
+ <p id="historyNote" data-zh="金额和地址来自 {label} 索引，可能延迟或不完整。状态未知时请勿重复付款。">Amounts and addresses come from the @@LABEL@@ index and may be delayed or incomplete. Do not repeat a payment if its status is unknown.</p>
+ <details id="historyTools"><summary data-zh="高级设置">Advanced settings</summary>
+  <label for="txid" data-zh="按交易 ID 查询">Look up by transaction ID</label><input id="txid" maxlength="64" placeholder="Paste the full transaction ID" data-zh-placeholder="粘贴完整交易 ID" autocomplete="off">
+  <button id="lookup" data-zh="查询状态">Check status</button>
+  <button id="lastBroadcast" data-zh="核对本机最近一次广播">Check last broadcast from this device</button>
+  <div id="exportGroup"><button id="exportRows" data-zh="导出本页收付款记录">Export transactions on this page</button><p data-zh="包含交易 ID、地址和金额，请妥善保存。">The file contains transaction IDs, addresses and amounts. Keep it safe.</p></div>
+  <button id="reopen" data-zh="重新核对原签名文件">Recheck original signed file</button><input id="signedFile" type="file" accept=".json,application/json" hidden>
+  <p data-zh="选择已签名的交易文件。核验后仍需手动确认广播。">Select a signed transaction file. After verification, you’ll still need to confirm the broadcast manually.</p>
  </details>
- <button data-back>返回首页</button>
+ <button data-back data-zh="返回首页">Back to home</button>
 </section>
 <section id="recordDetail" hidden>
- <div class="line historyBar"><button class="small" id="backToHistory">‹ 收付款记录</button><button id="refreshDetail" class="small">刷新状态</button></div>
- <h1>交易详情</h1><p id="outcome" class="hint" hidden></p>
+ <div class="line historyBar"><button class="small" id="backToHistory" data-zh="‹ 收付款记录">‹ History</button><button id="refreshDetail" class="small" data-zh="刷新状态">Refresh status</button></div>
+ <h1 data-zh="交易详情">Transaction details</h1><p id="outcome" class="hint" hidden></p>
  <div class="detailStatus" role="status"><strong class="txState" id="detailState"></strong><p id="detailTime"></p><p id="detailTip"></p></div>
  <dl id="sentDetails"></dl>
- <div class="line"><span>交易 ID</span><button class="small" id="copyId">复制 ID</button></div>
- <code id="detailId"></code><div id="acceptance" hidden><span>接受块</span><code id="acceptingBlock"></code></div>
- <a id="explorer" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">在 @@LABEL@@ 区块浏览器打开 ↗</a>
- <p>打开后，浏览器网站会收到交易 ID。切到后台时钱包会锁定。</p>
- <button data-back>返回首页</button>
+ <div class="line"><span data-zh="交易 ID">Transaction ID</span><button class="small" id="copyId" data-zh="复制 ID">Copy ID</button></div>
+ <code id="detailId"></code><div id="acceptance" hidden><span data-zh="接受块">Accepting block</span><code id="acceptingBlock"></code></div>
+ <a id="explorer" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-zh="在 {label} 区块浏览器打开 ↗">Open in the @@LABEL@@ block explorer ↗</a>
+ <p data-zh="打开后，浏览器网站会收到交易 ID。切到后台时钱包会锁定。">Opening the explorer shares the transaction ID with that site. The wallet locks when the app goes into the background.</p>
+ <button data-back data-zh="返回首页">Back to home</button>
 </section>
 <section id="manage" hidden>
- <h1>钱包管理</h1><code id="manageAddress"></code>
- <label for="nickname">本机名称（锁定时可见）</label><div class="line"><input id="nickname" maxlength="24" autocomplete="off" placeholder="例如 日常钱包"><button id="rename" class="small">保存名称</button></div>
- <button id="chooseManage">切换或添加钱包</button>
- <p>切换或进入后台立即锁定，闲置 5 分钟也会锁定。每次签名都要重新验证。</p><button id="backupFile">导出当前加密钱包</button>
- <h2>Face ID / 指纹解锁</h2><p id="keyState"></p><p>系统可能使用指纹、面容或锁屏密码，也可能跨设备同步通行密钥。</p>
- <button id="enroll">启用 Face ID / 指纹解锁</button><button id="unbind">关闭快捷解锁</button>
- <button id="forget" class="danger">从本机移除当前钱包</button><button data-back>返回</button>
+ <h1 data-zh="钱包管理">Manage wallet</h1><code id="manageAddress"></code>
+ <label for="nickname" data-zh="本机名称（锁定时可见）">Name on this device (visible while locked)</label><div class="line"><input id="nickname" maxlength="24" autocomplete="off" placeholder="e.g. Everyday wallet" data-zh-placeholder="例如 日常钱包"><button id="rename" class="small" data-zh="保存名称">Save name</button></div>
+ <button id="chooseManage" data-zh="切换或添加钱包">Switch or add wallet</button>
+ <p data-zh="切换或进入后台立即锁定，闲置 5 分钟也会锁定。每次签名都要重新验证。">The wallet locks immediately when you switch wallets or leave the app, and after 5 minutes of inactivity. Verify your identity each time you sign.</p><button id="backupFile" data-zh="导出当前加密钱包">Export encrypted wallet</button>
+ <h2 data-zh="Face ID / 指纹解锁">Face ID or fingerprint unlock</h2><p id="keyState"></p><p data-zh="系统可能使用指纹、面容或锁屏密码，也可能跨设备同步通行密钥。">Your device may use a fingerprint, face recognition or your screen lock passcode. It may also sync passkeys across devices.</p>
+ <button id="enroll" data-zh="启用 Face ID / 指纹解锁">Enable Face ID or fingerprint unlock</button><button id="unbind" data-zh="关闭快捷解锁">Disable quick unlock</button>
+ <button id="forget" class="danger" data-zh="从本机移除当前钱包">Remove this wallet from this device</button><button data-back data-zh="返回">Back</button>
 </section>
 <section id="authorize" hidden>
  <h1 id="actionTitle"></h1><p id="actionHelp"></p>
- <label for="authPassword">钱包密码</label><input class="secret" id="authPassword" type="password" autocomplete="off" maxlength="1024">
- <button class="primary" id="confirmAction"></button><button data-back>取消</button>
+ <label for="authPassword" data-zh="钱包密码">Wallet password</label><input class="secret" id="authPassword" type="password" autocomplete="off" maxlength="1024">
+ <button class="primary" id="confirmAction"></button><button data-back data-zh="取消">Cancel</button>
 </section>
 <details id="nodeSettings" hidden>
- <summary id="nodeLabel">@@LABEL@@ 节点</summary>
- <label for="node">查询与广播节点</label><select id="node" autocomplete="off"></select><code id="nodeURL"></code>
+ <summary id="nodeLabel" data-zh="{label} 节点">@@LABEL@@ node</summary>
+ <label for="node" data-zh="查询与广播节点">Node for queries and broadcasts</label><select id="node" autocomplete="off"></select><code id="nodeURL"></code>
  <div id="customSettings" hidden>
-  <label for="customNode">自定义 JSON wRPC 节点</label>
+  <label for="customNode" data-zh="自定义 JSON wRPC 节点">Custom JSON wRPC node</label>
   <input id="customNode" type="url" inputmode="url" placeholder="wss://example.org/wrpc/json" autocomplete="off" maxlength="512">
-  <p>仅填写可信节点的完整 WSS 网址。地址会保存在浏览器中，请勿包含密码或密钥。</p>
-  <button id="useNode" class="primary">检查并使用节点</button><button id="removeNode" hidden>移除自定义节点</button>
+  <p data-zh="仅填写可信节点的完整 WSS 网址。地址会保存在浏览器中，请勿包含密码或密钥。">Enter the full WSS URL of a trusted node. Your browser saves this URL, so leave out passwords and keys.</p>
+  <button id="useNode" class="primary" data-zh="检查并使用节点">Check and use node</button><button id="removeNode" data-zh="移除自定义节点" hidden>Remove custom node</button>
  </div>
- <p>解锁后节点可看到你的钱包地址。收付款记录仍使用 @@LABEL@@ 公共索引。</p>
+ <p data-zh="解锁后节点可看到你的钱包地址。收付款记录仍使用 {label} 公共索引。">The node can see your wallet address after you unlock the wallet. Transaction history still uses the public @@LABEL@@ index.</p>
 </details>
 </div>
-<button id="stop" hidden>取消操作并锁定</button>
-<footer><button id="install" class="small">添加到主屏幕</button><p id="installState"></p>
- <p>SLH Wallet V2 · @@LABEL@@</p></footer>
+<button id="stop" data-zh="取消操作并锁定" hidden>Cancel operation and lock</button>
+<footer><button id="install" class="small" data-zh="添加到主屏幕">Add to home screen</button><p id="installState"></p>
+ <p data-zh="SLH Wallet V2 · {label}">SLH Wallet V2 · @@LABEL@@</p></footer>
 </main><script>@@JS@@</script></body></html>

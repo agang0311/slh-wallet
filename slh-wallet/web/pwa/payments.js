@@ -1,4 +1,5 @@
-import {label,network,prefix} from '../domain.js';
+import {network,prefix} from '../domain.js';
+import {t,label as chainLabel} from './i18n.js';
 import {mainnet} from '../profile.js';
 import {spkToAddress} from '../../../base/src/address.js';
 import {check} from '../../../base/src/bytes.js';
@@ -14,7 +15,8 @@ import {request} from './connection.js';
 import {$,text,show,note,page,openJSON,save} from './ui.js';
 
 const validId=s=>typeof s==='string' && /^[0-9a-f]{64}$/.test(s);
-const resultName={submitted:'',unknown:'广播结果未知，请勿重付。',rejected:'本次提交被拒绝，请先核对链上状态。'};
+const resultName={submitted:'',unknown:t('Broadcast status unknown. Do not pay again.','广播结果未知，请勿重付。'),
+  rejected:t('Submission rejected. Check the on-chain status first.','本次提交被拒绝，请先核对链上状态。')};
 const reviewTime=120000;
 
 export function payments({on,run,active,home,watch,authenticate,hasKey}) {
@@ -77,25 +79,27 @@ export function payments({on,run,active,home,watch,authenticate,hasKey}) {
       if (address) field(box,'code',address);
       summary.append(box); return box;
     }
-    card('flowInput','输入 · 我的钱包',p.total,watch().address);
+    card('flowInput',t('Input · My wallet','输入 · 我的钱包'),p.total,watch().address);
     const {outputs}=p.tx;
-    field(summary,'h2',`资金去向 · ${outputs.length} 个输出`);
+    field(summary,'h2',t(`Where the funds go · ${outputs.length} ${outputs.length===1?'output':'outputs'}`,`资金去向 · ${outputs.length} 个输出`));
     outputs.forEach((output,index)=>{
       const address=spkToAddress({version:0,script:output.spk.slice(4)},prefix);
-      card(index===0?'flowPay':'flowChange',index===0?'输出 0 · 对方实收':'输出 1 · 找零回自己',output.amount,address);
+      card(index===0?'flowPay':'flowChange',index===0?t('Output 0 · Recipient receives','输出 0 · 对方实收'):
+        t('Output 1 · Change to my wallet','输出 1 · 找零回自己'),output.amount,address);
     });
-    if (outputs.length===1) field(summary,'p','本笔无找零，扣除手续费后全部付给对方。');
-    const fee=card('flowFee','网络手续费',p.cost);
+    if (outputs.length===1) field(summary,'p',t('No change. The recipient gets the full amount after fees.','本笔无找零，扣除手续费后全部付给对方。'));
+    const fee=card('flowFee',t('Network fee','网络手续费'),p.cost);
     if (rate!==undefined) field(fee,'p',rate?
-      `普通费率 ${rate.text} sompi/g × ${p.mass.orderingMass} g，最低 ${money(p.mass.relayFloor)}`:
-      '节点未提供费率，采用本笔最低转发费，可能需要更长时间。');
-    card('flowTotal','总支出（含手续费）',p.pay+p.cost);
+      t(`Standard rate ${rate.text} sompi/g × ${p.mass.orderingMass} g · minimum fee ${money(p.mass.relayFloor)}`,
+        `普通费率 ${rate.text} sompi/g × ${p.mass.orderingMass} g，最低 ${money(p.mass.relayFloor)}`):
+      t('The node did not provide a fee rate. Using the minimum relay fee for this transaction may mean a longer wait.','节点未提供费率，采用本笔最低转发费，可能需要更长时间。'));
+    card('flowTotal',t('Total spent (including fee)','总支出（含手续费）'),p.pay+p.cost);
     const more=document.createElement('details');
-    field(more,'summary','查看输入编号、交易质量和交易 ID');
+    field(more,'summary',t('View input ID, transaction mass, and transaction ID','查看输入编号、交易质量和交易 ID'));
     const list=document.createElement('dl'); more.append(list); summary.append(more);
-    const details=[['输入 UTXO',point(p.tx.inputs[0])],
-      ['计算 / 存储 / 瞬时质量',`${p.mass.computeMass} / ${p.mass.storageMass} / ${p.mass.transientMass}`],
-      [`${label} 节点`,node()],['交易 ID',p.txId]];
+    const details=[[t('Input UTXO','输入 UTXO'),point(p.tx.inputs[0])],
+      [t('Compute / storage / transient mass','计算 / 存储 / 瞬时质量'),`${p.mass.computeMass} / ${p.mass.storageMass} / ${p.mass.transientMass}`],
+      [t(`${chainLabel} node`,`${chainLabel} 节点`),node()],[t('Transaction ID','交易 ID'),p.txId]];
     if (wire) details.push(['RPC SHA-256',fingerprint(wire)]);
     for (const [label,value] of details) { field(list,'dt',label); field(list,'dd',value); }
   }
@@ -112,7 +116,7 @@ export function payments({on,run,active,home,watch,authenticate,hasKey}) {
       if (current!==review) return;
       if (review.signed) { review.verified=false; show('submit',false); show('retryCheck',true); }
       else home();
-      note('本次审核已过期，请重新核对。');
+      note(t('This review has expired. Review the payment again.','本次审核已过期，请重新核对。'));
     },reviewTime);
     return review;
   }
@@ -123,7 +127,8 @@ export function payments({on,run,active,home,watch,authenticate,hasKey}) {
       outcome:'unknown',fingerprint:rpc?fingerprint(rpc):undefined};
   }
   function warnings(message) {
-    text('warning',message?`发现以前的付款记录。请先查询原交易。换输入重付可能让两笔都成功。\n${message}`:'');
+    text('warning',message?t(`Previous payment records found. Check the original transaction first. If you pay again with a different input, both payments could go through.\n${message}`,
+      `发现以前的付款记录。请先查询原交易。换输入重付可能让两笔都成功。\n${message}`):'');
     show('warning',!!message);
   }
   on('review',async signal=>{
@@ -138,8 +143,8 @@ export function payments({on,run,active,home,watch,authenticate,hasKey}) {
     }
     active(signal);
     startReview(p,intent); page('payment'); describe(p,null,rate); warnings(warning);
-    text('reviewTitle','核对付款'); show('signing',true); show('quickSign',hasKey()); show('broadcast',false);
-  },'正在计算手续费并核验付款输入…');
+    text('reviewTitle',t('Review payment','核对付款')); show('signing',true); show('quickSign',hasKey()); show('broadcast',false);
+  },t('Calculating the fee and verifying the payment input…','正在计算手续费并核验付款输入…'));
 
   // Keep the signed transaction local until the distinct broadcast confirmation.
   async function verify(wire,signal,expected=null) {
@@ -156,10 +161,13 @@ export function payments({on,run,active,home,watch,authenticate,hasKey}) {
     history.reset();
     const review=startReview(p,null,jsonText(rpc));
     Object.assign(review,{row,verified:true});
-    page('payment'); describe(p,rpc); warnings(warning); text('reviewTitle','签名已核验');
+    page('payment'); describe(p,rpc); warnings(warning); text('reviewTitle',t('Signature verified','签名已核验'));
     show('signing',false); show('broadcast',true); show('retryCheck',false); show('submit',true);
-    text('signedHint','已核对节点输入与完整签名。建议先保存交易文件。持有该文件的人可以广播交易。两分钟内确认有效。');
-    text('submit',`确认${mainnet?'主网':''}广播 · ${money(p.pay)}`);
+    text('signedHint',t('The input was checked against the node’s data and the full signature was verified. We recommend saving the transaction file first. Anyone with the file can broadcast the transaction. You have two minutes to confirm.',
+      '已核对节点输入与完整签名。建议先保存交易文件。持有该文件的人可以广播交易。两分钟内确认有效。'));
+    const amount=money(p.pay);
+    text('submit',mainnet?t(`Confirm broadcast to ${chainLabel} · ${amount}`,`确认${chainLabel}广播 · ${amount}`):
+      t(`Confirm broadcast · ${amount}`,`确认广播 · ${amount}`));
   }
   async function sign(signal,quick) {
     const review=current; review.assertCurrent(); check(review.intent && !review.signed,'EXPIRED');
@@ -169,21 +177,21 @@ export function payments({on,run,active,home,watch,authenticate,hasKey}) {
     check(p.digest===review.digest && p.txId===review.txId,'MISMATCH');
     review.signed=jsonText(exportSigned(p,watch(),signature).rpc);
     review.intent=null; clearTimeout(expiry);
-    page('payment'); text('reviewTitle','已签名，待核验');
+    page('payment'); text('reviewTitle',t('Signed · Awaiting verification','已签名，待核验'));
     show('signing',false); show('broadcast',true); show('retryCheck',true); show('submit',false);
-    text('signedHint','尚未广播。可以保存原签名交易，恢复网络后重新核验。');
+    text('signedHint',t('The transaction has not been broadcast. You can save the original signed transaction and verify it again when you reconnect.','尚未广播。可以保存原签名交易，恢复网络后重新核验。'));
     await verify(review.signed,signal,review);
   }
-  on('sign',s=>sign(s,false),'正在本机签名并核验…');
-  on('quickSign',s=>sign(s,true),'正在进行系统验证与本机签名…');
-  on('retryCheck',signal=>verify(current.signed,signal,current),'正在重新核验…');
+  on('sign',s=>sign(s,false),t('Signing and verifying on this device…','正在本机签名并核验…'));
+  on('quickSign',s=>sign(s,true),t('Authenticating and signing on this device…','正在进行系统验证与本机签名…'));
+  on('retryCheck',signal=>verify(current.signed,signal,current),t('Verifying again…','正在重新核验…'));
   on('exportSigned',()=>save(`${current.txId}.rpc.json`,current.signed));
   on('reopen',async signal=>{
     if (android) { const wire=await pickFile('signed',signal); active(signal); return verify(wire,signal); }
     $('signedFile').value=''; $('signedFile').click();
   });
   $('signedFile').onchange=()=>{
-    if (watch() && $('signedFile').files.length) run('正在核验原签名交易…',async signal=>{
+    if (watch() && $('signedFile').files.length) run(t('Verifying the original signed transaction…','正在核验原签名交易…'),async signal=>{
       const wire=await openJSON($('signedFile'),1048576); active(signal); await verify(wire,signal);
     });
   };
@@ -207,8 +215,8 @@ export function payments({on,run,active,home,watch,authenticate,hasKey}) {
     if (outcome!=='unknown') try { await db.put({...row,outcome}); } catch { failed=true; }
     active(signal); if (outcome!=='unknown') interrupted.delete(owner);
     balance.refresh(true);
-    history.receipt({...row,outcome},failed?'本机广播记录更新失败，请先核对交易状态。':resultName[outcome]);
-  },'正在复核并尝试提交一次。中断后请先查交易状态。');
+    history.receipt({...row,outcome},failed?t('Could not update the broadcast record on this device. Check the transaction status first.','本机广播记录更新失败，请先核对交易状态。'):resultName[outcome]);
+  },t('Verifying again and attempting to submit once. If interrupted, check the transaction status first.','正在复核并尝试提交一次。中断后请先查交易状态。'));
 
   function showHome() { history.reset(); cancelReview(); balance.showHome(); }
   return {showHome,reset,unresolved};

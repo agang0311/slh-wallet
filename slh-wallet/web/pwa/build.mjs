@@ -114,15 +114,14 @@ for (const net of [MAINNET,TN10]) {
   const main=net===MAINNET,modules=modulesFor(net);
   modules['wallet:worker']=await bundle('signer.js',modules);
   modules['wallet:binding-worker']=await bundle('pwa/binding-worker.js',modules);
-  const LABEL=main?'主网':'TN10';
+  const LABEL=main?'Mainnet':'TN10';
   const file=main?'index.html':'tn10.html';
   const html=await page('index.html','pwa/app.js',modules,{
     CSS:css,CSS_HASH:hash(css),LABEL,UNIT:main?'KAS':'TKAS',PREFIX:net.addressPrefix,MIN_PASSWORD:'8'
   });
   files[file]=android?html
     .replace(/<link rel="manifest"[^>]+>/,'')
-    .replace("worker-src 'self' blob:","worker-src blob:")
-    .replace('建议先添加到主屏幕，再从主屏幕打开并创建钱包。系统可能将主屏幕应用与浏览器的数据分开保存。','钱包保存在此应用内，可在钱包管理中导出加密文件。'):html;
+    .replace("worker-src 'self' blob:","worker-src blob:"):html;
   files[main?'mainnet-relay.html':'relay.html']=await page('relay.html','pwa/relay.js',modules,{
     LABEL,NODES:[net.rest,'wss:'].join(' ')
   });

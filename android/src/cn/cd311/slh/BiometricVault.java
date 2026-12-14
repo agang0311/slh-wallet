@@ -45,6 +45,9 @@ public final class BiometricVault {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final SecureRandom random = new SecureRandom();
     private Request pending;
+    private boolean chinese;
+
+    void setChinese(boolean chinese) { this.chinese = chinese; }
 
     public BiometricVault(Activity activity, boolean testnet) {
         this.activity = activity;
@@ -158,9 +161,10 @@ public final class BiometricVault {
             try {
                 signal = new CancellationSignal();
                 BiometricPrompt prompt = new BiometricPrompt.Builder(activity)
-                        .setTitle(seal ? "启用生物识别快捷解锁" : "解锁本机快捷副本")
+                        .setTitle(chinese ? (seal ? "启用生物识别快捷解锁" : "解锁本机快捷副本")
+                                : (seal ? "Enable biometric unlock" : "Unlock this wallet"))
                         .setAllowedAuthenticators(STRONG)
-                        .setNegativeButton("取消", activity.getMainExecutor(),
+                        .setNegativeButton(chinese ? "取消" : "Cancel", activity.getMainExecutor(),
                                 (dialog, which) -> fail("CANCELLED"))
                         .build();
                 prompt.authenticate(new BiometricPrompt.CryptoObject(cipher), signal,

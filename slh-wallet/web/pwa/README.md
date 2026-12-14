@@ -1,6 +1,10 @@
 # SLH Wallet V2 · iOS PWA
 
-入口为 [GitHub Pages](https://agang0311.github.io/slh-wallet/v2.0.0/)。目录首页和安装图标默认进入 Kaspa 主网，`tn10.html` 为测试网。`agang0311.github.io` 下的项目共享浏览器来源，同源代码可以访问 IndexedDB 和缓存。本次构建未做应用测试、真机验收或链上测试（NOT_RUN），也没有独立安全审计。独立冷、热端主网交付使用 `../deliver.mjs`，Android 参见仓库根目录 `android/`。
+入口为 [GitHub Pages](https://agang0311.github.io/slh-wallet/v2.0.1/)。目录首页和安装图标默认进入 Kaspa 主网，`tn10.html` 为测试网。`agang0311.github.io` 下的项目共享浏览器来源，同源代码可以访问 IndexedDB 和缓存。本次构建未做应用测试、真机验收或链上测试（NOT_RUN），也没有独立安全审计。独立冷、热端主网交付使用 `../deliver.mjs`，Android 参见仓库根目录 `android/`。
+
+## 切换语言
+
+首次启动默认使用英语。顶部点「中文」切换到中文，点「English」切回英语。本机记住语言偏好，主网与 TN10 共用。切换时会重新打开当前网络并锁定钱包。下文按中文界面说明。
 
 ## 切换网络与节点
 

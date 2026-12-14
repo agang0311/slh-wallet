@@ -5,7 +5,8 @@ import {hkdf} from '@noble/hashes/hkdf.js';
 import {bytesToHex as hex,hexToBytes as bytes} from '@noble/hashes/utils.js';
 import {ascii,check,same} from '../../../base/src/bytes.js';
 import {readPublic} from '../public-json.js';
-import {label,passwordMin} from '../domain.js';
+import {passwordMin} from '../domain.js';
+import {label} from './i18n.js';
 import {readVault} from '../vault-format.js';
 
 const random=()=>crypto.getRandomValues(new Uint8Array(32));

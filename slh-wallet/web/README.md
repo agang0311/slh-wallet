@@ -1,6 +1,6 @@
 # SLH Wallet V2 · Web
 
-For v2.0.0 use [the mainnet Cold and Hot guide](../../docs/V2-DELIVERY.md), [the mobile PWA](pwa/README.md) and [the release build commands](../../docs/V2-BUILD.md). The `deliver.mjs` entry point builds the mainnet pair. The original `pack.mjs` produces TN10 files for historical development.
+For v2.0.1 use [the mainnet Cold and Hot guide](../../docs/V2-DELIVERY.md), [the mobile PWA](pwa/README.md) and [the release build commands](../../docs/V2-BUILD.md). The `deliver.mjs` entry point builds the mainnet pair. The original `pack.mjs` produces TN10 files for historical development.
 
 ## Historical 0.1.3 TN10 guide
 

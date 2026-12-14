@@ -1,7 +1,7 @@
 {
   "name": "SLH Wallet V2",
   "short_name": "SLH V2",
-  "lang": "zh-CN",
+  "lang": "en",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

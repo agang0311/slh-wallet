@@ -1,4 +1,5 @@
 // Only the APK build has this port. Never fall back to a remote wallet page.
+import {zh} from './i18n.js';
 export const android=__SLH_ANDROID__;
 let port,serial=0,pending,capable=false;
 export const hasBiometric=()=>capable;
@@ -18,7 +19,7 @@ export function connectNative() {
         try { reply=JSON.parse(event.data); } catch { return; }
         if (pending && reply.id===pending.id) pending.finish(reply.error,reply.result);
       };
-      nativeCall('capabilities',{}).then(r=>{ capable=r.available===true; resolve(); },reject);
+      nativeCall('capabilities',{zh}).then(r=>{ capable=r.available===true; resolve(); },reject);
     }
     window.addEventListener('message',receive);
   });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 · English by default
+
+- Open the PWA and Android wallet in English on first launch, regardless of system language. Select 中文 in the header to switch to Chinese. The app remembers this choice across launches and networks.
+- Keep the V2 payment format, wallet derivation, network defaults and Android signing identity. The standalone Cold and Hot downloads are unchanged.
+- Use the [v2.0.1 PWA](https://agang0311.github.io/slh-wallet/v2.0.1/) for the new interface. An installed v2.0.0 shortcut keeps opening its original version.
+
 ## 2.0.0 · Kaspa mainnet and TN10
 
 - Ship standalone mainnet Cold and Hot HTML files, a versioned [PWA](https://agang0311.github.io/slh-wallet/v2.0.0/) and an Android 11+ APK. The mobile apps default to mainnet and support switching to TN10.

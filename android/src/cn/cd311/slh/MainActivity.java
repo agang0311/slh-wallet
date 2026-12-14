@@ -22,11 +22,11 @@ import org.json.JSONObject;
 public final class MainActivity extends Activity {
     private static final String ORIGIN="https://appassets.androidplatform.net";
     private String home, relay;
-    private boolean testnet, switching;
+    private boolean testnet, switching, switchNetwork, chinese;
     private java.util.regex.Pattern publicQuery;
 
     @Override public Object onRetainNonConfigurationInstance() {
-        return switching ? !testnet : testnet;
+        return switchNetwork ? !testnet : testnet;
     }
     private WebView web;
     private WebMessagePort bridge;
@@ -76,8 +76,8 @@ public final class MainActivity extends Activity {
             @Override public boolean onJsConfirm(WebView view,String url,String message,JsResult result) {
                 if (!home.equals(url) || !foreground || isFinishing()) { result.cancel(); return true; }
                 new android.app.AlertDialog.Builder(MainActivity.this).setMessage(message)
-                    .setNegativeButton("取消",(d,w)->result.cancel())
-                    .setPositiveButton("确认",(d,w)->result.confirm())
+                    .setNegativeButton(chinese?"取消":"Cancel",(d,w)->result.cancel())
+                    .setPositiveButton(chinese?"确认":"Confirm",(d,w)->result.confirm())
                     .setOnCancelListener(d->result.cancel()).show();
                 return true;
             }
@@ -137,12 +137,18 @@ public final class MainActivity extends Activity {
             }
             if (pending!=0) return;
             pending=id;
-            if ("capabilities".equals(op)) { reply(id,new JSONObject().put("available",vault.available()),null); return; }
+            if ("capabilities".equals(op)) {
+                chinese=args.optBoolean("zh",false);
+                vault.setChinese(chinese);
+                reply(id,new JSONObject().put("available",vault.available()),null);
+                return;
+            }
             if (!foreground) { reply(id,null,"CANCELLED"); return; }
             Consumer<JSONObject> ok=result->reply(id,result,null);
             Consumer<String> fail=error->reply(id,null,error);
             switch(op) {
-                case "switchNetwork":
+                case "switchLanguage": case "switchNetwork":
+                    switchNetwork="switchNetwork".equals(op);
                     switching=true;
                     reply(id,new JSONObject(),null);
                     recreate();

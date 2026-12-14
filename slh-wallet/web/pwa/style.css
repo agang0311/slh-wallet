@@ -3,8 +3,9 @@
 [hidden] {display:none!important}
 body {margin:0;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
 main,header {max-width:520px;margin:auto}
-header,.brand,.line {display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.headerActions,.brand,.line {display:flex;align-items:center;justify-content:space-between;gap:10px}
 header {padding:18px 0 22px;flex-wrap:wrap}
+.headerActions {margin-left:auto;flex-wrap:wrap;justify-content:flex-end;gap:inherit}
 .brand {font-size:20px;font-weight:800;letter-spacing:-.6px}
 .brand img {border-radius:10px}
 .tag {font-weight:650;font-size:12px;background:#fff5e4;color:#855406;border:1px solid #f4dfbe;border-radius:30px;padding:4px 10px;margin-left:auto}
@@ -117,8 +118,9 @@ footer p {font-size:12px;margin:10px 0}
 #utxos button {margin:0 0 14px;font-size:14px}
 #utxos code,.inputCard code {font-size:13px}
 #pages {margin-top:12px}
-#switchNetwork {width:auto;min-height:40px;margin:0 0 0 auto;padding:6px 12px;color:#165847;background:#e3f1e9;border:1px solid #c3dfcd;font-size:14px}
-#switchNetwork:disabled {opacity:1}
+#switchNetwork,#language {flex:none;width:auto;min-height:40px;margin:0;padding:6px 10px;font-size:14px}
+#switchNetwork {color:#165847;background:#e3f1e9;border:1px solid #c3dfcd}
+#switchNetwork:disabled,#language:disabled {opacity:1}
 .mainnet #switchNetwork {background:var(--green);color:#fff;border-color:var(--green)}
 #nodeSettings {margin-top:14px}
 #nodeSettings[open] {border:1px solid var(--line);border-radius:18px;background:white;padding:4px 16px 8px}
@@ -133,4 +135,10 @@ footer p {font-size:12px;margin:10px 0}
 #chooseHome span:last-child {flex:none;font-size:14px}
 #walletRows button {text-align:left;white-space:pre-line}
 @media(max-width:455px){#phrase,#words {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:380px){.brand {font-size:17px}header {gap:6px}}
+@media(max-width:400px){
+ .brand {font-size:17px;gap:6px}
+ header {gap:6px}
+ #switchNetwork,#language,#lock {font-size:13px;padding:6px 8px}
+ .historyBar,#historyPages {flex-wrap:wrap}
+ .historyBar button.small,#historyPages button.small,.walletBar button.small {padding-inline:9px}
+}
